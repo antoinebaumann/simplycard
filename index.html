@@ -1909,6 +1909,16 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       return w;
     }).join("");
     return !any && isBad2(t) ? "***" : out;
+  }, maskSoft2 = function(t) {
+    return String(t).split(/([^A-Za-zÀ-ÿ0-9@$!*]+)/).map((w) => {
+      const c = clean2(w).replace(/[^a-z]/g, "").replace(/(.)\1+/g, "$1");
+      if (!c) return w;
+      const hit = STRONGW.includes(c) || BAD.some((b) => {
+        const k = b.replace(/(.)\1+/g, "$1");
+        return k.length >= 4 && c.startsWith(k);
+      });
+      return hit ? "*".repeat(Math.max(3, [...w].length)) : w;
+    }).join("");
   }, openChat2 = function() {
     const c = $("#chat");
     if (c.classList.contains("on")) {
@@ -2232,7 +2242,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         $("#ideaW").textContent = "\xC9cris ton id\xE9e d'abord \u{1F642}";
         return;
       }
-      const t = mask2(raw).slice(0, 400);
+      const t = maskSoft2(raw).slice(0, 400);
       try {
         const L = JSON.parse(localStorage.getItem("atout_ideas") || "[]");
         L.push({ d: (/* @__PURE__ */ new Date()).toISOString(), t });
@@ -2653,7 +2663,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     } catch (e) {
     }
   };
-  var nFor = nFor2, setN = setN2, applyNames = applyNames2, saveP = saveP2, level = level2, cardHTML = cardHTML2, seatEl = seatEl2, say = say2, setTurn = setTurn2, renderBacks = renderBacks2, paintBg = paintBg2, renderLive = renderLive2, renderScores = renderScores2, renderContract = renderContract2, bindLast = bindLast2, renderHand = renderHand2, putTrick = putTrick2, panel = panel2, modal = modal2, ask = ask2, humanBelote = humanBelote2, humanContree = humanContree2, humanPlay = humanPlay2, toast = toast2, alsForce = alsForce2, als = als2, humanWhistBid = humanWhistBid2, humanWhistAuc = humanWhistAuc2, humanBarbuChoose = humanBarbuChoose2, wRounds = wRounds2, renderBoard = renderBoard2, clean = clean2, isBad = isBad2, mask = mask2, openChat = openChat2, codesToCards = codesToCards2, validPick = validPick2, cardLabel = cardLabel2, humanPick = humanPick2, renderShow = renderShow2, humanTarotBid = humanTarotBid2, humanTarotCall = humanTarotCall2, humanPres = humanPres2, showPlay = showPlay2, render5 = render52, humanDraw5 = humanDraw52, noTokens = noTokens2, sfx = sfx2, party = party2, applyTheme = applyTheme2, ideaBox = ideaBox2, mmModal = mmModal2, resizeSeats = resizeSeats2, esc = esc2, isRemote = isRemote2, validBid = validBid2, askRemote = askRemote2, snap = snap2, netPush = netPush2, lobbyPush = lobbyPush2, getRoom = getRoom2, seatLabel = seatLabel2, hostLobby = hostLobby2, startNetGame = startNetGame2, guestLobby = guestLobby2, applySnap = applySnap2, cancelPrompt = cancelPrompt2, home = home2, saveOpts = saveOpts2;
+  var nFor = nFor2, setN = setN2, applyNames = applyNames2, saveP = saveP2, level = level2, cardHTML = cardHTML2, seatEl = seatEl2, say = say2, setTurn = setTurn2, renderBacks = renderBacks2, paintBg = paintBg2, renderLive = renderLive2, renderScores = renderScores2, renderContract = renderContract2, bindLast = bindLast2, renderHand = renderHand2, putTrick = putTrick2, panel = panel2, modal = modal2, ask = ask2, humanBelote = humanBelote2, humanContree = humanContree2, humanPlay = humanPlay2, toast = toast2, alsForce = alsForce2, als = als2, humanWhistBid = humanWhistBid2, humanWhistAuc = humanWhistAuc2, humanBarbuChoose = humanBarbuChoose2, wRounds = wRounds2, renderBoard = renderBoard2, clean = clean2, isBad = isBad2, mask = mask2, maskSoft = maskSoft2, openChat = openChat2, codesToCards = codesToCards2, validPick = validPick2, cardLabel = cardLabel2, humanPick = humanPick2, renderShow = renderShow2, humanTarotBid = humanTarotBid2, humanTarotCall = humanTarotCall2, humanPres = humanPres2, showPlay = showPlay2, render5 = render52, humanDraw5 = humanDraw52, noTokens = noTokens2, sfx = sfx2, party = party2, applyTheme = applyTheme2, ideaBox = ideaBox2, mmModal = mmModal2, resizeSeats = resizeSeats2, esc = esc2, isRemote = isRemote2, validBid = validBid2, askRemote = askRemote2, snap = snap2, netPush = netPush2, lobbyPush = lobbyPush2, getRoom = getRoom2, seatLabel = seatLabel2, hostLobby = hostLobby2, startNetGame = startNetGame2, guestLobby = guestLobby2, applySnap = applySnap2, cancelPrompt = cancelPrompt2, home = home2, saveOpts = saveOpts2;
   const $ = (s) => document.querySelector(s);
   const SYM = { S: "\u2660\uFE0E", H: "\u2665\uFE0E", D: "\u2666\uFE0E", C: "\u2663\uFE0E", X: "\u2605\uFE0E" };
   const NAMEF = { S: "Pique", H: "C\u0153ur", D: "Carreau", C: "Tr\xE8fle" };
@@ -3261,8 +3271,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       };
     });
   }
-  const BAD = ["connard", "connasse", "conasse", "salope", "salaud", "putain", "encule", "enculer", "batard", "nique", "niquer", "tagueule", "tafiole", "pedale", "abruti", "debile", "cretin", "imbecile", "idiot", "chier", "couille", "branleur", "bouffon", "cochonne", "nazi", "negre", "bougnoul", "youpin", "fuck", "shit", "bitch", "asshole", "cunt", "whore", "dick", "merde", "trouduc", "gueule", "pouffiasse", "grognasse", "mongol", "attarde", "gogol", "fdp", "ntm", "niksa", "motherfuck", "bastard", "slut", "wanker", "nigger", "nigga", "faggot", "retard", "mierda", "cabron", "pendejo", "gilipollas", "joder", "maricon", "hijoputa", "hijodeputa", "zorra", "scheisse", "scheise", "arschloch", "fotze", "hurensohn", "schlampe", "wichser", "miststuck", "vaffanculo", "stronzo", "stronza", "puttana", "coglione", "minchia", "caralho", "fodase", "filhodaputa", "buceta", "cuzao", "kurwa", "suka", "blyat", "pizda"];
+  const BAD = ["connard", "connasse", "conasse", "salope", "salaud", "putain", "encule", "enculer", "batard", "nique", "niquer", "tagueule", "tafiole", "pedale", "abruti", "debile", "cretin", "imbecile", "idiot", "chier", "couille", "branleur", "bouffon", "cochonne", "nazi", "negre", "bougnoul", "youpin", "fuck", "shit", "bitch", "asshole", "cunt", "whore", "dick", "merde", "trouduc", "gueule", "pouffiasse", "grognasse", "mongol", "attarde", "gogol", "fdp", "ntm", "niksa", "motherfuck", "bastard", "slut", "wanker", "nigger", "nigga", "faggot", "mierda", "cabron", "pendejo", "gilipollas", "joder", "maricon", "hijoputa", "hijodeputa", "zorra", "scheisse", "scheise", "arschloch", "fotze", "hurensohn", "schlampe", "wichser", "miststuck", "vaffanculo", "stronzo", "stronza", "puttana", "coglione", "minchia", "caralho", "fodase", "filhodaputa", "buceta", "cuzao", "kurwa", "suka", "blyat", "pizda"];
   const BADW = ["con", "cons", "conne", "tg", "pd", "fdp", "ntm", "nul", "nule", "nique", "bete", "pute", "putes", "bite", "suce", "nik", "zob", "puta", "puto", "foda", "porra", "cazzo", "troia", "cono", "culo", "ass", "fag", "hoe", "cock", "pussy", "arsch", "sau", "figa", "merda"];
+  const STRONGW = ["pute", "putes", "pd", "fdp", "ntm", "tg", "puta", "puto", "bite", "cazzo", "troia", "porra", "foda", "culo", "cock", "pussy", "fag", "nik", "zob", "ass"];
   const EMO = ["\u{1F604}", "\u{1F602}", "\u{1F60E}", "\u{1F62E}", "\u{1F605}", "\u{1F914}", "\u{1F44F}", "\u{1F525}", "\u{1F340}", "\u{1F4AA}", "\u{1F648}", "\u{1F634}"];
   const QP = ["Bravo !", "Merci !", "Bien jou\xE9", "Oups", "Allez !", "Pardon"];
   $("#chatBtn").onclick = openChat2;
