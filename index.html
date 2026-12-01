@@ -255,9 +255,11 @@ body{background:radial-gradient(120% 90% at 50% 50%,#071430 0%,#030817 55%,#0103
   }
   function Client(cfg, topic, onMsg, onUp) {
     const self = { connected: false, closed: false };
-    let ws = null, buf = new Uint8Array(0), ping = null, retry = 1e3;
+    let ws = null, buf = new Uint8Array(0), ping = null, retry = 1e3, lastRx = Date.now(), wd = null;
     function open() {
       if (self.closed) return;
+      buf = new Uint8Array(0);
+      lastRx = Date.now();
       try {
         ws = new WebSocket(cfg.u, "mqtt");
       } catch (e) {
@@ -275,6 +277,7 @@ body{background:radial-gradient(120% 90% at 50% 50%,#071430 0%,#030817 55%,#0103
         ws.send(pkt(16, new Uint8Array([...str("MQTT"), 4, flags, 0, 60, ...pl])));
       };
       ws.onmessage = (e) => {
+        lastRx = Date.now();
         buf = cat(buf, new Uint8Array(e.data));
         parse();
       };
@@ -291,6 +294,30 @@ body{background:radial-gradient(120% 90% at 50% 50%,#071430 0%,#030817 55%,#0103
       setTimeout(open, retry);
       retry = Math.min(retry * 2, 1e4);
     }
+    self.kick = () => {
+      if (self.closed) return;
+      const w = ws;
+      self.connected = false;
+      clearInterval(ping);
+      if (w) {
+        w.onclose = null;
+        w.onmessage = null;
+        try {
+          w.close();
+        } catch (e) {
+        }
+      }
+      retry = 1e3;
+      open();
+    };
+    self.idle = () => Date.now() - lastRx;
+    wd = setInterval(() => {
+      if (self.closed) {
+        clearInterval(wd);
+        return;
+      }
+      if (self.connected && Date.now() - lastRx > 8e3) self.kick();
+    }, 2e3);
     function parse() {
       for (; ; ) {
         if (buf.length < 2) return;
@@ -487,10 +514,21 @@ body{background:radial-gradient(120% 90% at 50% 50%,#071430 0%,#030817 55%,#0103
           }
           if (left.length) fire({ joined: [], left });
         }, 2e3);
-        addEventListener("pagehide", () => {
+        addEventListener("pagehide", (e) => {
+          if (e.persisted) return;
           try {
             tbl.leave();
-          } catch (e) {
+          } catch (err) {
+          }
+        });
+        addEventListener("pageshow", (e) => {
+          if (e.persisted && alive) clients.forEach((c) => c.kick());
+        });
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible" && alive) {
+            clients.forEach((c) => {
+              if (c.idle() > 3500) c.kick();
+            });
           }
         });
       });
@@ -3372,7 +3410,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       return;
     }
     NET.room = room;
-    modal2(`<h2>Table entre amis \u{1F465}</h2><p style="font-size:11px;opacity:.6;margin:-6px 0 6px">Version 7 \xB7 tous les joueurs doivent avoir la m\xEAme version</p><p>1. Tape ton pr\xE9nom.<br>2. Tape un code de 4 lettres ou chiffres (par ex. 5588), le m\xEAme pour tous les joueurs.<br>3. Le premier touche \xAB Cr\xE9er une table \xBB, les autres touchent \xAB Rejoindre \xBB.</p><p style="font-size:12px;opacity:.7">Sans code, le jeu en invente un. Les places libres sont prises par l'ordinateur.</p>
+    modal2(`<h2>Table entre amis \u{1F465}</h2><p style="font-size:11px;opacity:.6;margin:-6px 0 6px">Version 8 \xB7 tous les joueurs doivent avoir la m\xEAme version</p><p>1. Tape ton pr\xE9nom.<br>2. Tape un code de 4 lettres ou chiffres (par ex. 5588), le m\xEAme pour tous les joueurs.<br>3. Le premier touche \xAB Cr\xE9er une table \xBB, les autres touchent \xAB Rejoindre \xBB.</p><p style="font-size:12px;opacity:.7">Sans code, le jeu en invente un. Les places libres sont prises par l'ordinateur.</p>
   <div class="free" style="margin-bottom:10px"><input id="nmI" maxlength="12" placeholder="Ton pr\xE9nom" aria-label="Ton pr\xE9nom"></div>
   <form id="joinF"><div class="free" style="margin-bottom:10px"><input id="codeI" maxlength="4" placeholder="Code de la table (ex. 5588)" autocomplete="off" style="text-transform:uppercase" aria-label="Code de la table"></div>
   <div style="display:flex;gap:8px"><button class="btn main" type="button" id="m_create" style="flex:1">Cr\xE9er une table</button><button class="btn main" type="submit" id="m_join" style="flex:1">Rejoindre</button></div></form>
@@ -3423,6 +3461,30 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     } catch (e) {
       $("#fw").textContent = "Impossible de cr\xE9er la table, r\xE9essaie.";
       return;
+    }
+    {
+      const fw = $("#fw");
+      if (fw) fw.textContent = "V\xE9rification du code\u2026";
+      let other = false;
+      const o1 = NET.tbl.on("lobby", (m) => {
+        if (!m.isMe) other = true;
+      }), o2 = NET.tbl.on("st", (m) => {
+        if (!m.isMe) other = true;
+      });
+      await new Promise((r) => setTimeout(r, 3e3));
+      o1();
+      o2();
+      if (other) {
+        const t = NET.tbl;
+        NET.tbl = null;
+        try {
+          await t.leave();
+        } catch (e) {
+        }
+        if ($("#fw")) $("#fw").textContent = `Le code ${code} est d\xE9j\xE0 pris par une autre table ouverte (peut-\xEAtre un autre onglet ou un autre appareil). Ferme-la ou choisis un autre code.`;
+        return;
+      }
+      if ($("#fw")) $("#fw").textContent = "";
     }
     NET.role = "host";
     NET.code = code;
@@ -3546,13 +3608,22 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     NET.tbl.on("hello", (m) => {
       if (m.isMe && m.sameTab) NET.myPeer = m.peer;
     });
+    NET.lobbies = {};
+    NET.hostLists = false;
     NET.tbl.on("lobby", (m) => {
       if (m.isMe) return;
-      if (!NET.hostPeer) NET.hostPeer = m.peer;
-      if (m.peer !== NET.hostPeer) return;
-      NET.lobby = m.data || {};
       const me = myPeer();
-      const s = (NET.lobby.seats || []).findIndex((x) => x && x.peer && x.peer === me);
+      const d = m.data || {};
+      const ms = (d.seats || []).findIndex((x) => x && x.peer && x.peer === me);
+      NET.lobbies[m.peer] = ms;
+      if (m.peer !== NET.hostPeer) {
+        if (NET.hostPeer && (NET.hostLists || ms < 1)) return;
+        NET.hostPeer = m.peer;
+        NET.mySeat = -1;
+      }
+      NET.hostLists = ms > 0;
+      NET.lobby = d;
+      const s = ms;
       if (s > 0) {
         NET.mySeat = s;
         if (NET.want === s) NET.want = null;
@@ -3565,7 +3636,15 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       if (!NET.inGame && !NET.lobby.inGame) guestLobby2();
     });
     NET.tbl.on("st", (m) => {
-      if (m.peer !== NET.hostPeer || NET.mySeat < 0 || !m.data) return;
+      if (m.isMe || !m.data) return;
+      if (m.peer !== NET.hostPeer) {
+        const ms = NET.lobbies[m.peer];
+        if (!(ms > 0)) return;
+        NET.hostPeer = m.peer;
+        NET.hostLists = true;
+        NET.mySeat = ms;
+      }
+      if (NET.mySeat < 0) return;
       applySnap2(m.data);
     });
     NET.tbl.on("say", (m) => {
