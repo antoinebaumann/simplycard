@@ -481,7 +481,7 @@ body{background:radial-gradient(120% 90% at 50% 50%,#071430 0%,#030817 55%,#0103
         }, 3e3);
         chkIv = setInterval(() => {
           const now = Date.now(), left = [];
-          for (const [p, t] of peers) if (now - t > 15e3) {
+          for (const [p, t] of peers) if (now - t > 4e4) {
             peers.delete(p);
             left.push(peerObj(p));
           }
@@ -3372,7 +3372,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       return;
     }
     NET.room = room;
-    modal2(`<h2>Table entre amis \u{1F465}</h2><p style="font-size:11px;opacity:.6;margin:-6px 0 6px">Version 6 \xB7 tous les joueurs doivent avoir la m\xEAme version</p><p>1. Tape ton pr\xE9nom.<br>2. Tape un code de 4 lettres ou chiffres (par ex. 5588), le m\xEAme pour tous les joueurs.<br>3. Le premier touche \xAB Cr\xE9er une table \xBB, les autres touchent \xAB Rejoindre \xBB.</p><p style="font-size:12px;opacity:.7">Sans code, le jeu en invente un. Les places libres sont prises par l'ordinateur.</p>
+    modal2(`<h2>Table entre amis \u{1F465}</h2><p style="font-size:11px;opacity:.6;margin:-6px 0 6px">Version 7 \xB7 tous les joueurs doivent avoir la m\xEAme version</p><p>1. Tape ton pr\xE9nom.<br>2. Tape un code de 4 lettres ou chiffres (par ex. 5588), le m\xEAme pour tous les joueurs.<br>3. Le premier touche \xAB Cr\xE9er une table \xBB, les autres touchent \xAB Rejoindre \xBB.</p><p style="font-size:12px;opacity:.7">Sans code, le jeu en invente un. Les places libres sont prises par l'ordinateur.</p>
   <div class="free" style="margin-bottom:10px"><input id="nmI" maxlength="12" placeholder="Ton pr\xE9nom" aria-label="Ton pr\xE9nom"></div>
   <form id="joinF"><div class="free" style="margin-bottom:10px"><input id="codeI" maxlength="4" placeholder="Code de la table (ex. 5588)" autocomplete="off" style="text-transform:uppercase" aria-label="Code de la table"></div>
   <div style="display:flex;gap:8px"><button class="btn main" type="button" id="m_create" style="flex:1">Cr\xE9er une table</button><button class="btn main" type="submit" id="m_join" style="flex:1">Rejoindre</button></div></form>
@@ -3442,14 +3442,27 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         if (s > 0) NET.seats[s] = { type: "bot", name: BOTN[s] };
         s = want;
       }
+      let back = false;
       if (s < 0) {
-        if (NET.inGame) return;
-        s = [2, 1, 3].find((k) => NET.seats[k].type === "bot");
-        if (s == null) return;
+        if (NET.inGame) {
+          s = [1, 2, 3].find((k) => NET.seats[k].type === "bot" && NET.seats[k].lost === nm);
+          if (s == null) return;
+          back = true;
+        } else {
+          s = [2, 1, 3].find((k) => NET.seats[k].type === "bot" && NET.seats[k].lost === nm);
+          if (s == null) s = [2, 1, 3].find((k) => NET.seats[k].type === "bot");
+          if (s == null) return;
+        }
       }
       const changed = !NET.seats[s] || NET.seats[s].peer !== m.peer || NET.seats[s].name !== nm;
       NET.seats[s] = { type: "remote", peer: m.peer, name: nm };
-      lobbyPush2();
+      if (back) {
+        NAMES[s] = nm;
+        applyNames2();
+        toast2(`${nm} est de retour \xE0 la table`);
+        netPush2(true);
+      }
+      if (changed) lobbyPush2();
       if (changed && !NET.inGame) hostLobby2();
     });
     NET.tbl.on("act", (m) => {
@@ -3471,7 +3484,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       for (const l of ch.left) {
         const s = NET.seats.findIndex((x) => x.type === "remote" && x.peer === l.peer);
         if (s > 0) {
-          NET.seats[s] = { type: "bot", name: BOTN[s] };
+          NET.seats[s] = { type: "bot", name: BOTN[s], lost: NET.seats[s].name };
           if (NET.inGame) {
             NAMES[s] = BOTN[s];
             applyNames2();
@@ -3527,7 +3540,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     NET.lobby = null;
     const myPeer = () => NET.myPeer || (NET.tbl.peers().find((x) => x.sameTab) || {}).peer || null;
     const hello = () => {
-      if (NET.mySeat < 0 || NET.want) NET.tbl.emit("hello", { name, want: NET.want }).catch(() => {
+      NET.tbl.emit("hello", { name, want: NET.want }).catch(() => {
       });
     };
     NET.tbl.on("hello", (m) => {
