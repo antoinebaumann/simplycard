@@ -1350,7 +1350,8 @@ function botPres(hand, top, lvl, others, sq) {
   return null;
 }
 const PRES_TITLES = ["Pr\xE9sident \u{1F451}", "Vice-pr\xE9sident", "Vice-trou", "Trou du cul \u{1F4A9}"];
-const PRES_PTS = [3, 2, 1, 0];
+const PRES_PTS = [10, 5, 2, 0];
+const PRES_GOAL = 100;
 const S5 = ["S", "H", "D", "C", "X"];
 const R5 = ["3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 const V5 = {};
@@ -1495,7 +1496,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       localStorage.setItem("atout_p", JSON.stringify(P));
     } catch (e) {
     }
-    $("#tokN").textContent = P.tokens;
+    $("#tokN").textContent = UNLIMITED ? "\u221E" : P.tokens;
   }, level2 = function() {
     let need = 300, x = P.xp, i = 0;
     while (x >= need && i < LV.length - 1) {
@@ -1633,7 +1634,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     }
     if (G2.mode === "president") {
       const t = G2.x && G2.x.top;
-      el.innerHTML = `<span class="chip">Manche ${(G2.wi || 0) + 1}/5</span>${t ? `<span class="chip">\xC0 battre : ${t.n}\xD7${LAB[t.rank]}</span>` : ""}${G2.x && G2.x.sq ? '<span class="chip" style="color:#ff9d7e"><b>Squeeze !</b></span>' : ""}`;
+      el.innerHTML = `<span class="chip">Manche ${(G2.wi || 0) + 1} \xB7 en ${PRES_GOAL} pts</span>${t ? `<span class="chip">\xC0 battre : ${t.n}\xD7${LAB[t.rank]}</span>` : ""}${G2.x && G2.x.sq ? '<span class="chip" style="color:#ff9d7e"><b>Squeeze !</b></span>' : ""}`;
       return;
     }
     if (G2.mode === "cinqrois") {
@@ -2391,7 +2392,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   ${nFree ? `<p style="font-size:12px;opacity:.7;margin:6px 0">${nFree === 1 ? "La place libre sera prise" : "Les places libres seront prises"} par l'ordinateur si personne ne vient.</p>` : ""}
   <div class="opt">${Object.keys(MODES).map((k) => `<button class="btn ${k === m ? "sel" : ""}" data-nm="${k}"><span>${MODES[k].n}</span></button>`).join("")}</div>
   ${NPL[m] ? `<div class="row">${NPL[m].map((v) => `<button class="btn ${v === nFor2(m) ? "sel" : ""}" data-np="${v}">${v} joueurs</button>`).join("")}</div>` : ""}
-  <button class="btn main" id="m_start" style="width:100%">Lancer la partie \xB7 1 jeton</button><button class="btn" id="m_quit" style="width:100%;margin-top:8px">Quitter la table</button>`);
+  <button class="btn main" id="m_start" style="width:100%">Lancer la partie</button><button class="btn" id="m_quit" style="width:100%;margin-top:8px">Quitter la table</button>`);
     $("#modal").querySelectorAll("[data-nm]").forEach((b) => b.onclick = () => {
       NET.mode = b.dataset.nm;
       hostLobby2();
@@ -2405,11 +2406,11 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     $("#m_quit").onclick = leaveTable;
     lobbyPush2();
   }, startNetGame2 = function() {
-    if (P.tokens < 1) {
+    if (!UNLIMITED && P.tokens < 1) {
       noTokens2();
       return;
     }
-    P.tokens--;
+    if (!UNLIMITED) P.tokens--;
     saveP2();
     G2.mode = NET.mode;
     G2.target = TARGET[G2.mode];
@@ -2544,7 +2545,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     panel2("");
     const sel = { mode: G2.mode, speed: G2.speed, lvl: G2.lvl, als: G2.als ? 1 : 0, timer: G2.timer ? 1 : 0, np: Object.assign({}, G2.np), theme: G2.theme === "day" ? "day" : "night", snd: G2.snd === false ? 0 : 1 };
     let bonusMsg = "";
-    if (P.bonus !== today()) {
+    if (!UNLIMITED && P.bonus !== today()) {
       P.bonus = today();
       P.tokens += 5;
       saveP2();
@@ -2566,7 +2567,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   
   <div class="row" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Sons \u{1F50A}</span><button class="btn" data-sn="1" style="flex:0 0 76px">Oui</button><button class="btn" data-sn="0" style="flex:0 0 76px">Non</button></div>
   <div class="row"><button class="btn" data-sp="1.4">Tranquille</button><button class="btn" data-sp="1">Normal</button><button class="btn" data-sp=".6">Rapide</button></div>
-  <button class="btn main" id="m_go" style="width:100%">Jouer \xB7 1 jeton</button>
+  <button class="btn main" id="m_go" style="width:100%">Jouer</button>
   <button class="btn" id="m_friends" style="width:100%;margin-top:8px">Jouer en ligne ou entre amis \u{1F465}</button>
   <button class="btn" id="m_idea" style="width:100%;margin-top:8px">Bo\xEEte \xE0 id\xE9es \u{1F4A1}</button>
   <ul class="perks" style="margin-top:12px"><li>Aucune pub pendant les parties</li><li>5 jetons offerts chaque jour</li><li>Cartes distribu\xE9es au hasard, sans triche</li></ul>
@@ -2645,11 +2646,11 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       friendsMenu();
     };
     $("#m_go").onclick = () => {
-      if (P.tokens < 1) {
+      if (!UNLIMITED && P.tokens < 1) {
         noTokens2();
         return;
       }
-      P.tokens--;
+      if (!UNLIMITED) P.tokens--;
       saveP2();
       take();
       sfx2("tap");
@@ -2680,17 +2681,18 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     whist: { n: "Whist", d: "3 ou 4 joueurs \xB7 annonce tes plis" },
     barbu: { n: "Barbu", d: "3 ou 4 joueurs \xB7 8 contrats" },
     tarot: { n: "Tarot", d: "3 \xE0 5 joueurs \xB7 5 donnes" },
-    president: { n: "Pr\xE9sident", d: "2 jokers \xB7 squeeze \xB7 5 manches" },
+    president: { n: "Pr\xE9sident", d: "2 jokers \xB7 squeeze \xB7 en 100 points" },
     cinqrois: { n: "Rami Royal", d: "Rami \xE0 5 couleurs \xB7 11 manches" }
   };
   const INDIV = ["whist", "barbu", "tarot", "president", "cinqrois"];
-  const TARGET = { belote: 1e3, contree: 1e3, whist: 5, barbu: 7, tarot: 5, president: 5, cinqrois: 11 };
+  const TARGET = { belote: 1e3, contree: 1e3, whist: 5, barbu: 7, tarot: 5, president: 100, cinqrois: 11 };
   const winnerOf = (L) => (G2.mode === "tarot" ? tWin : G2.mode === "whist" || G2.mode === "barbu" ? win52 : trickWinner)(L, G2.t);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms * G2.speed));
   const G2 = { n: 4, np: {}, timer: true, mode: "belote", target: 1e3, bscores: [0, 0, 0, 0], speed: 1, lvl: 1, scores: [0, 0], dealer: 3 };
   const red = (s) => s === "H" || s === "D";
   const LV = ["D\xE9butant", "Amateur", "Habitu\xE9", "Confirm\xE9", "Expert", "Ma\xEEtre", "L\xE9gende"];
   const P = { tokens: 10, xp: 0, games: 0, wins: 0, bonus: "" };
+  const UNLIMITED = true;
   try {
     Object.assign(P, JSON.parse(localStorage.getItem("atout_p") || "{}"));
   } catch (e) {
@@ -2702,12 +2704,15 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   async function collect(w) {
     G2.curTrick = [];
     const [x, y] = (POSN[G2.n] || POSN[4])[w] || [0, 0];
-    for (const c of $("#trick").children) {
+    const olds = [...$("#trick").children];
+    for (const c of olds) {
+      c.style.animation = "none";
+      c.style.transition = "transform .38s ease,opacity .38s ease";
       c.style.transform = `translate(${x * 240}px,${y * 300}px) scale(.6)`;
       c.style.opacity = "0";
     }
     await sleep(380);
-    $("#trick").innerHTML = "";
+    olds.forEach((c) => c.remove());
   }
   async function playDeal() {
     G2.t = null;
@@ -3631,7 +3636,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     await new Promise((res) => {
       modal2(`<h2>${order[0] === 0 ? "Tu es Pr\xE9sident ! \u{1F451}" : order[3] === 0 ? "Trou du cul\u2026 \u{1F4A9}" : "Manche termin\xE9e"}</h2><p>Manche ${G2.wi + 1} sur 5. \xC0 la prochaine, le Trou du cul donne ses 2 meilleures cartes au Pr\xE9sident et le Vice-trou sa meilleure au Vice-pr\xE9sident (les jokers peuvent \xEAtre gard\xE9s).</p>
     <table class="res"><tr><td></td><td>Points \xB7 Total</td></tr>${order.map((k, i) => `<tr><td>${PRES_TITLES[i]} : ${NAMES[k]}</td><td>+${PRES_PTS[i]} \xB7 ${G2.bscores[k]}</td></tr>`).join("")}</table>
-    <button class="btn main" id="m_next" style="width:100%">${G2.wi >= 4 ? "Voir le classement" : "Manche suivante"}</button>`);
+    <button class="btn main" id="m_next" style="width:100%">${Math.max(...G2.bscores) >= PRES_GOAL ? "Voir le classement" : "Manche suivante"}</button>`);
       $("#m_next").onclick = () => {
         modal2("");
         res();
@@ -3774,9 +3779,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
           if (await playTarotDeal()) G2.wi++;
           await sleep(400);
         }
-      } else if (G2.mode === "president") for (G2.wi = 0; G2.wi < 5; G2.wi++) {
+      } else if (G2.mode === "president") for (G2.wi = 0; G2.wi < 60; G2.wi++) {
         await playPresDeal();
         await sleep(400);
+        if (Math.max(...G2.bscores) >= PRES_GOAL) break;
       }
       else if (G2.mode === "cinqrois") for (G2.wi = 0; G2.wi < 11; G2.wi++) {
         await play5Deal();
@@ -3847,7 +3853,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     }
   }
   async function quickMatch(name) {
-    if (P.tokens < 1) {
+    if (!UNLIMITED && P.tokens < 1) {
       noTokens2();
       return;
     }
@@ -3942,7 +3948,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       return;
     }
     NET.room = room;
-    modal2(`<h2>Table entre amis \u{1F465}</h2><p style="font-size:11px;opacity:.6;margin:-6px 0 6px">Version 9 \xB7 tous les joueurs doivent avoir la m\xEAme version</p><p>1. Tape ton pr\xE9nom.<br>2. Tape un code de 4 lettres ou chiffres, le m\xEAme pour tous les joueurs.<br>3. Le premier touche \xAB Cr\xE9er une table \xBB, les autres touchent \xAB Rejoindre \xBB.</p><p style="font-size:12px;opacity:.7">Sans code, le jeu en invente un. Les places libres sont prises par l'ordinateur.</p>
+    modal2(`<h2>Table entre amis \u{1F465}</h2><p style="font-size:11px;opacity:.6;margin:-6px 0 6px">Version 10 \xB7 tous les joueurs doivent avoir la m\xEAme version</p><p>1. Tape ton pr\xE9nom.<br>2. Tape un code de 4 lettres ou chiffres, le m\xEAme pour tous les joueurs.<br>3. Le premier touche \xAB Cr\xE9er une table \xBB, les autres touchent \xAB Rejoindre \xBB.</p><p style="font-size:12px;opacity:.7">Sans code, le jeu en invente un. Les places libres sont prises par l'ordinateur.</p>
   <div class="free" style="margin-bottom:10px"><input id="nmI" maxlength="12" placeholder="Ton pr\xE9nom" aria-label="Ton pr\xE9nom"></div>
   <form id="joinF"><div class="free" style="margin-bottom:10px"><input id="codeI" maxlength="4" placeholder="Code de la table" autocomplete="off" style="text-transform:uppercase" aria-label="Code de la table"></div>
   <div style="display:flex;gap:8px"><button class="btn main" type="button" id="m_create" style="flex:1">Cr\xE9er une table</button><button class="btn main" type="submit" id="m_join" style="flex:1">Rejoindre</button></div></form>
@@ -4248,6 +4254,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       if (NET.lastPrId !== pr.id) break;
     }
   }
+  if (/[?&]sctest=1/.test(location.search)) window.SC_T = { putTrick: putTrick2, collect, G: G2, applySnap: applySnap2 };
   try {
     const s = JSON.parse(localStorage.getItem("atout") || "null");
     if (s) {
