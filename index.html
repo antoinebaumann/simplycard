@@ -188,7 +188,7 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
 #pile5.on{display:flex}#pile5 .card{position:relative;--cw:clamp(52px,15vw,70px)}#pile5 small{display:block;margin-top:6px;font-size:11px;font-weight:600;opacity:.85}
 .opt [data-m=tarot]::before,.opt [data-nm=tarot]::before{content:"21";font-size:15px;font-weight:800}
 .opt [data-m=president]::before,.opt [data-nm=president]::before{content:"♛\FE0E"}
-.opt [data-m=cinqrois]::before,.opt [data-nm=cinqrois]::before{content:"★\FE0E";color:#8a5d16}
+.opt [data-m=cinqrois]::before,.opt [data-nm=cinqrois]::before{content:"👑"}
 #show{border:1.5px solid transparent;background:linear-gradient(rgba(8,14,30,.9),rgba(8,14,30,.9)) padding-box,var(--goldgrad) border-box;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -1637,7 +1637,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       return;
     }
     if (G2.mode === "cinqrois") {
-      el.innerHTML = `<span class="chip">5 Rois \xB7 manche ${(G2.wi || 0) + 1}/11</span>${G2.x && G2.x.wr ? `<span class="chip">Jokers : ${LAB[G2.x.wr]} + \u{1F0CF}</span>` : ""}`;
+      el.innerHTML = `<span class="chip">Rami Royal \xB7 manche ${(G2.wi || 0) + 1}/11</span>${G2.x && G2.x.wr ? `<span class="chip">Jokers : ${LAB[G2.x.wr]} + \u{1F0CF}</span>` : ""}`;
       return;
     }
     if (G2.mode === "barbu" && G2.bc) {
@@ -2229,7 +2229,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     requestAnimationFrame(step);
     setTimeout(() => cv.remove(), 4e3);
   }, applyTheme2 = function() {
-    document.body.classList.toggle("day", G2.theme === "day");
+    G2.theme = "night";
+    document.body.classList.toggle("day", false);
     if (window.SC_BG) window.SC_BG();
   }, ideaBox2 = function() {
     modal2(`<h2>Bo\xEEte \xE0 id\xE9es \u{1F4A1}</h2><p>Une remarque, un bug, une envie de nouveau jeu ? \xC9cris-la ici, elle sera lue chaque semaine.</p>
@@ -2550,7 +2551,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       bonusMsg = '<p style="color:#e0602f;font-weight:600;margin-top:0">Bonus du jour : +5 jetons offerts !</p>';
     }
     const hero = [{ s: "S", r: "J" }, { s: "H", r: "9" }, { s: "D", r: "A" }, { s: "C", r: "10" }].map((c, i) => cardHTML2(c, "", `left:calc(50% - 35px + ${(i - 1.5) * 42}px);transform:rotate(${(i - 1.5) * 9}deg) translateY(${Math.abs(i - 1.5) * 8}px)`)).join("");
-    modal2(`<div class="hero">${hero}</div><h2>Atout</h2><p>Belote, contr\xE9e, whist, barbu, tarot, pr\xE9sident et 5 Rois, comme au caf\xE9. \xC0 la belote et \xE0 la contr\xE9e, tu fais \xE9quipe avec Camille contre Sarah et Lucas.</p>
+    modal2(`<div class="hero">${hero}</div><h2>Atout</h2><p>Belote, contr\xE9e, whist, barbu, tarot, pr\xE9sident et Rami Royal, comme au caf\xE9. \xC0 la belote et \xE0 la contr\xE9e, tu fais \xE9quipe avec Camille contre Sarah et Lucas.</p>
   ${(() => {
       const L = level2();
       return `<div class="lvl"><span>Niveau <b>${L.name}</b></span><span>${P.wins} victoire${P.wins > 1 ? "s" : ""} / ${P.games} partie${P.games > 1 ? "s" : ""}</span></div><div class="bar"><b style="width:${Math.round(L.x / L.need * 100)}%"></b></div>`;
@@ -2562,7 +2563,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   <p id="lvDesc" style="font-size:12px;margin:-2px 0 10px;opacity:.75"></p>
   <div class="row" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Chrono 10 s \u23F1\uFE0F</span><button class="btn" data-ti="1" style="flex:0 0 76px">Oui</button><button class="btn" data-ti="0" style="flex:0 0 76px">Non</button></div>
   <div class="row" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Mode alsacien \u{1F968}</span><button class="btn" data-al="1" style="flex:0 0 76px">Oui</button><button class="btn" data-al="0" style="flex:0 0 76px">Non</button></div>
-  <div class="row" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">D\xE9cor</span><button class="btn" data-th="day" style="flex:0 0 96px">Jour \u2600\uFE0F</button><button class="btn" data-th="night" style="flex:0 0 96px">Nuit \u{1F319}</button></div>
+  
   <div class="row" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Sons \u{1F50A}</span><button class="btn" data-sn="1" style="flex:0 0 76px">Oui</button><button class="btn" data-sn="0" style="flex:0 0 76px">Non</button></div>
   <div class="row"><button class="btn" data-sp="1.4">Tranquille</button><button class="btn" data-sp="1">Normal</button><button class="btn" data-sp=".6">Rapide</button></div>
   <button class="btn main" id="m_go" style="width:100%">Jouer \xB7 1 jeton</button>
@@ -2665,8 +2666,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   };
   var nFor = nFor2, setN = setN2, applyNames = applyNames2, saveP = saveP2, level = level2, cardHTML = cardHTML2, seatEl = seatEl2, say = say2, setTurn = setTurn2, renderBacks = renderBacks2, paintBg = paintBg2, renderLive = renderLive2, renderScores = renderScores2, renderContract = renderContract2, bindLast = bindLast2, renderHand = renderHand2, putTrick = putTrick2, panel = panel2, modal = modal2, ask = ask2, humanBelote = humanBelote2, humanContree = humanContree2, humanPlay = humanPlay2, toast = toast2, alsForce = alsForce2, als = als2, humanWhistBid = humanWhistBid2, humanWhistAuc = humanWhistAuc2, humanBarbuChoose = humanBarbuChoose2, wRounds = wRounds2, renderBoard = renderBoard2, clean = clean2, isBad = isBad2, mask = mask2, maskSoft = maskSoft2, openChat = openChat2, codesToCards = codesToCards2, validPick = validPick2, cardLabel = cardLabel2, humanPick = humanPick2, renderShow = renderShow2, humanTarotBid = humanTarotBid2, humanTarotCall = humanTarotCall2, humanPres = humanPres2, showPlay = showPlay2, render5 = render52, humanDraw5 = humanDraw52, noTokens = noTokens2, sfx = sfx2, party = party2, applyTheme = applyTheme2, ideaBox = ideaBox2, mmModal = mmModal2, resizeSeats = resizeSeats2, esc = esc2, isRemote = isRemote2, validBid = validBid2, askRemote = askRemote2, snap = snap2, netPush = netPush2, lobbyPush = lobbyPush2, getRoom = getRoom2, seatLabel = seatLabel2, hostLobby = hostLobby2, startNetGame = startNetGame2, guestLobby = guestLobby2, applySnap = applySnap2, cancelPrompt = cancelPrompt2, home = home2, saveOpts = saveOpts2;
   const $ = (s) => document.querySelector(s);
-  const SYM = { S: "\u2660\uFE0E", H: "\u2665\uFE0E", D: "\u2666\uFE0E", C: "\u2663\uFE0E", X: "\u2605\uFE0E" };
-  const NAMEF = { S: "Pique", H: "C\u0153ur", D: "Carreau", C: "Tr\xE8fle" };
+  const SYM = { S: "\u2660\uFE0E", H: "\u2665\uFE0E", D: "\u2666\uFE0E", C: "\u2663\uFE0E", X: "\u{1F451}" };
+  const NAMEF = { S: "Pique", H: "C\u0153ur", D: "Carreau", C: "Tr\xE8fle", X: "Couronne" };
   const LAB = { "1": "1", "N": "C", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9", "10": "10", "J": "V", "Q": "D", "K": "R", "A": "A" };
   const NAMES = ["Toi", "Sarah", "Camille", "Lucas", "Emma"];
   const SEATMAP = { 3: ["#s0b", "#s1", "#s3"], 4: ["#s0b", "#s1", "#s2", "#s3"], 5: ["#s0b", "#s1", "#s2", "#s4", "#s3"] };
@@ -2680,7 +2681,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     barbu: { n: "Barbu", d: "3 ou 4 joueurs \xB7 8 contrats" },
     tarot: { n: "Tarot", d: "3 \xE0 5 joueurs \xB7 5 donnes" },
     president: { n: "Pr\xE9sident", d: "2 jokers \xB7 squeeze \xB7 5 manches" },
-    cinqrois: { n: "5 Rois", d: "Rami \xE0 5 couleurs \xB7 11 manches" }
+    cinqrois: { n: "Rami Royal", d: "Rami \xE0 5 couleurs \xB7 11 manches" }
   };
   const INDIV = ["whist", "barbu", "tarot", "president", "cinqrois"];
   const TARGET = { belote: 1e3, contree: 1e3, whist: 5, barbu: 7, tarot: 5, president: 5, cinqrois: 11 };
