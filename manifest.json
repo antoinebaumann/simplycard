@@ -1,0 +1,30 @@
+{
+ "name": "SimplyCard – Jeux de cartes",
+ "short_name": "SimplyCard",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#a8dcf7",
+ "theme_color": "#5fb0e6",
+ "lang": "fr",
+ "description": "Belote, contrée, tarot, whist, barbu, président : des jeux de cartes simples, entre amis ou contre l'ordinateur.",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
