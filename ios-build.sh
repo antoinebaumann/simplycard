@@ -36,10 +36,10 @@ KEYFILE=~/private_keys/AuthKey_${ASC_KEY_ID}.p8
 printf '%s\n' "$ASC_KEY_P8" > "$KEYFILE"
 AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEYFILE" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
 
-# 4. Compilation signee
+# 4. Compilation (signature faite a l export, avec le certificat de distribution)
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$ROOT/build/App.xcarchive" \
-  "${AUTH[@]}" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+  DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
   PRODUCT_BUNDLE_IDENTIFIER=fr.cartes.simples MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
   TARGETED_DEVICE_FAMILY=1 archive
 
