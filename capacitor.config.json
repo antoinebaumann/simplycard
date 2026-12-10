@@ -1,0 +1,6 @@
+{
+  "appId": "fr.cartes.simples",
+  "appName": "SimplyCard",
+  "webDir": "www",
+  "ios": { "contentInset": "never", "backgroundColor": "#0d2342" }
+}
