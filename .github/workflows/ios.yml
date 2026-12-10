@@ -2,7 +2,7 @@ name: iPhone vers TestFlight
 on: workflow_dispatch
 jobs:
   ios:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
