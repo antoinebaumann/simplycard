@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#5fb0e6">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>SimplyCard – Belote, Contrée, Whist, Barbu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
@@ -193,6 +193,8 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
 .opt [data-m=tarot]::before,.opt [data-nm=tarot]::before{content:"21";font-size:15px;font-weight:800}
 .opt [data-m=president]::before,.opt [data-nm=president]::before{content:"♛\FE0E"}
 .opt [data-m=cinqrois]::before,.opt [data-nm=cinqrois]::before{content:"👑"}
+.opt [data-m=huit]::before{content:"8";font-weight:800;color:#c0392b}
+.opt [data-m=blackjack]::before{content:"BJ";font-weight:800;font-size:13px}
 #show{border:1.5px solid transparent;background:linear-gradient(rgba(8,14,30,.9),rgba(8,14,30,.9)) padding-box,var(--goldgrad) border-box;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -2556,7 +2558,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       bonusMsg = '<p style="color:#e0602f;font-weight:600;margin-top:0">Bonus du jour : +5 jetons offerts !</p>';
     }
     const hero = [{ s: "S", r: "J" }, { s: "H", r: "9" }, { s: "D", r: "A" }, { s: "C", r: "10" }].map((c, i) => cardHTML2(c, "", `left:calc(50% - 35px + ${(i - 1.5) * 42}px);transform:rotate(${(i - 1.5) * 9}deg) translateY(${Math.abs(i - 1.5) * 8}px)`)).join("");
-    modal2(`<div class="hero">${hero}</div><h2>Atout</h2><p>Belote, contr\xE9e, whist, barbu, tarot, pr\xE9sident et Rami Royal, comme au caf\xE9. \xC0 la belote et \xE0 la contr\xE9e, tu fais \xE9quipe avec Camille contre Sarah et Lucas.</p>
+    modal2(`<div style="text-align:center;margin:4px 0 6px"><img src="icon-192.png" alt="SimplyCard" style="width:112px;height:112px;border-radius:24px;box-shadow:0 6px 18px rgba(0,0,0,.25)"></div><h2 style="text-align:center">SimplyCard</h2><p>Belote, contr\xE9e, whist, barbu, tarot, pr\xE9sident, Rami Royal, huit am\xE9ricain et blackjack, comme au caf\xE9. \xC0 la belote et \xE0 la contr\xE9e, tu fais \xE9quipe avec Camille contre Sarah et Lucas.</p>
   ${(() => {
       const L = level2();
       return `<div class="lvl"><span>Niveau <b>${L.name}</b></span><span>${P.wins} victoire${P.wins > 1 ? "s" : ""} / ${P.games} partie${P.games > 1 ? "s" : ""}</span></div><div class="bar"><b style="width:${Math.round(L.x / L.need * 100)}%"></b></div>`;
@@ -2572,6 +2574,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   <div class="row" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Sons \u{1F50A}</span><button class="btn" data-sn="1" style="flex:0 0 76px">Oui</button><button class="btn" data-sn="0" style="flex:0 0 76px">Non</button></div>
   <div class="row"><button class="btn" data-sp="1.4">Tranquille</button><button class="btn" data-sp="1">Normal</button><button class="btn" data-sp=".6">Rapide</button></div>
   <button class="btn main" id="m_go" style="width:100%">Jouer</button>
+  <button class="btn" id="m_rules" style="width:100%;margin-top:8px">R\xE8gles et astuces \u{1F4D6}</button>
   <button class="btn" id="m_friends" style="width:100%;margin-top:8px">Jouer en ligne ou entre amis \u{1F465}</button>
   <button class="btn" id="m_idea" style="width:100%;margin-top:8px">Bo\xEEte \xE0 id\xE9es \u{1F4A1}</button>
   <ul class="perks" style="margin-top:12px"><li>Aucune pub pendant les parties</li><li>5 jetons offerts chaque jour</li><li>Cartes distribu\xE9es au hasard, sans triche</li></ul>
@@ -2592,7 +2595,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         sel.np[sel.mode] = +b.dataset.np;
         upd();
       });
-      $("#lvDesc").textContent = ["Adversaires d\xE9butants, id\xE9al pour apprendre.", "Adversaires solides, quelques erreurs.", "Adversaires qui comptent les cartes.", "Dans tous les jeux : des adversaires joueurs qui prennent des risques. Ils annoncent gros, sortent leurs grosses cartes, tentent le capot et te chambrent."][sel.lvl];
+      $("#lvDesc").textContent = ["Adversaires d\xE9butants, id\xE9al pour apprendre.", "Adversaires solides, quelques erreurs.", "Adversaires qui comptent les cartes.", "L'ordinateur fait des blagues \u{1F604}"][sel.lvl];
     };
     B.querySelectorAll("[data-lv]").forEach((b) => b.onclick = () => {
       sel.lvl = +b.dataset.lv;
@@ -2644,7 +2647,18 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       upd();
     });
     upd();
+    $("#m_rules").onclick = () => {
+      take();
+      sfx2("tap");
+      modal2(window.SC_rulesHTML(G2.mode) + '<button class="btn main" id="r_back" style="width:100%">Retour</button>');
+      $("#r_back").onclick = () => home2();
+    };
     $("#m_friends").onclick = () => {
+      if (sel.mode === "huit" || sel.mode === "blackjack") {
+        modal2('<h2>Bient\xF4t en ligne</h2><p>Ce jeu se joue pour l\'instant contre l\'ordinateur. Le mode entre amis arrive bient\xF4t !</p><button class="btn main" id="r_back" style="width:100%">Retour</button>');
+        $("#r_back").onclick = () => home2();
+        return;
+      }
       take();
       sfx2("tap");
       friendsMenu();
@@ -2658,6 +2672,11 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       saveP2();
       take();
       sfx2("tap");
+      if (G2.mode === "huit" || G2.mode === "blackjack") {
+        modal2("");
+        window.SCX.start(G2.mode, G2.lvl, () => home2(), (w) => { P.games++; if (w) P.wins++; saveP2(); });
+        return;
+      }
       G2.target = TARGET[G2.mode];
       renderScores2();
       modal2("");
@@ -2686,7 +2705,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     barbu: { n: "Barbu", d: "3 ou 4 joueurs \xB7 8 contrats" },
     tarot: { n: "Tarot", d: "3 \xE0 5 joueurs \xB7 5 donnes" },
     president: { n: "Pr\xE9sident", d: "2 jokers \xB7 squeeze \xB7 en 100 points" },
-    cinqrois: { n: "Rami Royal", d: "Rami \xE0 5 couleurs \xB7 11 manches" }
+    cinqrois: { n: "Rami Royal", d: "Rami \xE0 5 couleurs \xB7 11 manches" },
+    huit: { n: "Huit am\xE9ricain", d: "4 joueurs \xB7 le 8 change la couleur" },
+    blackjack: { n: "Blackjack", d: "Jetons \xB7 abandon = \xBD mise" }
   };
   const INDIV = ["whist", "barbu", "tarot", "president", "cinqrois"];
   const TARGET = { belote: 1e3, contree: 1e3, whist: 5, barbu: 7, tarot: 5, president: 100, cinqrois: 11 };
@@ -2697,6 +2718,17 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   const LV = ["D\xE9butant", "Amateur", "Habitu\xE9", "Confirm\xE9", "Expert", "Ma\xEEtre", "L\xE9gende"];
   const P = { tokens: 10, xp: 0, games: 0, wins: 0, bonus: "" };
   const UNLIMITED = true;
+  setInterval(() => {
+    try {
+      if (G2.lvl !== 3 || !window.SC_JOKES) return;
+      const m = document.querySelector("#modal"), x = document.querySelector("#xg");
+      if ((m && m.classList.contains("on")) || (x && x.classList.contains("on"))) return;
+      if (G2.mode === "huit" || G2.mode === "blackjack" || !G2.n) return;
+      if (Math.random() < 0.5) return;
+      const p = 1 + Math.floor(Math.random() * (G2.n - 1));
+      say2(p, window.SC_JOKES[Math.floor(Math.random() * window.SC_JOKES.length)], 3200);
+    } catch (e) {}
+  }, 22000);
   try {
     Object.assign(P, JSON.parse(localStorage.getItem("atout_p") || "{}"));
   } catch (e) {
@@ -4486,5 +4518,6 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
+<script src="extra.js"></script>
 </body>
 </html>
