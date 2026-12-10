@@ -1,4 +1,4 @@
-/* SimplyCard : Huit américain, Blackjack, règles, blagues du mode Fun */
+/* EasyCards : Huit américain, Blackjack, règles, blagues du mode Fun */
 (function () {
   const SYM = { S: "♠︎", H: "♥︎", D: "♦︎", C: "♣︎" };
   const NAMEF = { S: "Pique", H: "Cœur", D: "Carreau", C: "Trèfle" };

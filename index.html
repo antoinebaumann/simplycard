@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#5fb0e6">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>SimplyCard – Jeux de cartes</title>
+<title>EasyCards – Jeux de cartes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -205,7 +205,7 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
 <canvas id="stars"></canvas><div id="halo"></div><canvas id="globe"></canvas>
 <div id="app">
   <header>
-    <div class="logo" style="padding:3px;line-height:0"><img src="icon-192.png" alt="SimplyCard" style="height:34px;width:34px;border-radius:9px;display:block"></div>
+    <div class="logo" style="padding:3px;line-height:0"><img src="icon-192.png" alt="EasyCards" style="height:34px;width:34px;border-radius:9px;display:block"></div>
     <div class="tok" id="tok" title="Jetons"><i></i><span id="tokN">0</span></div><div class="score"><div class="sc us"><small>Nous</small><strong id="sc0">0</strong></div><div class="sc them"><small>Eux</small><strong id="sc1">0</strong></div></div>
     <button class="ib" id="menuBtn" aria-label="Menu">☰</button>
   </header>
@@ -2558,7 +2558,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       bonusMsg = '<p style="color:#e0602f;font-weight:600;margin-top:0">Bonus du jour : +5 jetons offerts !</p>';
     }
     const hero = [{ s: "S", r: "J" }, { s: "H", r: "9" }, { s: "D", r: "A" }, { s: "C", r: "10" }].map((c, i) => cardHTML2(c, "", `left:calc(50% - 35px + ${(i - 1.5) * 42}px);transform:rotate(${(i - 1.5) * 9}deg) translateY(${Math.abs(i - 1.5) * 8}px)`)).join("");
-    modal2(`<div style="text-align:center;margin:4px 0 6px"><img src="icon-192.png" alt="SimplyCard" style="width:112px;height:112px;border-radius:24px;box-shadow:0 6px 18px rgba(0,0,0,.25)"></div><h2 style="text-align:center">SimplyCard</h2><p>Belote, contr\xE9e, whist, barbu, tarot, pr\xE9sident, Rami Royal, huit am\xE9ricain et blackjack, comme au caf\xE9. \xC0 la belote et \xE0 la contr\xE9e, tu fais \xE9quipe avec Camille contre Sarah et Lucas.</p>
+    modal2(`<div style="text-align:center;margin:4px 0 6px"><img src="icon-192.png" alt="EasyCards" style="width:112px;height:112px;border-radius:24px;box-shadow:0 6px 18px rgba(0,0,0,.25)"></div><h2 style="text-align:center">EasyCards</h2><p>Belote, contr\xE9e, whist, barbu, tarot, pr\xE9sident, Rami Royal, huit am\xE9ricain et blackjack, comme au caf\xE9. \xC0 la belote et \xE0 la contr\xE9e, tu fais \xE9quipe avec Camille contre Sarah et Lucas.</p>
   ${(() => {
       const L = level2();
       return `<div class="lvl"><span>Niveau <b>${L.name}</b></span><span>${P.wins} victoire${P.wins > 1 ? "s" : ""} / ${P.games} partie${P.games > 1 ? "s" : ""}</span></div><div class="bar"><b style="width:${Math.round(L.x / L.need * 100)}%"></b></div>`;

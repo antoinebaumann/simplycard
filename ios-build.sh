@@ -1,5 +1,5 @@
 #!/bin/bash
-# Construit SimplyCard pour iPhone et l'envoie sur TestFlight (lancé par GitHub Actions sur un Mac)
+# Construit EasyCards pour iPhone et l'envoie sur TestFlight (lancé par GitHub Actions sur un Mac)
 set -euo pipefail
 ROOT="$(pwd)"
 XC=$(ls -d /Applications/Xcode*.app | sort -V | tail -1); sudo xcode-select -s "$XC"; xcodebuild -version
@@ -23,7 +23,7 @@ cat > "$ICONSET/Contents.json" <<'JSON'
 JSON
 for f in "$APPDIR"/Assets.xcassets/Splash.imageset/*.png; do cp ios-splash-2732.png "$f"; done
 PL="$APPDIR/Info.plist"
-/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName SimplyCard" "$PL" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string SimplyCard" "$PL"
+/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName EasyCards" "$PL" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string EasyCards" "$PL"
 /usr/libexec/PlistBuddy -c "Delete :UISupportedInterfaceOrientations" "$PL" 2>/dev/null || true
 /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations array" "$PL"
 /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" "$PL"

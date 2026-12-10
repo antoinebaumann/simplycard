@@ -1,6 +1,6 @@
 {
- "name": "SimplyCard – Jeux de cartes",
- "short_name": "SimplyCard",
+ "name": "EasyCards – Jeux de cartes",
+ "short_name": "EasyCards",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
