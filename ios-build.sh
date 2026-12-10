@@ -3,6 +3,9 @@
 set -euo pipefail
 ROOT="$(pwd)"
 XC=$(ls -d /Applications/Xcode*.app | sort -V | tail -1); sudo xcode-select -s "$XC"; xcodebuild -version
+sudo xcodebuild -runFirstLaunch || true
+xcodebuild -showsdks || true
+xcrun simctl list runtimes | grep -i ios || xcodebuild -downloadPlatform iOS || true
 
 # 1. Le site devient le contenu de l'appli (fonctionne hors connexion)
 rm -rf www && mkdir www
