@@ -869,17 +869,19 @@ ${spots}</svg>`;
         const mine = regs.find((x) => x.pid === p.id);
         const nextSun = await rpc("next_sunday");
         const when = new Date(t ? t.starts_at : nextSun).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-        const past = ts.find((x) => x.status === "done");
+        const past = ts.find((x) => x.status === "done" || x.status === "cancelled");
         let pastMine = null;
         if (past) { const pr = await (await get(`tournament_players?select=pid,name,final_rank,out_round,reward,claimed&tid=eq.${past.id}&order=final_rank.asc.nullslast,out_round.desc`)).json(); pastMine = { t: past, rows: pr, me: pr.find((x) => x.pid === p.id) }; }
         let h = `<h3>🃏 Tournoi du dimanche · 16 h</h3><p class="note" style="font-size:13px;opacity:.9">${when} · Président · 8 à 32 joueurs · tables de 4, les 2 premiers passent au tour suivant · inscription 20 jetons.</p>
-        <table><tr><td>🥇 Vainqueur</td><td>500 jetons + 🏆</td></tr><tr><td>🥈 2e</td><td>250 jetons</td></tr><tr><td>🥉 3e</td><td>120 jetons</td></tr><tr><td>4e</td><td>80 jetons</td></tr><tr><td>Éliminé</td><td>20 jetons par tour joué</td></tr></table>
+        <p style="margin:6px 0 4px">💰 Cagnotte : <b>${Math.floor(Math.max(regs.length, 8) * 16)}</b> jetons (80 % des inscriptions${regs.length < 8 ? ", base 8 joueurs" : ""})</p>
+        <table><tr><td>🥇 Vainqueur</td><td>50 % · ${Math.round(Math.max(regs.length, 8) * 16 * 0.5)} jetons</td></tr><tr><td>🥈 2e</td><td>25 % · ${Math.round(Math.max(regs.length, 8) * 16 * 0.25)}</td></tr><tr><td>🥉 3e</td><td>15 % · ${Math.round(Math.max(regs.length, 8) * 16 * 0.15)}</td></tr><tr><td>4e</td><td>10 % · ${Math.round(Math.max(regs.length, 8) * 16 * 0.10)}</td></tr><tr><td>⭐ Sans-faute</td><td>+50 % offerts si tu finis 1er à chaque table</td></tr></table>
+        <p class="note">Moins de 8 inscrits à 16 h : tournoi annulé et tes 20 jetons remboursés.</p>
         <p style="margin:10px 0 2px"><b>${regs.length}</b> inscrit${regs.length > 1 ? "s" : ""} ${t && t.status === "running" ? `· manche ${t.round} en cours` : ""}</p>`;
         if (!t || t.status === "open") h += mine ? `<p>✅ Tu es inscrit ! Reviens dimanche à 16 h dans l'appli.</p><button class="b" id="on_leave">Me désinscrire (rembourse 20 jetons)</button>` : `<button class="b m" id="on_join">M'inscrire · 20 jetons</button>`;
         if (t && t.status === "running" && mine && mine.out_round == null) h += `<button class="b m" id="on_play">▶ Rejoindre ma table (manche ${t.round})</button>`;
         if (t && t.status === "running" && mine && mine.out_round != null) h += `<p>Tu as été éliminé à la manche ${mine.out_round}. Bien joué quand même !</p>`;
-        if (pastMine && pastMine.me && pastMine.me.reward && !pastMine.me.claimed) h += `<button class="b m" id="on_claim">🎁 Récupérer ${pastMine.me.reward} jetons (tournoi précédent)</button>`;
-        if (pastMine && pastMine.rows.length) h += `<h3>Dernier tournoi</h3><table>${pastMine.rows.slice(0, 4).map((x) => `<tr class="${x.pid === p.id ? "me" : ""}"><td>${["🥇", "🥈", "🥉", "4e"][(x.final_rank || 5) - 1] || ""}</td><td>${esc(x.name)}</td></tr>`).join("")}</table>`;
+        if (pastMine && pastMine.me && pastMine.me.reward && !pastMine.me.claimed) h += `<button class="b m" id="on_claim">🎁 ${pastMine.t.status === "cancelled" ? `Tournoi annulé (moins de 8 joueurs) : récupère tes ${pastMine.me.reward} jetons` : `Récupérer tes ${pastMine.me.reward} jetons de gains`}</button>`;
+        if (pastMine && pastMine.t.status === "done" && pastMine.rows.length) h += `<h3>Dernier tournoi</h3><table>${pastMine.rows.slice(0, 4).map((x) => `<tr class="${x.pid === p.id ? "me" : ""}"><td>${["🥇", "🥈", "🥉", "4e"][(x.final_rank || 5) - 1] || ""}</td><td>${esc(x.name)}</td></tr>`).join("")}</table>`;
         body.innerHTML = h;
         const C = core();
         const on = (id, f) => { const e = body.querySelector(id); if (e) e.onclick = f; };
