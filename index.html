@@ -139,7 +139,7 @@ body{background:radial-gradient(120% 90% at 50% 50%,#071430 0%,#030817 55%,#0103
 #globe,#halo{position:fixed;z-index:0;pointer-events:none;border-radius:50%}
 #halo{box-shadow:0 0 38px 10px rgba(90,150,255,.28),0 0 90px 30px rgba(60,110,230,.14),inset 0 0 26px rgba(120,170,255,.25)}
 #bg{display:none}
-body.day{background:#0d3d5c}body.day::after{content:"";position:fixed;inset:0;z-index:-1;background:url(bg-day.jpg) 50% 45%/cover no-repeat;pointer-events:none}body.day #globe,body.day #halo{display:none}
+body.day{background:#0d3d5c}body.day::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--bgimg) 50% 45%/cover no-repeat;pointer-events:none}body.day #globe,body.day #halo{display:none}
 body.day .backs b,body.day #contract{text-shadow:0 1px 2px rgba(0,0,0,.6)}
 body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.28),rgba(10,40,70,.1) 70%,transparent)}
 .gf,.sc,.tok,.logo,.chip,#live,#stand,#panel,.box,#chat,.brow,#tnum,.seat .nm,.btn,.free input,.chatBtn,.ib{
@@ -233,7 +233,8 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
   <div id="chat"></div>
   <div id="modal"></div>
 </div>
-<script>(function(){var V="2026.12.12c",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>window.EC_DECORS=[["night","Nuit \u00e9toil\u00e9e",1],["couchant","Coucher de soleil",5],["plage","Plage de jour",6],["prairie","Prairie printani\u00e8re",7],["foret","For\u00eat enchant\u00e9e",8],["montagne","Montagnes et lac",9],["automne","Automne",10],["noel","No\u00ebl",11],["western","Western",12],["ville","Ville de nuit",13],["espace","Espace \u00e9toil\u00e9",14],["galaxie","La galaxie",15]];</script>
+<script>(function(){var V="2026.12.12d",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -2039,7 +2040,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       return;
     }
     c.innerHTML = `<div class="emo">${EMO.map((e) => `<button data-e="${e}">${e}</button>`).join("")}</div><div class="qp">${(G2.als ? ["Hopla !", "Jesses !", "S\xE0l\xFC !", "Picon ?", "Kopfertami", "Allez hopp"] : QP).map((q) => `<button data-q="${q}">${q}</button>`).join("")}</div>
-  ${level2().n >= 5 ? `<form class="free" id="freeF"><input id="freeT" maxlength="40" placeholder="Ton message (40 caract\xE8res)" autocomplete="off" aria-label="Message"><button class="btn main" type="submit">Envoyer</button></form>` : `<p style="font-size:12px;opacity:.75;margin:6px 0 0;text-align:center">\u{1F512} Messages libres d\xE9bloqu\xE9s au niveau 5</p>`}<div class="warn" id="warn"></div>`;
+  ${level2().n >= 5 || UNLIMITED ? `<form class="free" id="freeF"><input id="freeT" maxlength="40" placeholder="Ton message (40 caract\xE8res)" autocomplete="off" aria-label="Message"><button class="btn main" type="submit">Envoyer</button></form>` : `<p style="font-size:12px;opacity:.75;margin:6px 0 0;text-align:center">\u{1F512} Messages libres d\xE9bloqu\xE9s au niveau 5</p>`}<div class="warn" id="warn"></div>`;
     c.classList.add("on");
     const send = (t) => {
       say2(0, t, 2200);
@@ -2342,8 +2343,12 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     requestAnimationFrame(step);
     setTimeout(() => cv.remove(), 4e3);
   }, applyTheme2 = function() {
-    if (G2.theme !== "day") G2.theme = "night";
-    document.body.classList.toggle("day", G2.theme === "day");
+    const D = window.EC_DECORS || [];
+    if (G2.theme === "day") G2.theme = "couchant";
+    const d = D.find((x) => x[0] === G2.theme);
+    if (!d || (level2().n < d[2] && !UNLIMITED)) G2.theme = "night";
+    document.body.classList.toggle("day", G2.theme !== "night");
+    document.body.style.setProperty("--bgimg", G2.theme !== "night" ? `url(bg/${G2.theme}.jpg)` : "none");
     if (window.SC_BG) window.SC_BG();
   }, ideaBox2 = function() {
     modal2(`<h2>Bo\xEEte \xE0 id\xE9es \u{1F4A1}</h2><p>Une remarque, un bug, une envie de nouveau jeu ? \xC9cris-la ici, elle sera lue chaque semaine.</p>
@@ -2669,7 +2674,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     $("#trick").innerHTML = "";
     renderBacks2();
     panel2("");
-    const sel = { mode: G2.mode, speed: G2.speed, lvl: G2.lvl, als: G2.als ? 1 : 0, timer: G2.timer ? 1 : 0, np: Object.assign({}, G2.np), theme: G2.theme === "day" ? "day" : "night", snd: G2.snd === false ? 0 : 1 };
+    const sel = { mode: G2.mode, speed: G2.speed, lvl: G2.lvl, als: G2.als ? 1 : 0, timer: G2.timer ? 1 : 0, np: Object.assign({}, G2.np), theme: G2.theme, snd: G2.snd === false ? 0 : 1 };
     let bonusMsg = "";
     if (UNLIMITED && P.tokens < 99999) { P.tokens = 99999; saveP2(); }
     if (!UNLIMITED && P.bonus !== today()) {
@@ -2692,7 +2697,6 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   <div class="row" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Chrono 10 s \u23F1\uFE0F</span><button class="btn" data-ti="1" style="flex:0 0 76px">Oui</button><button class="btn" data-ti="0" style="flex:0 0 76px">Non</button></div>
   <div class="row" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Mode alsacien \u{1F968}</span><button class="btn" data-al="1" style="flex:0 0 76px">Oui</button><button class="btn" data-al="0" style="flex:0 0 76px">Non</button></div>
   
-  <div class="row" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">D\xE9cor</span><button class="btn" data-th="night" style="flex:0 0 76px">Nuit \u{1F30D}</button><button class="btn" data-th="day" style="flex:0 0 76px">Jour \u{1F3DD}\uFE0F</button></div>
   <div class="row" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Sons \u{1F50A}</span><button class="btn" data-sn="1" style="flex:0 0 76px">Oui</button><button class="btn" data-sn="0" style="flex:0 0 76px">Non</button></div>
   <div class="row"><button class="btn" data-sp="1.4">Tranquille</button><button class="btn" data-sp="1">Normal</button><button class="btn" data-sp=".6">Rapide</button></div>
   <button class="btn main" id="m_go" style="width:100%">Jouer</button>
@@ -2788,7 +2792,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     };
     {
       const lg = $("#modal img[src='icon-192.png']");
-      if (lg) { let n = 0, t0 = 0; lg.onclick = () => { const now = Date.now(); n = now - t0 < 900 ? n + 1 : 1; t0 = now; if (n >= 7) { n = 0; UNLIMITED = !UNLIMITED; try { localStorage.setItem("ec_dev", UNLIMITED ? "1" : "0"); } catch (e) {} if (!UNLIMITED) { P.tokens = Math.min(P.tokens, 1000); saveP2(); } home2(); setTimeout(() => toast2(UNLIMITED ? "Mode testeur : jetons illimit\xE9s \u267E\uFE0F" : "Mode testeur d\xE9sactiv\xE9"), 300); } }; }
+      if (lg) { let n = 0, t0 = 0; lg.onclick = () => { const now = Date.now(); n = now - t0 < 900 ? n + 1 : 1; t0 = now; if (n >= 7) { n = 0; if (!UNLIMITED) { const code = (prompt("Code testeur :") || "").trim().toUpperCase(); if (code !== "CHAT2026") { toast2("Code incorrect"); return; } } UNLIMITED = !UNLIMITED; try { localStorage.setItem("ec_dev", UNLIMITED ? "1" : "0"); } catch (e) {} if (!UNLIMITED) { P.tokens = Math.min(P.tokens, 1000); saveP2(); } home2(); setTimeout(() => toast2(UNLIMITED ? "Acc\xE8s complet : jetons illimit\xE9s et tout d\xE9bloqu\xE9 \u267E\uFE0F" : "Acc\xE8s complet d\xE9sactiv\xE9"), 300); applyTheme2(); } }; }
     }
     $("#m_rank") && ($("#m_rank").onclick = () => window.EC_ON && window.EC_ON.rankUI());
     $("#m_prof") && ($("#m_prof").onclick = () => window.EC_ON && window.EC_ON.profileUI());
@@ -2854,7 +2858,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   const P = { tokens: 100, xp: 0, games: 0, wins: 0, bonus: "", lvlMax: 0 };
   let UNLIMITED = (() => { try { return localStorage.getItem("ec_dev") === "1"; } catch (e) { return false; } })();
   const COST = 10;
-  window.SC_CORE = { P, save: () => saveP2(), level: () => level2(), names: () => NAMES, G: () => G2, home: () => home2(), net: () => NET, modal: (h) => modal2(h),
+  window.SC_CORE = { P, save: () => saveP2(), level: () => level2(), dev: () => UNLIMITED, theme: () => G2.theme, setTheme: (t) => { G2.theme = t; applyTheme2(); saveOpts2(); }, names: () => NAMES, G: () => G2, home: () => home2(), net: () => NET, modal: (h) => modal2(h),
     setBots: (arr) => { arr.forEach((n, i) => { BOTN[i + 1] = n; NAMES[i + 1] = n; }); applyNames2(); },
     tour: async (o) => {
       modal2(`<h2>Tournoi \xB7 manche ${o.round}</h2><p>${o.host ? "Tu ouvres la table, les autres joueurs arrivent\u2026" : "Connexion \xE0 ta table\u2026"}</p><div class="warn" id="fw"></div>`);
@@ -4531,7 +4535,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       G2.als = !!s.als;
       G2.timer = s.timer == null ? true : !!s.timer;
       G2.np = s.np && typeof s.np === "object" ? s.np : {};
-      G2.theme = s.theme === "day" ? "day" : "night";
+      G2.theme = typeof s.theme === "string" ? s.theme : "night";
       G2.snd = s.snd == null ? true : !!s.snd;
     }
   } catch (e) {

@@ -724,9 +724,10 @@ ${spots}</svg>`;
     return { xp, tok, rocket };
   };
   /* ---------- bonus par niveau ---------- */
-  const PERKS = [[2, "🎴 Choisir le dos de tes cartes", 1], [3, "📸 Mettre une photo de profil", 1], [4, "🎨 Choisir la couleur du tapis", 1], [5, "💬 Écrire dans le chat des tables", 1], [6, "😄 Envoyer des émojis en partie", 1], [8, "🪙 Bonus quotidien +10 jetons", 1], [10, "🤖 Choisir le nom des joueurs IA", 1], [12, "🏅 Badge Confirmé à côté de ton nom", 1], [15, "🎟️ Accès aux tournois VIP", 1], [20, "👑 Badge Légende", 1]];
+  const PERKS = (() => { const p = [[3, "📸 Mettre une photo de profil"], [5, "💬 Écrire librement dans le chat des tables"], [10, "🤖 Choisir le nom des joueurs ordinateur"]]; (window.EC_DECORS || []).forEach((d) => { if (d[2] > 1) p.push([d[2], "🎨 Nouveau décor : " + d[1]]); }); return p.sort((a, b) => a[0] - b[0]); })();
+  window.SC_PERKS = PERKS;
   window.SC_perksHTML = function () {
-    const core = C(); const L = core ? core.level() : { n: 1 };
+    const core = C(); const L = core ? core.level() : { n: 1 }; if (core && core.dev && core.dev()) L.n = 99;
     return `<h2>Bonus de niveau ⭐</h2><p style="font-size:13px;opacity:.8">Tu gagnes de l'XP à chaque partie (+60 en cas de victoire, −20 en cas de défaite). Un niveau atteint est acquis pour toujours.</p><ul style="list-style:none;padding:0;margin:8px 0">${PERKS.map(([n, t]) => `<li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;gap:8px"><span>${t}</span><b style="white-space:nowrap">${L.n >= n ? "✅" : "Niv. " + n}</b></li>`).join("")}</ul><p style="font-size:12px;opacity:.6">Certains bonus arrivent avec les prochaines mises à jour.</p>`;
   };
   /* ---------- parchemin de règles au lancement d'une partie ---------- */
@@ -778,7 +779,8 @@ ${spots}</svg>`;
   }
   const LEAGUES = [["Bronze", 0, "#cd7f32", "🥉"], ["Argent", 1100, "#c0c7d1", "🥈"], ["Or", 1300, "#f3c23a", "🥇"], ["Diamant", 1500, "#7fdcff", "💎"]];
   const league = (r) => { let L = LEAGUES[0]; for (const x of LEAGUES) if (r >= x[1]) L = x; return L; };
-  const lvlN = () => { try { return core().level().n; } catch (e) { return 1; } };
+  const lvlN = () => { try { return core().dev() ? 99 : core().level().n; } catch (e) { return 1; } };
+  const realLvl = () => { try { return core().level().n; } catch (e) { return 1; } };
   async function sync(force) {
     const C = core(); if (!C) return null;
     const P = C.P, last = LS("ec_sync") || 0;
@@ -802,7 +804,7 @@ ${spots}</svg>`;
   const wrapEnd = () => {
     if (!window.SC_END || window.SC_END._ec) return;
     const old = window.SC_END;
-    window.SC_END = function (win, team) { const r = old.apply(this, arguments); setTimeout(() => report(win), 1500); return r; };
+    window.SC_END = function (win, team) { const b = realLvl(); const r = old.apply(this, arguments); const a = realLvl(); setTimeout(() => report(win), 1500); if (a > b) setTimeout(() => levelUp(a), 3200); return r; };
     window.SC_END._ec = 1;
   };
   wrapEnd(); setTimeout(wrapEnd, 2000);
@@ -828,6 +830,13 @@ ${spots}</svg>`;
 #xon input[type=text]{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;padding:10px;font:500 15px Sora,system-ui;margin-top:6px}
 #xon .note{font-size:12px;opacity:.75}
 #xon .lock{opacity:.55}
+#xon .dec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#xon .dc{position:relative;border:2px solid transparent;border-radius:12px;padding:0;overflow:hidden;background:#0a1838;color:#fff;aspect-ratio:3/4;cursor:pointer}
+#xon .dc img{width:100%;height:100%;object-fit:cover;display:block}
+#xon .dc .nt{display:flex;align-items:center;justify-content:center;height:100%;font-size:40px;background:radial-gradient(#1b3b7a,#050b1c)}
+#xon .dc span:last-child{position:absolute;left:0;right:0;bottom:0;font:600 10px Sora,system-ui;background:rgba(0,0,0,.6);padding:3px 2px}
+#xon .dc.on{border-color:#f3d27a;box-shadow:0 0 12px rgba(243,210,122,.7)}
+#xon .dc.lk{filter:grayscale(1) brightness(.55)}
 `;
   document.head.appendChild(css);
   const ov = document.createElement("div"); ov.id = "xon"; document.body.appendChild(ov);
@@ -909,6 +918,41 @@ ${spots}</svg>`;
     C.P.name = p.name; C.save();
     C.tour({ tid: t.id, round: t.round, tbl, code, host: members[0].pid === p.id, members: members.map((x) => x.pid), game: t.game });
   }
+  function levelUp(n) {
+    const C = core(); if (!C) return;
+    const gains = (window.SC_PERKS || []).filter((p) => p[0] === n).map((p) => p[1]);
+    const dec = (window.EC_DECORS || []).find((d) => d[2] === n);
+    const el = document.createElement("div"); el.id = "xlvl";
+    el.innerHTML = `<div class="lv"><img src="icon-512.png" alt=""><div class="st">⭐</div><h2>Bravo !</h2><p class="big">Niveau ${n}</p><p>Le chat est fier de toi, continue comme ça 😺</p>${gains.length ? `<div class="gn">${gains.map((g) => `<div>🎁 ${g}</div>`).join("")}</div>` : ""}${dec ? `<img class="th" src="bg/t_${dec[0]}.jpg" alt="">` : ""}<div class="rw">${dec ? `<button class="b m" id="lv_try">Essayer ce décor</button>` : ""}<button class="b" id="lv_ok">Super !</button></div></div>`;
+    document.body.appendChild(el);
+    const done = () => el.remove();
+    el.querySelector("#lv_ok").onclick = done;
+    const tr = el.querySelector("#lv_try"); if (tr) tr.onclick = () => { C.setTheme(dec[0]); done(); };
+  }
+  const lvCss = document.createElement("style");
+  lvCss.textContent = `#xlvl{position:fixed;inset:0;z-index:100000;background:rgba(3,10,26,.78);display:flex;align-items:center;justify-content:center;font-family:Sora,system-ui,sans-serif;color:#fff;animation:lvf .3s}
+#xlvl .lv{position:relative;width:min(88vw,360px);text-align:center;background:linear-gradient(#1d3a63,#0e2038);border:2px solid #f3d27a;border-radius:22px;padding:18px 16px;box-shadow:0 0 40px rgba(243,210,122,.45)}
+#xlvl .lv>img:first-child{width:130px;height:130px;border-radius:26px;margin-top:-70px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:lvb 1.2s ease infinite alternate}
+#xlvl .st{position:absolute;top:-18px;right:24%;font-size:34px;animation:lvs 1.6s linear infinite}
+#xlvl h2{margin:8px 0 0;color:#f3d27a}#xlvl .big{font-size:30px;font-weight:800;margin:2px 0 6px}
+#xlvl .gn{background:rgba(255,255,255,.08);border-radius:12px;padding:8px;margin:8px 0;text-align:left;font-size:14px;line-height:1.6}
+#xlvl .th{width:100px;height:136px;object-fit:cover;border-radius:10px;border:2px solid #f3d27a;margin:4px 0}
+#xlvl .rw{display:flex;gap:8px}#xlvl .b{flex:1;border:0;border-radius:12px;padding:11px;font:600 14px Sora,system-ui;background:rgba(255,255,255,.15);color:#fff}#xlvl .b.m{background:linear-gradient(#ffd45c,#f2b52a);color:#2a1d00}
+@keyframes lvf{from{opacity:0}}@keyframes lvb{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-8px) rotate(3deg)}}@keyframes lvs{to{transform:rotate(360deg)}}`;
+  document.head.appendChild(lvCss);
+  async function nameFree(nm) { try { return await rpc("name_free", { p_name: nm }); } catch (e) { return true; } }
+  function welcomeUI() {
+    const C = core(); if (!C || C.P.name) return;
+    show(`<h2>Bienvenue sur EasyCards 🐱</h2><p>Choisis ton pseudo : c'est le nom que verront les autres joueurs.</p><input type="text" id="wl_n" maxlength="12" placeholder="Ton pseudo"><p class="note" id="wl_w" style="color:#ffb4a8"></p><button class="b m" id="wl_ok">C'est parti !</button>`);
+    ov.querySelector("#on_x").style.display = "none";
+    ov.querySelector("#wl_ok").onclick = async () => {
+      const nm = ov.querySelector("#wl_n").value.trim(), w = ov.querySelector("#wl_w");
+      if (nm.length < 2) { w.textContent = "2 caractères minimum"; return; }
+      w.textContent = "Vérification…";
+      if (!(await nameFree(nm))) { w.textContent = `« ${nm} » est déjà pris, choisis-en un autre`; return; }
+      C.P.name = nm; C.save(); await sync(true); close(); C.home();
+    };
+  }
   window.EC_ON = { uid: () => (sess && sess.uid) || (me && me.id) || null, sync, report, rankUI, league, me: () => me,
     tourReport: async (tour, pids) => { try { await rpc("tournament_report", { p_tid: tour.tid, p_round: tour.round, p_tbl: tour.tbl, p_ranking: pids }); } catch (e) {} },
     profileUI };
@@ -919,7 +963,10 @@ ${spots}</svg>`;
     const bots = P.aiNames || ["Sarah", "Camille", "Lucas", "Emma"];
     show(`<h2>👤 Mon profil</h2>
     <div style="text-align:center">${P.avatar ? `<img src="${esc(P.avatar)}" style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid #f3d27a">` : `<div style="width:88px;height:88px;border-radius:50%;margin:auto;background:#2b4a70;display:flex;align-items:center;justify-content:center;font-size:40px">🐱</div>`}</div>
-    <h3>Pseudo</h3><input type="text" id="pf_n" maxlength="12" value="${esc(P.name || "")}" placeholder="Ton pseudo">
+    <h3>Pseudo</h3><input type="text" id="pf_n" maxlength="12" value="${esc(P.name || "")}" placeholder="Ton pseudo"><p class="note" id="pf_w" style="color:#ffb4a8"></p>
+    <h3>🎨 Décor ${n < 5 ? "🔒 niveau 5" : ""}</h3>
+    <div class="dec">${(window.EC_DECORS || []).map((d) => { const ok = n >= d[2]; const on = C.theme() === d[0] || (d[0] === "night" && C.theme() === "night"); return `<button class="dc ${on ? "on" : ""} ${ok ? "" : "lk"}" data-dc="${d[0]}" ${ok ? "" : "disabled"}>${d[0] === "night" ? '<span class="nt">🌍</span>' : `<img src="bg/t_${d[0]}.jpg" alt="" loading="lazy">`}<span>${ok ? d[1] : "🔒 Niv. " + d[2]}</span></button>`; }).join("")}</div>
+    <p class="note">${n < 5 ? "Au niveau 5, tu choisis ton décor, puis tu en gagnes un nouveau à chaque niveau." : "Touche un décor pour l'appliquer."}</p>
     <h3 class="${n < 3 ? "lock" : ""}">Photo de profil ${n < 3 ? "🔒 niveau 3" : ""}</h3>
     ${n >= 3 ? `<input type="file" id="pf_f" accept="image/*" style="display:none"><button class="b" id="pf_pick">📷 Choisir une photo</button>${P.avatar ? '<button class="b" id="pf_del">Retirer la photo</button>' : ""}` : `<p class="note">Atteins le niveau 3 pour mettre ta photo.</p>`}
     <h3 class="${n < 10 ? "lock" : ""}">Noms des joueurs ordinateur ${n < 10 ? "🔒 niveau 10" : ""}</h3>
@@ -927,13 +974,16 @@ ${spots}</svg>`;
     <button class="b m" id="pf_ok">Enregistrer</button>`);
     const f = ov.querySelector("#pf_f");
     if (f) { ov.querySelector("#pf_pick").onclick = () => f.click(); f.onchange = () => { const file = f.files[0]; if (!file) return; const img = new Image(); img.onload = () => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const g = cv.getContext("2d"); const s = Math.min(img.width, img.height); g.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 128, 128); P.avatar = cv.toDataURL("image/jpeg", 0.72); C.save(); URL.revokeObjectURL(img.src); profileUI(); }; img.src = URL.createObjectURL(file); }; }
+    ov.querySelectorAll("[data-dc]").forEach((b) => b.onclick = () => { C.setTheme(b.dataset.dc); profileUI(); });
     const d = ov.querySelector("#pf_del"); if (d) d.onclick = () => { P.avatar = null; C.save(); profileUI(); };
     ov.querySelector("#pf_ok").onclick = async () => {
-      const nm = ov.querySelector("#pf_n").value.trim().slice(0, 12); if (nm) P.name = nm;
+      const nm = ov.querySelector("#pf_n").value.trim().slice(0, 12);
+      if (nm && nm !== P.name) { if (!(await nameFree(nm))) { const w = ov.querySelector("#pf_w"); w.textContent = `« ${nm} » est déjà pris, choisis-en un autre`; return; } P.name = nm; }
       const bs = [...ov.querySelectorAll(".pf_b")].map((x) => x.value.trim().slice(0, 10)).filter(Boolean);
       if (bs.length === 4) { P.aiNames = bs; C.setBots(bs); }
       C.save(); await sync(true); close(); C.home();
     };
   }
-  setTimeout(() => { try { const C = core(); if (C && C.P.aiNames && lvlN() >= 10) C.setBots(C.P.aiNames); sync(false); } catch (e) {} }, 1500);
+  setTimeout(() => { try { const C = core(); if (C && C.P.aiNames && lvlN() >= 10) C.setBots(C.P.aiNames); if (C && !C.P.name) welcomeUI(); else sync(false); } catch (e) {} }, 1500);
+  window.EC_levelUp = levelUp;
 })();
