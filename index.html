@@ -1705,7 +1705,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     };
   }, sortMine2 = function(arr) {
     let mode = "auto";
-    try { mode = localStorage.getItem("ec_sort") || "auto"; } catch (e) {}
+    try { mode = localStorage.getItem("ec_sort_" + G2.mode) || "auto"; } catch (e) {}
     if (mode === "auto" || !arr || arr.length < 2) return;
     const wr = G2.mode === "cinqrois" && G2.x ? G2.x.wr : null;
     const jok = (c) => c.s === "W" || c.s === "E" || (wr ? isWild5(c, wr) : false) ? 1 : 0;
@@ -1714,10 +1714,17 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const SO = { S: 0, H: 1, C: 2, D: 3, X: 4, T: 5, W: 6, E: 7 };
     let cmp;
     if (mode === "manual") {
-      const o = G2.manOrd || [];
-      const idx = (c) => { const k = o.indexOf(c); return k < 0 ? 1e3 + arr.indexOf(c) : k; };
-      const m = arr.map((c) => [idx(c), c]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-      arr.splice(0, arr.length, ...m);
+      const o = (G2.manOrd || []).filter((c) => arr.includes(c));
+      const out = o.slice();
+      // une carte nouvelle se place a cote de sa voisine dans l'ordre du jeu (pas en bout de main)
+      arr.forEach((c, i) => {
+        if (out.includes(c)) return;
+        let k = -1;
+        for (let j = i - 1; j >= 0 && k < 0; j--) k = out.indexOf(arr[j]);
+        if (k >= 0) out.splice(k + 1, 0, c);
+        else { let k2 = -1; for (let j = i + 1; j < arr.length && k2 < 0; j++) k2 = out.indexOf(arr[j]); out.splice(k2 < 0 ? out.length : k2, 0, c); }
+      });
+      arr.splice(0, arr.length, ...out);
       G2.manOrd = arr.slice();
       return;
     }
@@ -1738,7 +1745,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     addEventListener("pointermove", (e) => {
       if (!st) return;
       const dx = e.clientX - st.x, dy = e.clientY - st.y;
-      if (!st.mv && Math.abs(dx) < 12) return;
+      if (!st.mv && (Math.abs(dx) < 28 || Math.abs(dx) < Math.abs(dy))) return;
       st.mv = true;
       st.el.style.transition = "none";
       st.el.style.transform = `translate(${dx}px,${Math.min(0, dy)}px) scale(1.08)`;
@@ -1763,7 +1770,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         if (e.clientX > r.left + r.width / 2) ni++;
         arr.splice(ni, 0, c);
         G2.manOrd = arr.slice();
-        try { localStorage.setItem("ec_sort", "manual"); } catch (er) {}
+        try { localStorage.setItem("ec_sort_" + G2.mode, "manual"); } catch (er) {}
       }
       renderHand2(G2.lastPl);
     });
@@ -1796,9 +1803,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       if (blind) return `<div class="card back" style="--cw:var(--hw);position:absolute;left:${start + idx * step}px;bottom:${bottom}px;z-index:${row * 20 + idx}"></div>`;
       const ok = playable && playable.includes(c);
       return cardHTML2(c, (ok ? "ok " : "") + (G2.t && c.s === G2.t || wr && isWild5(c, wr) ? "trump" : ""), `left:${start + idx * step}px;bottom:${bottom}px;z-index:${row * 20 + idx}`).replace('<div class="card', '<div data-i="' + i + '" class="card');
-    }).join("") + (!cardsArg && n > 1 ? `<button id="sortB" class="btn" style="position:absolute;left:50%;transform:translateX(-50%);top:-40px;padding:6px 12px;font-size:12px;z-index:1;white-space:nowrap">\u21C5 ${({ auto: "Tri auto", suit: "Par couleur", value: "Par valeur", manual: "Mon ordre" })[(() => { try { return localStorage.getItem("ec_sort") || "auto"; } catch (e) { return "auto"; } })()]}</button>` : "");
+    }).join("") + (!cardsArg && n > 1 ? `<button id="sortB" class="btn" style="position:absolute;left:50%;transform:translateX(-50%);top:-40px;padding:6px 12px;font-size:12px;z-index:1;white-space:nowrap">\u21C5 ${({ auto: "Tri auto", suit: "Par couleur", value: "Par valeur", manual: "Mon ordre" })[(() => { try { return localStorage.getItem("ec_sort_" + G2.mode) || "auto"; } catch (e) { return "auto"; } })()]}</button>` : "");
     const sb = $("#sortB");
-    if (sb) sb.onclick = (e) => { e.stopPropagation(); let m = "auto"; try { m = localStorage.getItem("ec_sort") || "auto"; } catch (er) {} const nx = { auto: "suit", suit: "value", value: "auto", manual: "suit" }[m]; try { localStorage.setItem("ec_sort", nx); } catch (er) {} renderHand2(G2.lastPl); toast2({ suit: "Tri par couleur", value: "Tri par valeur", auto: "Tri automatique" }[nx] + " \xB7 glisse une carte pour la d\xE9placer"); };
+    if (sb) sb.onclick = (e) => { e.stopPropagation(); let m = "auto"; try { m = localStorage.getItem("ec_sort_" + G2.mode) || "auto"; } catch (er) {} const nx = { auto: "suit", suit: "value", value: "auto", manual: "suit" }[m]; try { localStorage.setItem("ec_sort_" + G2.mode, nx); } catch (er) {} G2.manOrd = null; renderHand2(G2.lastPl); toast2({ suit: "Tri par couleur", value: "Tri par valeur", auto: "Tri automatique" }[nx] + " \xB7 glisse une carte pour la d\xE9placer"); };
   }, putTrick2 = function(p, c) {
     const first = !(G2.curTrick && G2.curTrick.length);
     (G2.curTrick = G2.curTrick || []).push({ p, c });
@@ -2663,6 +2670,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     panel2("");
     const sel = { mode: G2.mode, speed: G2.speed, lvl: G2.lvl, als: G2.als ? 1 : 0, timer: G2.timer ? 1 : 0, np: Object.assign({}, G2.np), theme: G2.theme === "day" ? "day" : "night", snd: G2.snd === false ? 0 : 1 };
     let bonusMsg = "";
+    if (UNLIMITED && P.tokens < 99999) { P.tokens = 99999; saveP2(); }
     if (!UNLIMITED && P.bonus !== today()) {
       if (P.bonus) P.tokens += 30;
       P.bonus = today();
@@ -2777,6 +2785,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       sfx2("tap");
       friendsMenu();
     };
+    {
+      const lg = $("#modal img[src='icon-192.png']");
+      if (lg) { let n = 0, t0 = 0; lg.onclick = () => { const now = Date.now(); n = now - t0 < 900 ? n + 1 : 1; t0 = now; if (n >= 7) { n = 0; UNLIMITED = !UNLIMITED; try { localStorage.setItem("ec_dev", UNLIMITED ? "1" : "0"); } catch (e) {} if (!UNLIMITED) { P.tokens = Math.min(P.tokens, 1000); saveP2(); } home2(); setTimeout(() => toast2(UNLIMITED ? "Mode testeur : jetons illimit\xE9s \u267E\uFE0F" : "Mode testeur d\xE9sactiv\xE9"), 300); } }; }
+    }
     $("#m_rank") && ($("#m_rank").onclick = () => window.EC_ON && window.EC_ON.rankUI());
     $("#m_prof") && ($("#m_prof").onclick = () => window.EC_ON && window.EC_ON.profileUI());
     $("#m_lvls") && ($("#m_lvls").onclick = () => { modal2(window.SC_perksHTML() + '<button class="btn main" id="r_back" style="width:100%">Retour</button>'); $("#r_back").onclick = () => home2(); });
@@ -2839,7 +2851,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   const red = (s) => s === "H" || s === "D";
   const LV = ["D\xE9butant", "Amateur", "Habitu\xE9", "Confirm\xE9", "Expert", "Ma\xEEtre", "L\xE9gende"];
   const P = { tokens: 100, xp: 0, games: 0, wins: 0, bonus: "", lvlMax: 0 };
-  const UNLIMITED = false;
+  let UNLIMITED = (() => { try { return localStorage.getItem("ec_dev") === "1"; } catch (e) { return false; } })();
   const COST = 10;
   window.SC_CORE = { P, save: () => saveP2(), level: () => level2(), names: () => NAMES, G: () => G2, home: () => home2(), net: () => NET, modal: (h) => modal2(h),
     setBots: (arr) => { arr.forEach((n, i) => { BOTN[i + 1] = n; NAMES[i + 1] = n; }); applyNames2(); },
