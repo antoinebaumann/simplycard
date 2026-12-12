@@ -139,7 +139,7 @@ body{background:radial-gradient(120% 90% at 50% 50%,#071430 0%,#030817 55%,#0103
 #globe,#halo{position:fixed;z-index:0;pointer-events:none;border-radius:50%}
 #halo{box-shadow:0 0 38px 10px rgba(90,150,255,.28),0 0 90px 30px rgba(60,110,230,.14),inset 0 0 26px rgba(120,170,255,.25)}
 #bg{display:none}
-body.day{background:#bfe6fb url(bg-day.jpg) center/cover fixed}body.day #globe,body.day #halo{display:none}
+body.day{background:#0d3d5c}body.day::before{content:"";position:fixed;inset:-40px;z-index:-2;background:url(bg-day.jpg) center/cover;filter:blur(22px) brightness(.85);pointer-events:none}body.day::after{content:"";position:fixed;inset:0;z-index:-1;background:url(bg-day.jpg) center/contain no-repeat;pointer-events:none}body.day #globe,body.day #halo{display:none}
 body.day .backs b,body.day #contract{text-shadow:0 1px 2px rgba(0,0,0,.6)}
 body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.28),rgba(10,40,70,.1) 70%,transparent)}
 .gf,.sc,.tok,.logo,.chip,#live,#stand,#panel,.box,#chat,.brow,#tnum,.seat .nm,.btn,.free input,.chatBtn,.ib{
@@ -1796,7 +1796,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       if (blind) return `<div class="card back" style="--cw:var(--hw);position:absolute;left:${start + idx * step}px;bottom:${bottom}px;z-index:${row * 20 + idx}"></div>`;
       const ok = playable && playable.includes(c);
       return cardHTML2(c, (ok ? "ok " : "") + (G2.t && c.s === G2.t || wr && isWild5(c, wr) ? "trump" : ""), `left:${start + idx * step}px;bottom:${bottom}px;z-index:${row * 20 + idx}`).replace('<div class="card', '<div data-i="' + i + '" class="card');
-    }).join("") + (!cardsArg && n > 1 ? `<button id="sortB" class="btn" style="position:absolute;right:2px;top:-38px;padding:6px 10px;font-size:12px;z-index:1">\u21C5 ${({ auto: "Tri auto", suit: "Par couleur", value: "Par valeur", manual: "Mon ordre" })[(() => { try { return localStorage.getItem("ec_sort") || "auto"; } catch (e) { return "auto"; } })()]}</button>` : "");
+    }).join("") + (!cardsArg && n > 1 ? `<button id="sortB" class="btn" style="position:absolute;left:50%;transform:translateX(-50%);top:-40px;padding:6px 12px;font-size:12px;z-index:1;white-space:nowrap">\u21C5 ${({ auto: "Tri auto", suit: "Par couleur", value: "Par valeur", manual: "Mon ordre" })[(() => { try { return localStorage.getItem("ec_sort") || "auto"; } catch (e) { return "auto"; } })()]}</button>` : "");
     const sb = $("#sortB");
     if (sb) sb.onclick = (e) => { e.stopPropagation(); let m = "auto"; try { m = localStorage.getItem("ec_sort") || "auto"; } catch (er) {} const nx = { auto: "suit", suit: "value", value: "auto", manual: "suit" }[m]; try { localStorage.setItem("ec_sort", nx); } catch (er) {} renderHand2(G2.lastPl); toast2({ suit: "Tri par couleur", value: "Tri par valeur", auto: "Tri automatique" }[nx] + " \xB7 glisse une carte pour la d\xE9placer"); };
   }, putTrick2 = function(p, c) {
@@ -4550,8 +4550,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     c.scale(d, d);
     let seed = 7;
     const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    st.style.opacity = "";
     if (document.body.classList.contains("day")) {
-      beach(c, w, h, r);
+      st.style.opacity = "0";
       return;
     }
     for (let i = 0; i < Math.round(w * h / 900); i++) {
