@@ -10,11 +10,13 @@ def check(name, ok, info=''):
 
 PRES = {'3':0,'4':1,'5':2,'6':3,'7':4,'8':5,'9':6,'10':7,'J':8,'Q':9,'K':10,'A':11,'2':12}
 
-async def page(b):
+async def page(b, name=True):
     pg = await b.new_page(viewport={'width': 390, 'height': 844})
     pg._errs = []
     pg.on('pageerror', lambda e: pg._errs.append(str(e)))
     await pg.route('https://stocrptwvdqndbtknfae.supabase.co/**', lambda r: r.fulfill(status=503, body='{}'))
+    if name: await pg.add_init_script('try{if(!localStorage.getItem("atout_p"))localStorage.setItem("atout_p",JSON.stringify({name:"Testeur",tokens:500,xp:0,games:0,wins:0,bonus:"",lvlMax:0,eco:2}))}catch(e){}')
+    pg.on('dialog', lambda d: asyncio.ensure_future(d.accept('CHAT2026')))
     await pg.goto(URL); await pg.wait_for_timeout(1200)
     return pg
 
@@ -91,16 +93,32 @@ async def main():
         await pg.evaluate('localStorage.setItem("ec_sort_belote","suit")')
         v = await pg.evaluate('localStorage.getItem("ec_sort_president")')
         check('tri memorise par jeu', v in (None, 'auto'), v); await pg.close()
-        # 4. mode jour : photo en fond, plage dessinee masquee
-        pg = await page(b); await pg.click('[data-th="day"]'); await pg.wait_for_timeout(300)
-        bg = await pg.evaluate('getComputedStyle(document.body,"::after").backgroundImage')
-        check('mode jour : photo bg-day.jpg', 'bg-day.jpg' in bg, bg); await pg.close()
-        # 5. mode testeur : 7 appuis sur le logo = jetons illimites
+        # 4. decors : verrouilles sous le niveau 5, appliques depuis le profil
+        pg = await page(b)
+        await pg.evaluate('window.SC_CORE.setTheme("galaxie")')
+        th = await pg.evaluate('window.SC_CORE.theme()')
+        check('decor verrouille au niveau 1', th == 'night', th); await pg.close()
+        # 5. acces complet : 7 appuis sur le logo + code = jetons illimites + tout debloque
         pg = await page(b)
         for i in range(7): await pg.click("#modal img[src='icon-192.png']")
-        await pg.wait_for_timeout(500)
+        await pg.wait_for_timeout(600)
         t = await pg.inner_text('#tokN')
-        check('mode testeur : jetons illimites', t.strip() == '∞', t); await pg.close()
+        check('acces complet : jetons illimites', t.strip() == '\u221e', t)
+        await pg.evaluate('window.SC_CORE.setTheme("galaxie")'); await pg.wait_for_timeout(200)
+        bg = await pg.evaluate('getComputedStyle(document.body,"::after").backgroundImage')
+        check('acces complet : decor galaxie applique en plein ecran', 'bg/galaxie.jpg' in bg, bg)
+        await pg.click('#m_prof'); await pg.wait_for_timeout(500)
+        lk = await pg.locator('#xon .dc.lk').count()
+        check('acces complet : tous les decors debloques dans le profil', lk == 0 and await pg.locator('#xon .dc').count() == 12, lk)
+        await pg.close()
+        # 6. felicitations du chat au passage de niveau
+        pg = await page(b)
+        await pg.evaluate('window.EC_levelUp(6)'); await pg.wait_for_timeout(400)
+        txt = await pg.inner_text('#xlvl') if await pg.locator('#xlvl').count() else ''
+        check('felicitations niveau 6 avec nouveau decor', 'Niveau 6' in txt and 'Plage' in txt, txt[:80]); await pg.close()
+        # 7. premier lancement : choix du pseudo
+        pg = await page(b, name=False); await pg.wait_for_timeout(1500)
+        check('premier lancement : choix du pseudo', await pg.locator('#wl_n').count() == 1); await pg.close()
         pg = await page(b)
         v = await pg.evaluate('window.EC_VER || ""')
         check('mouchard d\'erreurs installe', bool(v), v); await pg.close()
