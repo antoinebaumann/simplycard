@@ -7,6 +7,20 @@ sudo xcodebuild -runFirstLaunch || true
 xcodebuild -showsdks || true
 xcrun simctl list runtimes | grep -i ios || xcodebuild -downloadPlatform iOS || true
 
+# 3. Cle App Store Connect (secrets GitHub)
+mkdir -p ~/private_keys
+KEYFILE=~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+# Nettoyage de la cle collee (retours chariot Windows, espaces, cle sans en-tete)
+K=$(printf '%s' "$ASC_KEY_P8" | tr -d '\r')
+if ! printf '%s' "$K" | grep -q 'BEGIN PRIVATE KEY'; then
+  B=$(printf '%s' "$K" | tr -d ' \n\t')
+  K=$(printf -- '-----BEGIN PRIVATE KEY-----\n%s\n-----END PRIVATE KEY-----' "$(printf '%s' "$B" | fold -w 64)")
+fi
+printf '%s\n' "$K" | sed 's/^[ \t]*//;s/[ \t]*$//' | grep -v '^$' > "$KEYFILE"
+echo "Cle : $(wc -l < "$KEYFILE") lignes, debut=$(head -c 27 "$KEYFILE"), fin=$(tail -n1 "$KEYFILE" | head -c 25)"
+openssl pkey -in "$KEYFILE" -noout || { echo "ERREUR : le secret ASC_KEY_P8 n est pas une cle .p8 valide"; exit 1; }
+AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEYFILE" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+
 # 1. Le site devient le contenu de l'appli (fonctionne hors connexion)
 rm -rf www && mkdir www
 cp index.html extra.js manifest.json icon-192.png icon-512.png apple-touch-icon.png www/
@@ -32,12 +46,6 @@ PL="$APPDIR/Info.plist"
 /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations~ipad:0 string UIInterfaceOrientationPortrait" "$PL"
 /usr/libexec/PlistBuddy -c "Add :UIRequiresFullScreen bool true" "$PL" 2>/dev/null || true
 /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PL" 2>/dev/null || true
-
-# 3. Cle App Store Connect (secrets GitHub)
-mkdir -p ~/private_keys
-KEYFILE=~/private_keys/AuthKey_${ASC_KEY_ID}.p8
-printf '%s\n' "$ASC_KEY_P8" > "$KEYFILE"
-AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEYFILE" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
 
 # 4. Compilation (signature faite a l export, avec le certificat de distribution)
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
