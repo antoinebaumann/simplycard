@@ -77,6 +77,11 @@ async def main():
             if len(v) > 1 and v != sorted(v): bad.append(' '.join(c['r'] + c['s'] for c in h))
         await start(pg, 'president'); await autoplay(pg, 30, hk)
         check('president mode "Mon ordre" : 4 as ensemble apres echange', not bad and not pg._errs, (bad[:1], pg._errs[:1])); await pg.close()
+        # 1c. pas de fenetre de regles au lancement d'une partie
+        pg = await page(b)
+        await pg.click('[data-m="belote"]'); await pg.click('#m_go'); await pg.wait_for_timeout(1500)
+        pop = await pg.locator('#xparch:visible, #xgo:visible').count()
+        check('aucune fenetre de regles au lancement', pop == 0, pop); await pg.close()
         # 2. jeux a part
         pg = await page(b); await start(pg, 'huit'); await autoplay(pg, 10)
         check('huit americain sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
