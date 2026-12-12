@@ -5,6 +5,8 @@ VC="${1:-2}"; VN="${2:-1.1}"
 npm i -g @bubblewrap/cli >/dev/null
 mkdir -p ~/.bubblewrap
 JDK="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+[ -e "$ANDROID_HOME/tools" ] || ln -s "$ANDROID_HOME/cmdline-tools/latest" "$ANDROID_HOME/tools" 2>/dev/null || sudo ln -s "$ANDROID_HOME/cmdline-tools/latest" "$ANDROID_HOME/tools"
+ls "$ANDROID_HOME" "$ANDROID_HOME/build-tools" | head -30
 echo "{\"jdkPath\":\"$JDK\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
 (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
 rm -rf twa && mkdir twa && cd twa
