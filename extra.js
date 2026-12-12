@@ -947,7 +947,7 @@ ${spots}</svg>`;
     ov.querySelector("#on_x").style.display = "none";
     ov.querySelector("#wl_ok").onclick = async () => {
       const nm = ov.querySelector("#wl_n").value.trim(), w = ov.querySelector("#wl_w");
-      if (nm.length < 2) { w.textContent = "2 caractères minimum"; return; }
+      if (!/^[\p{L}\p{N} _.'-]{2,12}$/u.test(nm)) { w.textContent = "2 à 12 caractères : lettres, chiffres, espace, - _ . '"; return; }
       w.textContent = "Vérification…";
       if (!(await nameFree(nm))) { w.textContent = `« ${nm} » est déjà pris, choisis-en un autre`; return; }
       C.P.name = nm; C.save(); await sync(true); close(); C.home();
@@ -978,6 +978,7 @@ ${spots}</svg>`;
     const d = ov.querySelector("#pf_del"); if (d) d.onclick = () => { P.avatar = null; C.save(); profileUI(); };
     ov.querySelector("#pf_ok").onclick = async () => {
       const nm = ov.querySelector("#pf_n").value.trim().slice(0, 12);
+      if (nm && !/^[\p{L}\p{N} _.'-]{2,12}$/u.test(nm)) { ov.querySelector("#pf_w").textContent = "2 à 12 caractères : lettres, chiffres, espace, - _ . '"; return; }
       if (nm && nm !== P.name) { if (!(await nameFree(nm))) { const w = ov.querySelector("#pf_w"); w.textContent = `« ${nm} » est déjà pris, choisis-en un autre`; return; } P.name = nm; }
       const bs = [...ov.querySelectorAll(".pf_b")].map((x) => x.value.trim().slice(0, 10)).filter(Boolean);
       if (bs.length === 4) { P.aiNames = bs; C.setBots(bs); }

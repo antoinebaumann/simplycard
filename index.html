@@ -1805,7 +1805,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       if (blind) return `<div class="card back" style="--cw:var(--hw);position:absolute;left:${start + idx * step}px;bottom:${bottom}px;z-index:${row * 20 + idx}"></div>`;
       const ok = playable && playable.includes(c);
       return cardHTML2(c, (ok ? "ok " : "") + (G2.t && c.s === G2.t || wr && isWild5(c, wr) ? "trump" : ""), `left:${start + idx * step}px;bottom:${bottom}px;z-index:${row * 20 + idx}`).replace('<div class="card', '<div data-i="' + i + '" class="card');
-    }).join("") + (!cardsArg && n > 1 ? `<button id="sortB" class="btn" style="position:absolute;left:50%;transform:translateX(-50%);top:-40px;padding:6px 12px;font-size:12px;z-index:1;white-space:nowrap">\u21C5 ${({ auto: "Tri auto", suit: "Par couleur", value: "Par valeur", manual: "Mon ordre" })[(() => { try { return localStorage.getItem("ec_sort_" + G2.mode) || "auto"; } catch (e) { return "auto"; } })()]}</button>` : "");
+    }).join("") + (!cardsArg && n > 1 ? `<button id="sortB" class="btn" style="position:fixed;right:6px;top:50%;transform:translateY(-50%);padding:10px 8px;font-size:12px;z-index:5;white-space:normal;width:62px;line-height:1.2;text-align:center">\u21C5 ${({ auto: "Tri auto", suit: "Par couleur", value: "Par valeur", manual: "Mon ordre" })[(() => { try { return localStorage.getItem("ec_sort_" + G2.mode) || "auto"; } catch (e) { return "auto"; } })()]}</button>` : "");
     const sb = $("#sortB");
     if (sb) sb.onclick = (e) => { e.stopPropagation(); let m = "auto"; try { m = localStorage.getItem("ec_sort_" + G2.mode) || "auto"; } catch (er) {} const nx = { auto: "suit", suit: "value", value: "auto", manual: "suit" }[m]; try { localStorage.setItem("ec_sort_" + G2.mode, nx); } catch (er) {} G2.manOrd = null; renderHand2(G2.lastPl); toast2({ suit: "Tri par couleur", value: "Tri par valeur", auto: "Tri automatique" }[nx] + " \xB7 glisse une carte pour la d\xE9placer"); };
   }, putTrick2 = function(p, c) {
@@ -2818,7 +2818,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         modal2("");
         game();
       };
-      if (window.SC_intro) window.SC_intro(G2.mode, go); else go();
+      go();
     };
   }, saveOpts2 = function() {
     try {
@@ -4545,6 +4545,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     modal2(`<h2>Pause</h2><p>Partie en cours : ${G2.scores[0]} \xE0 ${G2.scores[1]}.</p><div class="row"><button class="btn main" id="m_res">Reprendre</button><button class="btn" id="m_quit">Nouvelle partie</button></div>`);
     $("#m_res").onclick = () => modal2("");
     $("#m_quit").onclick = () => NET.role !== "solo" ? leaveTable() : location.reload();
+    if (window.SC_rulesHTML) { const rb = document.createElement("button"); rb.className = "btn"; rb.id = "m_rl"; rb.style.cssText = "width:100%;margin-top:8px"; rb.textContent = "R\xE8gles et astuces \u{1F4D6}"; $("#modal .box").appendChild(rb); rb.onclick = () => { modal2(window.SC_rulesHTML(G2.mode) + '<button class="btn main" id="r_back" style="width:100%">Reprendre la partie</button>'); $("#r_back").onclick = () => modal2(""); }; }
   };
   addEventListener("resize", () => {
     if (G2.hands) renderHand2($("#hand").classList.contains("play") ? null : null);
