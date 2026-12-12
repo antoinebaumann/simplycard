@@ -1,0 +1,30 @@
+name: Android vers Google Play
+on:
+  workflow_dispatch:
+    inputs:
+      versionCode:
+        description: "Numero de version (entier, toujours plus grand)"
+        default: "2"
+      versionName:
+        description: "Nom de version"
+        default: "1.1"
+permissions:
+  contents: write
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Construire
+        run: bash android-build.sh "${{ inputs.versionCode }}" "${{ inputs.versionName }}"
+      - name: Publier le paquet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "android-${{ inputs.versionCode }}" "EasyCards-${{ inputs.versionCode }}.aab" --title "Android ${{ inputs.versionName }} (${{ inputs.versionCode }})" --notes "Paquet a re-signer avec la cle d'envoi" --repo "${{ github.repository }}"
