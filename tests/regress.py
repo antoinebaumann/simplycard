@@ -1,0 +1,110 @@
+"""Tests anti-regression EasyCards : a lancer AVANT chaque mise en ligne.
+python3 tests/regress.py  -> affiche OK/ECHEC par test, code retour 1 si un test echoue."""
+import asyncio, sys, json, os
+from playwright.async_api import async_playwright
+URL = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))
+FAILS = []
+def check(name, ok, info=''):
+    print(('OK     ' if ok else 'ECHEC  ') + name + ('' if ok else '  -> ' + str(info)))
+    if not ok: FAILS.append(name)
+
+PRES = {'3':0,'4':1,'5':2,'6':3,'7':4,'8':5,'9':6,'10':7,'J':8,'Q':9,'K':10,'A':11,'2':12}
+
+async def page(b):
+    pg = await b.new_page(viewport={'width': 390, 'height': 844})
+    pg._errs = []
+    pg.on('pageerror', lambda e: pg._errs.append(str(e)))
+    await pg.route('https://stocrptwvdqndbtknfae.supabase.co/**', lambda r: r.fulfill(status=503, body='{}'))
+    await pg.goto(URL); await pg.wait_for_timeout(1200)
+    return pg
+
+async def start(pg, mode):
+    await pg.click(f'[data-m="{mode}"]'); await pg.click('#m_go'); await pg.wait_for_timeout(500)
+    if await pg.locator('#xgo').count(): await pg.click('#xgo')
+    await pg.wait_for_timeout(400)
+
+async def autoplay(pg, secs, hook=None):
+    for i in range(int(secs * 2)):
+        await pg.wait_for_timeout(500)
+        if hook: await hook(pg)
+        ok = pg.locator('#hand .card.ok')
+        if await ok.count():
+            try: await ok.first.click(timeout=800)
+            except Exception: pass
+            continue
+        for sel in ['#b_pile', '#b_pas5', '#panel button.main:visible:not([disabled])', '#panel button:visible:not([disabled])', '#modal button.main:visible']:
+            loc = pg.locator(sel)
+            if await loc.count():
+                try: await loc.first.click(timeout=800)
+                except Exception: pass
+                break
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        # 1. chaque jeu se lance et tourne sans erreur JavaScript
+        for mode in ['belote', 'contree', 'whist', 'barbu', 'tarot', 'president', 'cinqrois']:
+            pg = await page(b); bad = []
+            async def hook(pg, mode=mode):
+                h = await pg.evaluate('JSON.stringify((window.SC_CORE.G().hands||[])[0]||[])')
+                h = json.loads(h)
+                if len(h) < 2: return
+                if mode == 'president':
+                    v = [PRES.get(c['r'], 99) for c in h if c['s'] not in ('W', 'J')]
+                    if v != sorted(v): bad.append(' '.join(c['r'] + c['s'] for c in h))
+                elif mode in ('belote', 'contree', 'whist', 'barbu', 'tarot'):
+                    seen, last = [], None
+                    for c in h:
+                        if c['s'] != last:
+                            if c['s'] in seen: bad.append(' '.join(c['r'] + c['s'] for c in h)); break
+                            seen.append(c['s']); last = c['s']
+                # whist : les annonces tiennent dans leur cadre
+                ov = await pg.evaluate('(()=>{const e=document.querySelector("#live");return e&&e.offsetParent?e.scrollWidth-e.clientWidth:0})()')
+                if ov > 2: bad.append('#live deborde de %dpx' % ov)
+            await start(pg, mode); await autoplay(pg, 22, hook)
+            check(f'{mode} : partie sans erreur', not pg._errs, pg._errs[:2])
+            if mode in ('president', 'belote', 'contree', 'whist', 'barbu', 'tarot'):
+                check(f'{mode} : main toujours bien rangee', not bad, bad[:1])
+            await pg.close()
+        # 1b. president en mode "Mon ordre" : les cartes recues se rangent avec leurs pareilles
+        pg = await page(b); bad = []
+        await pg.evaluate('localStorage.setItem("ec_sort_president","manual")')
+        async def hk(pg):
+            h = json.loads(await pg.evaluate('JSON.stringify((window.SC_CORE.G().hands||[])[0]||[])'))
+            v = [PRES.get(c['r'], 99) for c in h if c['s'] not in ('W', 'J')]
+            if len(v) > 1 and v != sorted(v): bad.append(' '.join(c['r'] + c['s'] for c in h))
+        await start(pg, 'president'); await autoplay(pg, 30, hk)
+        check('president mode "Mon ordre" : 4 as ensemble apres echange', not bad and not pg._errs, (bad[:1], pg._errs[:1])); await pg.close()
+        # 2. jeux a part
+        pg = await page(b); await start(pg, 'huit'); await autoplay(pg, 10)
+        check('huit americain sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
+        pg = await page(b); await start(pg, 'blackjack')
+        await pg.click('.bjspot[data-s="3"]'); await pg.click('#xdeal'); await pg.wait_for_timeout(2500)
+        n = await pg.locator('.bjw .xc').count()
+        check('blackjack : distribution (4 cartes ou +)', n >= 4 and not pg._errs, (n, pg._errs[:2])); await pg.close()
+        pg = await page(b); await start(pg, 'echecs')
+        await pg.click('[data-q="52"]'); await pg.click('[data-q="36"]'); await pg.wait_for_timeout(1500)
+        moved = await pg.evaluate('document.querySelectorAll("#xg .chb .b").length')
+        check('echecs : coup joue + reponse IA', moved == 16 and not pg._errs, pg._errs[:2]); await pg.close()
+        # 3. tri par jeu : changer le tri d'un jeu ne touche pas les autres
+        pg = await page(b)
+        await pg.evaluate('localStorage.setItem("ec_sort_belote","suit")')
+        v = await pg.evaluate('localStorage.getItem("ec_sort_president")')
+        check('tri memorise par jeu', v in (None, 'auto'), v); await pg.close()
+        # 4. mode jour : photo en fond, plage dessinee masquee
+        pg = await page(b); await pg.click('[data-th="day"]'); await pg.wait_for_timeout(300)
+        bg = await pg.evaluate('getComputedStyle(document.body,"::after").backgroundImage')
+        check('mode jour : photo bg-day.jpg', 'bg-day.jpg' in bg, bg); await pg.close()
+        # 5. mode testeur : 7 appuis sur le logo = jetons illimites
+        pg = await page(b)
+        for i in range(7): await pg.click("#modal img[src='icon-192.png']")
+        await pg.wait_for_timeout(500)
+        t = await pg.inner_text('#tokN')
+        check('mode testeur : jetons illimites', t.strip() == '∞', t); await pg.close()
+        pg = await page(b)
+        v = await pg.evaluate('window.EC_VER || ""')
+        check('mouchard d\'erreurs installe', bool(v), v); await pg.close()
+        await b.close()
+    print('\n' + ('TOUT EST OK' if not FAILS else f'{len(FAILS)} ECHEC(S) : ' + ', '.join(FAILS)))
+    sys.exit(1 if FAILS else 0)
+asyncio.run(main())
