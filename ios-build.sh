@@ -60,7 +60,7 @@ cat > "$ROOT/build/ExportOptions.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>method</key><string>app-store-connect</string>
-<key>destination</key><string>upload</string>
+<key>destination</key><string>export</string>
 <key>teamID</key><string>${APPLE_TEAM_ID}</string>
 <key>signingStyle</key><string>automatic</string>
 <key>manageAppVersionAndBuildNumber</key><false/>
@@ -68,4 +68,17 @@ cat > "$ROOT/build/ExportOptions.plist" <<PLIST
 PLIST
 xcodebuild -exportArchive -archivePath "$ROOT/build/App.xcarchive" -exportOptionsPlist "$ROOT/build/ExportOptions.plist" \
   -exportPath "$ROOT/build/export" "${AUTH[@]}"
-echo "Envoye sur App Store Connect, build $BUILD_NUMBER"
+IPA=$(ls "$ROOT"/build/export/*.ipa | head -1); echo "IPA : $IPA"
+# 6. Envoi vers App Store Connect (altool, sinon fastlane)
+if xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"; then
+  echo "Envoye sur App Store Connect (altool), build $BUILD_NUMBER"
+else
+  echo "altool a echoue, essai avec fastlane"
+  python3 - <<PY
+import json,os
+k=open(os.path.expanduser("$KEYFILE")).read()
+json.dump({"key_id":"$ASC_KEY_ID","issuer_id":"$ASC_ISSUER_ID","key":k,"in_house":False},open("$ROOT/build/asc.json","w"))
+PY
+  fastlane pilot upload --ipa "$IPA" --api_key_path "$ROOT/build/asc.json" --skip_waiting_for_build_processing true
+  echo "Envoye sur App Store Connect (fastlane), build $BUILD_NUMBER"
+fi
