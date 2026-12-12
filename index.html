@@ -104,10 +104,12 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
 .free{display:flex;gap:6px}.free input{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font:16px Sora,sans-serif;color:var(--ink)}
 .free .btn{flex:0 0 auto}
 .warn{font-size:12px;color:var(--red);min-height:16px;margin-top:6px}
-#live{position:absolute;left:8px;top:4px;z-index:4;background:#fff;border-radius:14px;padding:6px 10px;box-shadow:0 4px 14px rgba(18,48,77,.15);font-size:11px;width:min(31vw,128px);display:none}
+#live{position:absolute;left:8px;top:4px;z-index:4;background:#fff;border-radius:14px;padding:6px 10px;box-shadow:0 4px 14px rgba(18,48,77,.15);font-size:11px;min-width:min(31vw,128px);max-width:48vw;width:max-content;display:none}
 #live.on{display:block}
 #live .t{font-weight:600;opacity:.65;margin-bottom:4px}
-#live .l{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+#live .l{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#live .l span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#live .l b{white-space:nowrap;flex:none}
 #live .l b{font-size:16px;line-height:1.15}
 #live .us b{color:#d98a00}#live .them b{color:var(--coral)}
 #live .obj{margin-top:4px;padding-top:4px;border-top:1px solid var(--line);opacity:.75}
@@ -137,7 +139,7 @@ body{background:radial-gradient(120% 90% at 50% 50%,#071430 0%,#030817 55%,#0103
 #globe,#halo{position:fixed;z-index:0;pointer-events:none;border-radius:50%}
 #halo{box-shadow:0 0 38px 10px rgba(90,150,255,.28),0 0 90px 30px rgba(60,110,230,.14),inset 0 0 26px rgba(120,170,255,.25)}
 #bg{display:none}
-body.day{background:#bfe6fb}body.day #globe,body.day #halo{display:none}
+body.day{background:#bfe6fb url(bg-day.jpg) center/cover fixed}body.day #globe,body.day #halo{display:none}
 body.day .backs b,body.day #contract{text-shadow:0 1px 2px rgba(0,0,0,.6)}
 body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.28),rgba(10,40,70,.1) 70%,transparent)}
 .gf,.sc,.tok,.logo,.chip,#live,#stand,#panel,.box,#chat,.brow,#tnum,.seat .nm,.btn,.free input,.chatBtn,.ib{
@@ -625,7 +627,7 @@ function botTakeBelote(hand, retourne, round, suitOpts, lvl = 1) {
     const e = evalSuit(hand.concat([retourne]), s);
     if (!best || e.v > best.e.v) best = { s, e };
   }
-  const need = (round === 1 ? 50 : 56) - (lvl === 3 ? 3 : 0);
+  const need = (round === 1 ? 50 : 56);
   if (best && best.e.v >= need && (best.e.hasJ || best.e.has9 && best.e.n >= 2 || best.e.n >= 4)) return best.s;
   return null;
 }
@@ -633,7 +635,7 @@ function botBidContree(hand, me, auction, lvl = 1) {
   const cur = auction.cur;
   if (cur && team(cur.p) !== team(me)) {
     const e = evalSuit(hand, cur.s);
-    if (auction.coinche === 0 && (e.hasJ && e.has9 && cur.v >= 100 || lvl === 3 && e.hasJ && e.n >= 2 && cur.v >= 110)) return { type: "coinche" };
+    if (auction.coinche === 0 && (e.hasJ && e.has9 && cur.v >= 100 || false)) return { type: "coinche" };
   }
   let best = null;
   for (const s of SUITS) {
@@ -651,7 +653,7 @@ function botBidContree(hand, me, auction, lvl = 1) {
     if (add >= 20 && cur.v + add - 10 <= 160 && cur.v < 130) return { type: "bid", v: Math.min(160, cur.v + (add >= 30 ? 20 : 10)), s: cur.s };
     return { type: "pass" };
   }
-  if (lvl === 3 && best.e.hasJ && best.e.has9 && best.e.n >= 5 && best.e.v >= 110 && (!cur || cur.v < 250)) return { type: "bid", v: 250, s: best.s };
+  if (false && best.e.hasJ && best.e.has9 && best.e.n >= 5 && best.e.v >= 110 && (!cur || cur.v < 250)) return { type: "bid", v: 250, s: best.s };
   est = Math.min(est, 160);
   const min = cur ? cur.v + 10 : 80;
   if (est >= 80 && est >= min) return { type: "bid", v: Math.max(min, Math.min(est, 160)), s: best.s };
@@ -660,7 +662,7 @@ function botBidContree(hand, me, auction, lvl = 1) {
 function botPlay(hand, trick, t, me, played, takerTeam, lvl = 1, voids, st) {
   const L = legal(hand, trick, t, me);
   if (L.length === 1) return L[0];
-  const fun = lvl === 3;
+  const fun = false;
   const rnd = lvl === 0 ? 0.5 : lvl === 1 ? 0.12 : 0;
   if (Math.random() < rnd) return L[Math.floor(Math.random() * L.length)];
   const gone = (c) => played.some((x) => x.s === c.s && x.r === c.r);
@@ -885,7 +887,7 @@ function reussitePlace(board, c) {
 }
 const REUSSITE_PTS = [500, 250, 100, 0];
 const NP = () => typeof G !== "undefined" && G.n || 4;
-const FUN = () => typeof G !== "undefined" && G.lvl === 3;
+const FUN = () => false;
 function botReussite(hand, board, lvl) {
   const L = reussiteLegal(hand, board);
   if (!L.length) return null;
@@ -1504,13 +1506,13 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     }
     $("#tokN").textContent = UNLIMITED ? "\u221E" : P.tokens;
   }, level2 = function() {
-    let need = 300, x = P.xp, i = 0;
-    while (x >= need && i < LV.length - 1) {
+    let need = 200, x = P.xp, i = 0;
+    while (x >= need) {
       x -= need;
       i++;
-      need = Math.round(need * 1.5);
+      need = Math.round(need * 1.25);
     }
-    return { name: LV[i], x, need, i };
+    return { name: "Niveau " + (i + 1) + " \xB7 " + LV[Math.min(LV.length - 1, Math.floor(i / 3))], x, need, i, n: i + 1 };
   }, cardHTML2 = function(c, cls = "", style = "") {
     if (c.s === "T") return `<div class="card at ${cls}" style="${style}"><div class="ix">${c.r}<span>\u2726</span></div><div class="big">${c.r}</div></div>`;
     if (c.s === "E") return `<div class="card ex ${cls}" style="${style}"><div class="ix">\u2605<span>Exc.</span></div><div class="big">\u2605</div></div>`;
@@ -2123,9 +2125,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       }
     );
   }, noTokens2 = function() {
-    modal2(`<h2>Plus de jetons</h2><p>Reviens demain pour tes 5 jetons gratuits, ou regarde une courte vid\xE9o pour en gagner 3 tout de suite.</p><div class="row"><button class="btn main" id="m_vid">Vid\xE9o \xB7 +3 jetons</button><button class="btn" id="m_back">Retour</button></div><div class="soon">Prototype : la vid\xE9o est simul\xE9e.</div>`);
+    modal2(`<h2>Plus assez de jetons</h2><p>Une partie co\xFBte 10 jetons. Reviens demain pour tes 30 jetons gratuits, ou regarde une courte vid\xE9o pour en gagner 10 tout de suite.</p><div class="row"><button class="btn main" id="m_vid">Vid\xE9o \xB7 +10 jetons</button><button class="btn" id="m_back">Retour</button></div><div class="soon">Prototype : la vid\xE9o est simul\xE9e.</div>`);
     $("#m_vid").onclick = () => {
-      P.tokens += 3;
+      P.tokens += 10;
       saveP2();
       home2();
     };
@@ -2236,8 +2238,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     requestAnimationFrame(step);
     setTimeout(() => cv.remove(), 4e3);
   }, applyTheme2 = function() {
-    G2.theme = "night";
-    document.body.classList.toggle("day", false);
+    if (G2.theme !== "day") G2.theme = "night";
+    document.body.classList.toggle("day", G2.theme === "day");
     if (window.SC_BG) window.SC_BG();
   }, ideaBox2 = function() {
     modal2(`<h2>Bo\xEEte \xE0 id\xE9es \u{1F4A1}</h2><p>Une remarque, un bug, une envie de nouveau jeu ? \xC9cris-la ici, elle sera lue chaque semaine.</p>
@@ -2304,6 +2306,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     if (v.type === "surcoinche") return !!au.cur && team(au.cur.p) === team(p) && au.coinche === 1;
     return false;
   }, askRemote2 = function(p, kind, payload, fb, valid, ms = 3e4) {
+    NET.away = NET.away || {};
+    if (NET.away[p]) ms = 5e3;
     return new Promise((res) => {
       const id = ++NET.seq;
       let done = false, to, iv;
@@ -2321,11 +2325,18 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       NET.pr = Object.assign({ id, seat: p, kind }, payload);
       NET.fb = fb;
       NET.res = (v) => {
+        if (NET.away && NET.away[p]) {
+          delete NET.away[p];
+          say2(p, "Je suis de retour ! \u{1F44B}", 1400);
+        }
         if (valid && !valid(v)) v = fb();
         finish(v);
       };
       to = setTimeout(() => {
-        say2(p, "\u23F1\uFE0F", 900);
+        if (!NET.away[p]) {
+          NET.away[p] = 1;
+          say2(p, "Absent : l'IA joue \xE0 ma place \u{1F916}", 1800);
+        } else say2(p, "\u{1F916}", 700);
         finish(fb());
       }, ms);
       iv = setInterval(() => netPush2(true), 2e3);
@@ -2382,6 +2393,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   }, seatLabel2 = function(k, n = 4, team2 = false) {
     return (n === 3 ? ["Toi", "\xC0 ta droite", "\xC0 ta gauche"] : n === 5 ? ["Toi", "\xC0 ta droite", "En face, \xE0 droite", "En face, \xE0 gauche", "\xC0 ta gauche"] : ["Toi", "\xC0 ta droite", team2 ? "En face (ton partenaire)" : "En face", "\xC0 ta gauche"])[k];
   }, hostLobby2 = function() {
+    clearTimeout(NET.idleT);
+    NET.idleT = setTimeout(() => {
+      if (NET.role === "host" && !NET.inGame) leaveTable();
+    }, 18e4);
     NET.inGame = false;
     NET.pr = null;
     NET.banner = null;
@@ -2412,12 +2427,13 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     $("#m_quit").onclick = leaveTable;
     lobbyPush2();
   }, startNetGame2 = function() {
-    if (!UNLIMITED && P.tokens < 1) {
+    if (!UNLIMITED && P.tokens < COST) {
       noTokens2();
       return;
     }
-    if (!UNLIMITED) P.tokens--;
+    if (!UNLIMITED) P.tokens -= COST;
     saveP2();
+    NET.away = {};
     G2.mode = NET.mode;
     G2.target = TARGET[G2.mode];
     setN2(NET.seats.length);
@@ -2552,32 +2568,33 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const sel = { mode: G2.mode, speed: G2.speed, lvl: G2.lvl, als: G2.als ? 1 : 0, timer: G2.timer ? 1 : 0, np: Object.assign({}, G2.np), theme: G2.theme === "day" ? "day" : "night", snd: G2.snd === false ? 0 : 1 };
     let bonusMsg = "";
     if (!UNLIMITED && P.bonus !== today()) {
+      if (P.bonus) P.tokens += 30;
       P.bonus = today();
-      P.tokens += 5;
       saveP2();
-      bonusMsg = '<p style="color:#e0602f;font-weight:600;margin-top:0">Bonus du jour : +5 jetons offerts !</p>';
+      bonusMsg = P.games ? '<p style="color:#e0602f;font-weight:600;margin-top:0">Bonus du jour : +30 jetons offerts ! \u{1FA99}</p>' : '<p style="color:#e0602f;font-weight:600;margin-top:0">Bienvenue ! 100 jetons offerts pour commencer \u{1FA99}</p>';
     }
     const hero = [{ s: "S", r: "J" }, { s: "H", r: "9" }, { s: "D", r: "A" }, { s: "C", r: "10" }].map((c, i) => cardHTML2(c, "", `left:calc(50% - 35px + ${(i - 1.5) * 42}px);transform:rotate(${(i - 1.5) * 9}deg) translateY(${Math.abs(i - 1.5) * 8}px)`)).join("");
     modal2(`<div style="text-align:center;margin:4px 0 6px"><img src="icon-192.png" alt="EasyCards" style="width:112px;height:112px;border-radius:24px;box-shadow:0 6px 18px rgba(0,0,0,.25)"></div><h2 style="text-align:center">EasyCards</h2><p>Belote, contr\xE9e, whist, barbu, tarot, pr\xE9sident, Rami Royal, huit am\xE9ricain et blackjack, comme au caf\xE9. \xC0 la belote et \xE0 la contr\xE9e, tu fais \xE9quipe avec Camille contre Sarah et Lucas.</p>
   ${(() => {
       const L = level2();
-      return `<div class="lvl"><span>Niveau <b>${L.name}</b></span><span>${P.wins} victoire${P.wins > 1 ? "s" : ""} / ${P.games} partie${P.games > 1 ? "s" : ""}</span></div><div class="bar"><b style="width:${Math.round(L.x / L.need * 100)}%"></b></div>`;
+      return `<div class="lvl"><span><b>${L.name}</b> \xB7 <span id="m_lvls" style="text-decoration:underline;cursor:pointer">bonus</span></span><span>${P.wins} victoire${P.wins > 1 ? "s" : ""} / ${P.games} partie${P.games > 1 ? "s" : ""}</span></div><div class="bar"><b style="width:${Math.round(L.x / L.need * 100)}%"></b></div>`;
     })()}
   ${bonusMsg}
   <div class="opt">${Object.keys(MODES).map((k) => `<button class="btn" data-m="${k}"><span>${MODES[k].n}</span><small>${MODES[k].d}</small></button>`).join("")}</div>
   <div class="row" id="npRow" style="align-items:center"></div>
-  <div class="row"><button class="btn" data-lv="0">Facile</button><button class="btn" data-lv="1">Moyen</button><button class="btn" data-lv="2">Expert</button><button class="btn" data-lv="3">Fun \u{1F60F}</button></div>
+  <p style="margin:4px 0 4px;font-weight:600">Niveau de l'IA \u{1F916}</p><div class="row"><button class="btn" data-lv="0">Facile</button><button class="btn" data-lv="1">Moyen</button><button class="btn" data-lv="2">Expert</button><button class="btn" data-lv="3">Fun \u{1F60F}</button></div>
   <p id="lvDesc" style="font-size:12px;margin:-2px 0 10px;opacity:.75"></p>
   <div class="row" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Chrono 10 s \u23F1\uFE0F</span><button class="btn" data-ti="1" style="flex:0 0 76px">Oui</button><button class="btn" data-ti="0" style="flex:0 0 76px">Non</button></div>
   <div class="row" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Mode alsacien \u{1F968}</span><button class="btn" data-al="1" style="flex:0 0 76px">Oui</button><button class="btn" data-al="0" style="flex:0 0 76px">Non</button></div>
   
+  <div class="row" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">D\xE9cor</span><button class="btn" data-th="night" style="flex:0 0 76px">Nuit \u{1F30D}</button><button class="btn" data-th="day" style="flex:0 0 76px">Jour \u{1F3DD}\uFE0F</button></div>
   <div class="row" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Sons \u{1F50A}</span><button class="btn" data-sn="1" style="flex:0 0 76px">Oui</button><button class="btn" data-sn="0" style="flex:0 0 76px">Non</button></div>
   <div class="row"><button class="btn" data-sp="1.4">Tranquille</button><button class="btn" data-sp="1">Normal</button><button class="btn" data-sp=".6">Rapide</button></div>
   <button class="btn main" id="m_go" style="width:100%">Jouer</button>
   <button class="btn" id="m_rules" style="width:100%;margin-top:8px">R\xE8gles et astuces \u{1F4D6}</button>
   <button class="btn" id="m_friends" style="width:100%;margin-top:8px">Jouer en ligne ou entre amis \u{1F465}</button>
   <button class="btn" id="m_idea" style="width:100%;margin-top:8px">Bo\xEEte \xE0 id\xE9es \u{1F4A1}</button>
-  <ul class="perks" style="margin-top:12px"><li>Aucune pub pendant les parties</li><li>5 jetons offerts chaque jour</li><li>Cartes distribu\xE9es au hasard, sans triche</li></ul>
+  <ul class="perks" style="margin-top:12px"><li>Aucune pub pendant les parties</li><li>100 jetons pour commencer, 30 offerts chaque jour</li><li>Une partie = 10 jetons, une victoire en rapporte 20</li><li>Cartes distribu\xE9es au hasard, sans triche</li></ul>
   `);
     const B = $("#modal");
     const upd = () => {
@@ -2663,24 +2680,29 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       sfx2("tap");
       friendsMenu();
     };
+    $("#m_lvls") && ($("#m_lvls").onclick = () => { modal2(window.SC_perksHTML() + '<button class="btn main" id="r_back" style="width:100%">Retour</button>'); $("#r_back").onclick = () => home2(); });
     $("#m_go").onclick = () => {
-      if (!UNLIMITED && P.tokens < 1) {
+      take();
+      const freeMode = G2.mode === "blackjack";
+      if (!freeMode && !UNLIMITED && P.tokens < COST) {
         noTokens2();
         return;
       }
-      if (!UNLIMITED) P.tokens--;
+      if (!freeMode && !UNLIMITED) P.tokens -= COST;
       saveP2();
-      take();
       sfx2("tap");
-      if (G2.mode === "huit" || G2.mode === "blackjack") {
+      const go = () => {
+        if (G2.mode === "huit" || G2.mode === "blackjack") {
+          modal2("");
+          window.SCX.start(G2.mode, G2.lvl, () => home2(), (w) => { if (G2.mode !== "blackjack" && window.SC_END) window.SC_END(w, false); });
+          return;
+        }
+        G2.target = TARGET[G2.mode];
+        renderScores2();
         modal2("");
-        window.SCX.start(G2.mode, G2.lvl, () => home2(), (w) => { P.games++; if (w) P.wins++; saveP2(); });
-        return;
-      }
-      G2.target = TARGET[G2.mode];
-      renderScores2();
-      modal2("");
-      game();
+        game();
+      };
+      if (window.SC_intro) window.SC_intro(G2.mode, go); else go();
     };
   }, saveOpts2 = function() {
     try {
@@ -2716,8 +2738,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   const G2 = { n: 4, np: {}, timer: true, mode: "belote", target: 1e3, bscores: [0, 0, 0, 0], speed: 1, lvl: 1, scores: [0, 0], dealer: 3 };
   const red = (s) => s === "H" || s === "D";
   const LV = ["D\xE9butant", "Amateur", "Habitu\xE9", "Confirm\xE9", "Expert", "Ma\xEEtre", "L\xE9gende"];
-  const P = { tokens: 10, xp: 0, games: 0, wins: 0, bonus: "" };
-  const UNLIMITED = true;
+  const P = { tokens: 100, xp: 0, games: 0, wins: 0, bonus: "", lvlMax: 0 };
+  const UNLIMITED = false;
+  const COST = 10;
+  window.SC_CORE = { P, save: () => saveP2(), level: () => level2(), names: () => NAMES, G: () => G2, home: () => home2() };
   setInterval(() => {
     try {
       if (G2.lvl !== 3 || !window.SC_JOKES) return;
@@ -2728,9 +2752,13 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       const p = 1 + Math.floor(Math.random() * (G2.n - 1));
       say2(p, window.SC_JOKES[Math.floor(Math.random() * window.SC_JOKES.length)], 3200);
     } catch (e) {}
-  }, 22000);
+  }, 15000);
   try {
     Object.assign(P, JSON.parse(localStorage.getItem("atout_p") || "{}"));
+    if (P.eco !== 2) {
+      P.eco = 2;
+      P.tokens = Math.max(P.tokens || 0, 100);
+    }
   } catch (e) {
   }
   const today = () => (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
@@ -2995,7 +3023,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   const WKN = { blind: "\xC0 l'aveugle \u{1F648}", auc: "Aux ench\xE8res \u{1F528}" };
   async function playWhistDeal() {
     const N = G2.n, R = G2.wr[G2.wi], n = R.c, kind = R.k || "";
-    const lv = G2.lvl === 3 ? 2 : G2.lvl, fun = G2.lvl === 3;
+    const lv = G2.lvl === 3 ? 1 : G2.lvl, fun = false;
     G2.t = null;
     G2.lastTrick = null;
     G2.dp = null;
@@ -3198,7 +3226,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
           else if (isRemote2(p)) c = await askCard(p, L, () => botReussite(G2.hands[p], board, 2) || L[0]);
           else {
             await sleep(600);
-            c = botReussite(G2.hands[p], board, G2.lvl === 3 ? 2 : G2.lvl);
+            c = botReussite(G2.hands[p], board, G2.lvl === 3 ? 1 : G2.lvl);
           }
           reussitePlace(board, c);
           G2.hands[p].splice(G2.hands[p].indexOf(c), 1);
@@ -3258,7 +3286,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     let lead = dl;
     const played = [];
     let sc = SE().map(() => 0);
-    const blv = G2.lvl === 3 ? 2 : G2.lvl;
+    const blv = G2.lvl === 3 ? 1 : G2.lvl;
     const LI = NC - 1;
     if (ch === "reussite") sc = await playReussite(dl);
     else for (let i = 0; i < NC; i++) {
@@ -3357,7 +3385,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     renderHand2(null);
     renderBacks2();
     let bid = 0, tk = -1;
-    const lv = G2.lvl === 3 ? 2 : G2.lvl, fun = G2.lvl === 3;
+    const lv = G2.lvl === 3 ? 1 : G2.lvl, fun = false;
     for (let k = 1; k <= N; k++) {
       const p = (dl + k) % N;
       setTurn2(p);
@@ -3523,7 +3551,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       cards = nat.slice(-n);
       if (cards.length < n) cards = cards.concat(h.filter(isJk).slice(0, n - cards.length));
     } else {
-      const T = `Choisis ${n} carte${n > 1 ? "s" : ""} \xE0 donner \xE0 ${NAMES[to]}`;
+      const toNm = isRemote2(from) && to === 0 && NET && NET.seats && NET.seats[0] ? NET.seats[0].name : NAMES[to];
+      const T = `Choisis ${n} carte${n > 1 ? "s" : ""} \xE0 donner \xE0 ${toNm}`;
       setTurn2(from);
       if (from === 0) cards = await humanPick2(n, h, T);
       else if (isRemote2(from)) cards = await askPick(from, n, h, T, () => sortPres(h).slice(0, n));
@@ -3574,7 +3603,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       return q;
     };
     let leader = prev ? prev[3] : (G2.dealer + 1) % 4;
-    const lv = G2.lvl === 3 ? 2 : G2.lvl;
+    const lv = G2.lvl === 3 ? 1 : G2.lvl;
     let guard = 0;
     while (active().length > 1 && guard++ < 300) {
       let top = null, cur = leader, last = null, passes = 0, run = 0, sq = false;
@@ -3709,7 +3738,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     toast2(`Manche ${k + 1} : ${n} cartes, les ${LAB[wr]} sont jokers`);
     await sleep(900);
     let p = (dl + 1) % 4, out = -1, fin = 0;
-    const lv = G2.lvl === 3 ? 2 : G2.lvl;
+    const lv = G2.lvl === 3 ? 1 : G2.lvl;
     let guard = 0;
     while (guard++ < 600) {
       setTurn2(p);
@@ -3836,16 +3865,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       renderLive2();
       const rk = SE().sort((a, b) => lowW ? G2.bscores[a] - G2.bscores[b] : G2.bscores[b] - G2.bscores[a]);
       const win2 = rk[0] === 0;
-      if (win2) party2();
       const before2 = level2().i;
-      P.games++;
-      if (win2) {
-        P.wins++;
-        P.xp += 150;
-      } else P.xp += 40;
-      saveP2();
+      const RW2 = window.SC_END ? window.SC_END(win2, false) : { xp: 0, tok: 0 };
       const L2 = level2();
-      modal2(`<h2>${win2 ? "Victoire ! \u{1F3C6}" : "Partie termin\xE9e"}</h2><table class="res">${rk.map((k, i) => `<tr><td>${["\u{1F947}", "\u{1F948}", "\u{1F949}", "4e", "5e"][i]} ${esc2(NAMES[k])}</td><td>${G2.bscores[k]}</td></tr>`).join("")}</table><p>+${win2 ? 150 : 40} points d'exp\xE9rience${L2.i > before2 ? ` \xB7 Nouveau niveau : <b>${L2.name}</b> !` : ""}</p><button class="btn main" id="m_again" style="width:100%">Rejouer</button>`);
+      modal2(`<h2>${win2 ? "Victoire ! \u{1F3C6}" : "Partie termin\xE9e"}</h2><table class="res">${rk.map((k, i) => `<tr><td>${["\u{1F947}", "\u{1F948}", "\u{1F949}", "4e", "5e"][i]} ${esc2(NAMES[k])}</td><td>${G2.bscores[k]}</td></tr>`).join("")}</table><p>${RW2.xp >= 0 ? "+" : ""}${RW2.xp} XP${RW2.tok ? ` \xB7 +${RW2.tok} jetons \u{1FA99}` : ""}${L2.i > before2 ? ` \xB7 Nouveau niveau : <b>${L2.name}</b> !` : ""}</p><button class="btn main" id="m_again" style="width:100%">Rejouer</button>`);
       $("#m_again").onclick = () => NET.role === "host" ? hostLobby2() : home2();
       return;
     }
@@ -3860,16 +3883,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     renderContract2();
     renderLive2();
     const before = level2().i;
-    P.games++;
-    if (win) {
-      P.wins++;
-      P.xp += 120;
-      party2();
-    } else P.xp += 40;
-    saveP2();
+    const RW = window.SC_END ? window.SC_END(win, true) : { xp: 0, tok: 0 };
     const L = level2();
     als2("end", null, 0.9);
-    modal2(`<h2>${win ? "Victoire ! \u{1F3C6}" : "D\xE9faite\u2026"}</h2><p>${win ? "Camille et toi remportez la partie" : "Sarah et Lucas remportent la partie"} ${G2.scores[0]} \xE0 ${G2.scores[1]}.</p><p>+${win ? 120 : 40} points d'exp\xE9rience${L.i > before ? ` \xB7 Nouveau niveau : <b>${L.name}</b> !` : ""}</p><button class="btn main" id="m_again" style="width:100%">Rejouer</button>`);
+    modal2(`<h2>${win ? "Victoire ! \u{1F3C6}" : "D\xE9faite\u2026"}</h2><p>${win ? "Camille et toi remportez la partie" : "Sarah et Lucas remportent la partie"} ${G2.scores[0]} \xE0 ${G2.scores[1]}.</p><p>${RW.xp >= 0 ? "+" : ""}${RW.xp} XP${RW.tok ? ` \xB7 +${RW.tok} jetons \u{1FA99}` : ""}${L.i > before ? ` \xB7 Nouveau niveau : <b>${L.name}</b> !` : ""}</p><button class="btn main" id="m_again" style="width:100%">Rejouer</button>`);
     $("#m_again").onclick = () => NET.role === "host" ? hostLobby2() : home2();
   }
   const SND = { ctx: null };
@@ -3889,7 +3906,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     }
   }
   async function quickMatch(name) {
-    if (!UNLIMITED && P.tokens < 1) {
+    if (!UNLIMITED && P.tokens < COST) {
       noTokens2();
       return;
     }
@@ -4153,6 +4170,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   }
   const isTeam = (m) => m === "belote" || m === "contree";
   async function leaveTable() {
+    clearTimeout(NET.idleT);
     clearInterval(NET.iv);
     clearInterval(NET.helloIv);
     try {

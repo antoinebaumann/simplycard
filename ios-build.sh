@@ -23,7 +23,7 @@ AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEYFILE" -authenticatio
 
 # 1. Le site devient le contenu de l'appli (fonctionne hors connexion)
 rm -rf www && mkdir www
-cp index.html extra.js manifest.json icon-192.png icon-512.png apple-touch-icon.png www/
+cp index.html extra.js manifest.json icon-192.png icon-512.png apple-touch-icon.png bg-day.jpg www/
 npm install --no-audit --no-fund
 npx cap add ios
 

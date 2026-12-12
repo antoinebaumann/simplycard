@@ -1,0 +1,21 @@
+#!/bin/bash
+# Construit l'appli Android EasyCards (TWA) et la publie en "release" GitHub (signature finale faite ensuite avec la vraie cle)
+set -euo pipefail
+VC="${1:-2}"; VN="${2:-1.1}"
+npm i -g @bubblewrap/cli >/dev/null
+mkdir -p ~/.bubblewrap
+JDK="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+echo "{\"jdkPath\":\"$JDK\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
+yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+rm -rf twa && mkdir twa && cd twa
+python3 - "$VC" "$VN" <<'PY'
+import json,sys
+m=json.load(open("../twa-manifest.json")); m["appVersionCode"]=int(sys.argv[1]); m["appVersionName"]=sys.argv[2]; m["appVersion"]=sys.argv[2]
+json.dump(m,open("twa-manifest.json","w"),indent=2)
+PY
+keytool -genkeypair -keystore android.keystore -alias android -storepass temp1234 -keypass temp1234 -dname "CN=EasyCards" -keyalg RSA -keysize 2048 -validity 10000 >/dev/null
+export BUBBLEWRAP_KEYSTORE_PASSWORD=temp1234 BUBBLEWRAP_KEY_PASSWORD=temp1234
+yes "" | bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json
+yes "" | bubblewrap build --skipPwaValidation
+ls -la
+cp app-release-bundle.aab "../EasyCards-$VC.aab"
