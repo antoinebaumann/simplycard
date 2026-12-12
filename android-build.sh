@@ -6,7 +6,7 @@ npm i -g @bubblewrap/cli >/dev/null
 mkdir -p ~/.bubblewrap
 JDK="${JAVA_HOME_17_X64:-$JAVA_HOME}"
 echo "{\"jdkPath\":\"$JDK\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
-yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+(yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
 rm -rf twa && mkdir twa && cd twa
 python3 - "$VC" "$VN" <<'PY'
 import json,sys
@@ -15,7 +15,7 @@ json.dump(m,open("twa-manifest.json","w"),indent=2)
 PY
 keytool -genkeypair -keystore android.keystore -alias android -storepass temp1234 -keypass temp1234 -dname "CN=EasyCards" -keyalg RSA -keysize 2048 -validity 10000 >/dev/null
 export BUBBLEWRAP_KEYSTORE_PASSWORD=temp1234 BUBBLEWRAP_KEY_PASSWORD=temp1234
-yes "" | bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json
-yes "" | bubblewrap build --skipPwaValidation
+(yes "" || true) | bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json
+(yes "" || true) | bubblewrap build --skipPwaValidation
 ls -la
 cp app-release-bundle.aab "../EasyCards-$VC.aab"
