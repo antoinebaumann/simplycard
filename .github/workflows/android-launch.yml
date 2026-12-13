@@ -4,6 +4,9 @@ on:
     branches: ['claude/**']
     paths: ['store/LAUNCH', '.github/workflows/android-launch.yml']
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      tag: { type: string, required: true }
 jobs:
   launch:
     runs-on: ubuntu-latest
@@ -19,7 +22,7 @@ jobs:
       - name: APK depuis l'AAB de la release
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          TAG=$(cat store/LAUNCH | head -1)
+          TAG='${{ inputs.tag }}'; [ -n "$TAG" ] || TAG=$(cat store/LAUNCH | head -1)
           gh release download "$TAG" --pattern '*.aab' --dir rel --repo "${{ github.repository }}"
           curl -sL -o bt.jar https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar
           keytool -genkeypair -keystore dbg.jks -alias a -storepass android -keypass android -dname CN=t -keyalg RSA -validity 100 >/dev/null
