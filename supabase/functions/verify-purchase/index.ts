@@ -94,6 +94,20 @@ async function verifyIos(productId: string, transactionId: string) {
   return { active: false, expiry: 0 };
 }
 
+// Journal des achats verifies (pour le rapport du soir). Ne bloque jamais la reponse.
+async function logPurchase(platform: string, productId: string, ref: string, r: { active: boolean }) {
+  try {
+    if (!r.active) return;
+    const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !key) return;
+    await fetch(`${url}/rest/v1/ec_purchases?on_conflict=ref`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: "Bearer " + key, "content-type": "application/json", Prefer: "resolution=ignore-duplicates,return=minimal" },
+      body: JSON.stringify({ ref: platform + ":" + ref, platform, product_id: productId }),
+    });
+  } catch (_e) { /* rien */ }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -101,8 +115,8 @@ Deno.serve(async (req) => {
     const b = await req.json();
     const pid = String(b.productId || "");
     if (!/^easycards_(vip_monthly|tokens_(small|medium|large))$/.test(pid)) return json({ error: "produit" }, 400);
-    if (b.platform === "android" && b.token) return json(await verifyAndroid(pid, String(b.token)));
-    if (b.platform === "ios" && b.transactionId) return json(await verifyIos(pid, String(b.transactionId)));
+    if (b.platform === "android" && b.token) { const r = await verifyAndroid(pid, String(b.token)); await logPurchase("android", pid, String(b.token), r); return json(r); }
+    if (b.platform === "ios" && b.transactionId) { const r = await verifyIos(pid, String(b.transactionId)); await logPurchase("ios", pid, String(b.transactionId), r); return json(r); }
     return json({ error: "parametres" }, 400);
   } catch (_e) {
     return json({ active: false, expiry: 0, error: "verification" }, 500);
