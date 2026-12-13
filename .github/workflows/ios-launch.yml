@@ -1,0 +1,19 @@
+name: Test de lancement iPhone (simulateur)
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['ios-sim-test.sh', '.github/workflows/ios-launch.yml']
+  workflow_dispatch:
+  workflow_call:
+jobs:
+  ios-sim:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: bash ios-sim-test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: lancement-iphone, path: 'out/' }
