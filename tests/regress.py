@@ -262,6 +262,16 @@ async def main():
         sw = open(os.path.join(os.path.dirname(__file__), '..', 'sw.js'), encoding='utf8').read()
         check('mise a jour hors ligne : social.js en cache', 'social.js' in sw)
         check('Android : enableSiteSettingsShortcut jamais a false (sinon plantage au lancement)', tw.get('enableSiteSettingsShortcut') is not False)
+        # 20. retours Android du 13/12 soir : fond noir, encadres bleus, aucun flou (decor double), version visible
+        pg = await page(b)
+        r = await pg.evaluate(r"""(()=>{const bf=[...document.querySelectorAll("*")].filter(e=>{const v=getComputedStyle(e).backdropFilter;return v&&v!=="none"}).length;
+          const box=getComputedStyle(document.querySelector("#modal .box")).backgroundImage, btn=getComputedStyle(document.querySelector("#m_rules")).backgroundImage;
+          return {bf, body:getComputedStyle(document.body).backgroundColor, boxNoir:/rgba\(6, 7, 10/.test(box), btnBleu:/rgba\(26, 62, 112/.test(btn), ver:(document.querySelector("#ec_ver")||{}).textContent||""}})()""")
+        check('fond de l\'appli noir', r['body'] == 'rgb(0, 0, 0)' and r['boxNoir'], r)
+        check('petits encadres (regles, ligues...) restes bleus', r['btnBleu'], r)
+        check('aucun flou d\'arriere-plan (le decor ne se dedouble plus)', r['bf'] == 0, r)
+        check('numero de version visible a l\'accueil', 'Version 20' in r['ver'], r)
+        await pg.close()
         # 19. niveau Chat (plus fort que l'expert), defi du jour, pack 10 parties
         pg = await page(b)
         check('niveau Chat propose a l\'accueil', await pg.locator('[data-lv="4"]').count() == 1)
