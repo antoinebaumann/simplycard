@@ -113,5 +113,45 @@ def vip():
          'availableTerritories': {'data': [{'type': 'territories', 'id': t['id']} for t in get('/v1/territories?limit=200')['data']]}})
     print('DISPONIBILITE', bool(r))
 
+import hashlib, glob
+def upload(typ, rel_name, rel_type, rel_id, path):
+    data = open(path, 'rb').read()
+    r = post(typ, {'fileName': os.path.basename(path), 'fileSize': len(data)}, {rel_name: {'data': {'type': rel_type, 'id': rel_id}}})
+    if not r: return False
+    rid = r['data']['id']
+    for op in r['data']['attributes']['uploadOperations']:
+        h = {x['name']: x['value'] for x in op.get('requestHeaders', [])}
+        chunk = data[op['offset']:op['offset'] + op['length']]
+        q = requests.request(op['method'], op['url'], headers=h, data=chunk, timeout=120)
+        if q.status_code >= 300: print('UPLOAD ECHEC', q.status_code, q.text[:300]); return False
+    ok = patch(typ, rid, {'uploaded': True, 'sourceFileChecksum': hashlib.md5(data).hexdigest()})
+    print('UPLOAD', os.path.basename(path), 'OK' if ok is not None else 'ECHEC'); return ok is not None
+
+def shots():
+    D = os.path.dirname(__file__)
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    v = [x for x in get(f'/v1/apps/{aid}/appStoreVersions')['data'] if x['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')][0]
+    locs = get(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")['data']
+    M = json.load(open(os.path.join(D, 'meta.json')))
+    for loc in locs:
+        if M.get('description'): patch('appStoreVersionLocalizations', loc['id'], {'description': M['description']})
+        sets = get(f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")['data']
+        for st in sets:
+            for sc in get(f"/v1/appScreenshotSets/{st['id']}/appScreenshots")['data']:
+                req('DELETE', f"/v1/appScreenshots/{sc['id']}")
+        st = next((x for x in sets if x['attributes']['screenshotDisplayType'] == 'APP_IPHONE_67'), None)
+        if not st: st = post('appScreenshotSets', {'screenshotDisplayType': 'APP_IPHONE_67'}, {'appStoreVersionLocalization': {'data': {'type': 'appStoreVersionLocalizations', 'id': loc['id']}}})['data']
+        for f in sorted(glob.glob(os.path.join(D, 'shots', 'ios', '*.png'))):
+            upload('appScreenshots', 'appScreenshotSet', 'appScreenshotSets', st['id'], f)
+    # abonnement : texte exact + capture de revue
+    gid = get(f'/v1/apps/{aid}/subscriptionGroups')['data'][0]['id']
+    sub = [x for x in get(f'/v1/subscriptionGroups/{gid}/subscriptions')['data'] if x['attributes']['productId'] == 'easycards_vip_monthly'][0]
+    for sl in get(f"/v1/subscriptions/{sub['id']}/subscriptionLocalizations")['data']:
+        patch('subscriptionLocalizations', sl['id'], {'description': '3 parties gratuites par jour, +50 % de récompenses'})
+    old = get(f"/v1/subscriptions/{sub['id']}/appStoreReviewScreenshot")
+    if old and old.get('data'): req('DELETE', f"/v1/subscriptionAppStoreReviewScreenshots/{old['data']['id']}")
+    upload('subscriptionAppStoreReviewScreenshots', 'subscription', 'subscriptions', sub['id'], os.path.join(D, 'shots', 'vip_review.png'))
+    print('ETAT ABONNEMENT', get(f"/v1/subscriptions/{sub['id']}")['data']['attributes'].get('state'))
+
 if __name__ == '__main__':
-    {'status': status, 'apply': apply, 'vip': vip}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
+    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
