@@ -2079,6 +2079,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       if (canSur) $("#b_sur").onclick = () => done({ type: "surcoinche" });
     });
   }, humanPlay2 = function(L, auto) {
+    const gen0 = G2.gen;
     return new Promise((res) => {
       renderHand2(L);
       sfx2("turn");
@@ -2122,6 +2123,12 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
           if (G2.als) als2("hurry", null, 1);
         }, 5e3);
         t1 = setTimeout(() => {
+          if (G2.gen !== gen0 || !G2.hands) {
+            clearInterval(iv);
+            clearTimeout(t2);
+            $("#tbar").classList.remove("on");
+            return;
+          }
           let c = auto();
           if (!L.includes(c)) c = L[0];
           toast2("Temps \xE9coul\xE9 \u23F1\uFE0F");

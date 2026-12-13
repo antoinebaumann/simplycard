@@ -80,6 +80,14 @@ async def net_tests(b):
         await A.click('#menuBtn'); await A.wait_for_timeout(300); await A.click('#m_quit'); await A.wait_for_timeout(9000)
         check('hote parti en cours de partie : aucune erreur, accueil stable', not A._errs and await A.evaluate('document.querySelector("#modal").classList.contains("on")'), A._errs[:2])
         await B2.context.close()
+        # hote qui part plus tard (chrono en cours) : plus d'erreur apres coup
+        for code, w in (('ZY71', 7000), ('ZY72', 9500)):
+            H = await net_page(b, 'Hote', url); I = await net_page(b, 'Invite', url)
+            await net_open(H, code, True); await H.wait_for_timeout(4000); await net_open(I, code, False); await I.wait_for_timeout(4000)
+            await H.click('#m_start'); await H.wait_for_timeout(w)
+            await H.click('#menuBtn'); await H.wait_for_timeout(300); await H.click('#m_quit'); await H.wait_for_timeout(9000)
+            check(f'hote parti apres {w // 1000} s : aucune erreur (chrono)', not H._errs and not I._errs, (H._errs + I._errs)[:2])
+            await H.context.close(); await I.context.close()
         # meme code : une table fantome de moi-meme est remplacee
         G = await net_page(b, 'Hote', url)
         await net_open(G, 'QQ11', True); await G.wait_for_timeout(4000)
@@ -286,7 +294,7 @@ async def main():
         await pg.evaluate('window.SC_END(true,true)'); await pg.wait_for_timeout(300)
         st = await pg.evaluate('(()=>{const G=window.SC_CORE.G(),P=window.SC_CORE.P;return [G.lvl,G.catRun,(P.freeBonus||0)]})()')
         check('defi gagne : +3 parties gratuites et niveau d\'origine rendu', st == [1, False, fb + 3], st)
-        await pg.reload(); await pg.wait_for_timeout(1500)
+        await pg.reload(); await pg.wait_for_function("window.SC_CORE && document.querySelector(\"#ec_cat\")", timeout=15000)
         check('defi : une seule tentative par jour', 'battu' in (await pg.inner_text('#ec_cat')).lower())
         await pg.evaluate('window.SC_END(true,true)')
         check('pas de 2e cadeau sans defi', await pg.evaluate('window.SC_CORE.P.freeBonus||0') == fb + 3)
@@ -302,9 +310,11 @@ async def main():
         check('defi et pack sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
         # abandon du defi : le niveau choisi revient
         pg = await page(b)
+        await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.catDay="";P.catWin="";window.SC_CORE.save()})()'); await pg.evaluate('window.SC_CORE.home()'); await pg.wait_for_timeout(400)
         await pg.click('[data-lv="2"]'); await pg.click('[data-m="belote"]'); await pg.click('#ec_cat'); await pg.wait_for_timeout(300); await pg.click('#xlvl [data-i="0"]'); await pg.wait_for_timeout(1000)
         await pg.click('#menuBtn'); await pg.wait_for_timeout(300); await pg.click('#m_quit'); await pg.wait_for_timeout(1800)
-        st = await pg.evaluate('(()=>{const G=window.SC_CORE.G();return [G.lvl,!!G.catRun,JSON.parse(localStorage.getItem("atout")).lvl]})()')
+        await pg.wait_for_function('window.SC_CORE && document.querySelector("#m_go")', timeout=15000); await pg.wait_for_timeout(500)
+        st = await pg.evaluate('(()=>{const G=window.SC_CORE.G();return [G.lvl,!!G.catRun,JSON.parse(localStorage.getItem("atout")||"{}").lvl]})()')
         check('defi abandonne : niveau Expert rendu, pas de cadeau', st == [2, False, 2], st)
         await pg.close()
         # vraies parties au niveau Chat, sans erreur
