@@ -163,5 +163,48 @@ def prep():
     patch('appStoreVersions', v['id'], {'releaseType': 'MANUAL'}, {'build': {'data': {'type': 'builds', 'id': b['id']}}})
     show('VERSION APRES', get(f"/v1/appStoreVersions/{v['id']}?include=build")['data']['attributes'])
 
+def parties():
+    """Achat consommable « 10 parties » (easycards_parties_10), 1,99 EUR en France."""
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    PID = 'easycards_parties_10'
+    lst = get(f'/v1/apps/{aid}/inAppPurchasesV2?limit=200') or {'data': []}
+    iap = next((x for x in lst['data'] if x['attributes']['productId'] == PID), None)
+    if not iap:
+        r = req('POST', '/v2/inAppPurchases', json={'data': {'type': 'inAppPurchases', 'attributes': {
+            'name': '10 parties', 'productId': PID, 'inAppPurchaseType': 'CONSUMABLE', 'familySharable': False,
+            'reviewNote': 'Consumable: adds 10 extra games to the player balance. Button "10 parties" in the VIP / free games screen.'},
+            'relationships': {'app': {'data': {'type': 'apps', 'id': aid}}}}})
+        if not r: return
+        iap = r['data']
+    iid = iap['id']; print('IAP', iid, iap['attributes'].get('state'))
+    locs = get(f'/v2/inAppPurchases/{iid}/inAppPurchaseLocalizations') or {'data': []}
+    if not locs['data']:
+        print('LOC', bool(post('inAppPurchaseLocalizations', {'name': '10 parties', 'locale': 'fr-FR',
+            'description': '10 parties en plus de vos parties gratuites'}, {'inAppPurchaseV2': {'data': {'type': 'inAppPurchases', 'id': iid}}})))
+    sched = get(f'/v2/inAppPurchases/{iid}/iapPriceSchedule')
+    if not (sched and sched.get('data')):
+        pp = get(f'/v2/inAppPurchases/{iid}/pricePoints?filter[territory]=FRA&limit=200')
+        fra = next((p for p in pp['data'] if p['attributes']['customerPrice'] in ('1.99', '2.0', '2.00', '2')), None)
+        if not fra: print('PRIX FRA introuvable', [p['attributes']['customerPrice'] for p in pp['data'][:40]]); return
+        print('PRIX FRA', fra['attributes'])
+        r = req('POST', '/v1/inAppPurchasePriceSchedules', json={'data': {'type': 'inAppPurchasePriceSchedules', 'relationships': {
+            'inAppPurchase': {'data': {'type': 'inAppPurchases', 'id': iid}},
+            'baseTerritory': {'data': {'type': 'territories', 'id': 'FRA'}},
+            'manualPrices': {'data': [{'type': 'inAppPurchasePrices', 'id': '${p1}'}]}}},
+            'included': [{'type': 'inAppPurchasePrices', 'id': '${p1}', 'attributes': {'startDate': None},
+                'relationships': {'inAppPurchasePricePoint': {'data': {'type': 'inAppPurchasePricePoints', 'id': fra['id']}}}}]})
+        print('PRIX', bool(r))
+    av = get(f'/v2/inAppPurchases/{iid}/inAppPurchaseAvailability')
+    if not (av and av.get('data')):
+        r = post('inAppPurchaseAvailabilities', {'availableInNewTerritories': True}, {'inAppPurchase': {'data': {'type': 'inAppPurchases', 'id': iid}},
+             'availableTerritories': {'data': [{'type': 'territories', 'id': t['id']} for t in get('/v1/territories?limit=200')['data']]}})
+        print('DISPONIBILITE', bool(r))
+    shot = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots', 'parties_review.png')
+    if not os.path.exists(shot): shot = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots', 'vip_review.png')
+    rs = get(f'/v2/inAppPurchases/{iid}/appStoreReviewScreenshot')
+    if not (rs and rs.get('data')):
+        upload('inAppPurchaseAppStoreReviewScreenshots', 'inAppPurchaseV2', 'inAppPurchases', iid, shot)
+    print('ETAT IAP', get(f'/v2/inAppPurchases/{iid}')['data']['attributes'].get('state'))
+
 if __name__ == '__main__':
-    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
+    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep, 'parties': parties}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
