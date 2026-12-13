@@ -408,6 +408,7 @@
     pf.parentElement.after(g);
     g.querySelector("#ec_fr").onclick = friendsUI; g.querySelector("#ec_fo").onclick = forumUI; g.querySelector("#ec_al").onclick = allianceUI; g.querySelector("#ec_vp").onclick = () => vipUI();
     const pv = document.createElement("a"); pv.href = "privacy.html"; pv.target = "_blank"; pv.rel = "noopener"; pv.id = "ec_priv"; pv.textContent = "Confidentialité et contact"; pv.style.cssText = "display:block;text-align:center;font-size:12px;color:inherit;opacity:.7;margin-top:10px"; box.appendChild(pv);
+    const vr = document.createElement("p"); vr.id = "ec_ver"; vr.textContent = "Version " + (window.EC_VER || "?"); vr.style.cssText = "text-align:center;font-size:11px;opacity:.5;margin:4px 0 0"; pv.after(vr);
     refreshHome();
   }
   const mo = new MutationObserver(() => decorate());

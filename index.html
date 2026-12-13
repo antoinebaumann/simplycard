@@ -134,12 +134,12 @@ body.barbuMode .logo{display:none}body.barbuMode .tok{margin-left:0}
 /* ===== Thème « Terre de nuit & or » ===== */
 :root{color-scheme:dark;--ink:#f3ead6;--gold:#e8c66a;--panel:rgba(26,62,112,.88);--line:rgba(232,198,106,.32);--glass:rgba(9,16,34,.6);
  --goldgrad:linear-gradient(135deg,#fff3c4 0%,#e8c66a 22%,#a87724 48%,#f6dc8e 70%,#b8862b 100%)}
-body{background:radial-gradient(120% 90% at 50% 50%,#071430 0%,#030817 55%,#01030a 100%);color:var(--ink)}
+body{background:#000;color:var(--ink)}
 #stars{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
 #globe,#halo{position:fixed;z-index:0;pointer-events:none;border-radius:50%}
 #halo{box-shadow:0 0 38px 10px rgba(90,150,255,.28),0 0 90px 30px rgba(60,110,230,.14),inset 0 0 26px rgba(120,170,255,.25)}
 #bg{display:none}
-html{background:#030817}body.day{background:#0d3d5c}#deco{position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none;background:#0d3d5c 50% 45%/cover no-repeat;display:none;transform:translateZ(0);backface-visibility:hidden}body.day #deco{display:block}body.day #globe,body.day #halo{display:none}
+html{background:#000}body.day{background:#000}#deco{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100lvh;z-index:0;pointer-events:none;background:#0d3d5c 50% 45%/cover no-repeat;display:none;transform:translateZ(0);backface-visibility:hidden}body.day #deco{display:block}body.day #globe,body.day #halo{display:none}
 body.day .backs b,body.day #contract{text-shadow:0 1px 2px rgba(0,0,0,.6)}
 body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.28),rgba(10,40,70,.1) 70%,transparent)}
 .gf,.sc,.tok,.logo,.chip,#live,#stand,#panel,.box,#chat,.brow,#tnum,.seat .nm,.btn,.free input,.chatBtn,.ib{
@@ -147,7 +147,7 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
  color:var(--ink)!important;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)!important;backdrop-filter:blur(8px)}
 .logo{font-weight:800}.logo b{background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .box h2,#stand .t,#live .t{background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;color:transparent!important;opacity:1}
-.box{background:linear-gradient(rgba(24,58,106,.96),rgba(18,46,88,.96)) padding-box,var(--goldgrad) border-box!important}
+.box{background:linear-gradient(rgba(6,7,10,.95),rgba(0,0,0,.95)) padding-box,var(--goldgrad) border-box!important}
 .btn{text-shadow:0 1px 0 rgba(0,0,0,.4)}
 .btn.sel{background:linear-gradient(rgba(232,198,106,.28),rgba(168,119,36,.28)) padding-box,var(--goldgrad) border-box!important;color:#fff6dc!important;box-shadow:0 0 0 1px rgba(232,198,106,.5),0 6px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25)!important}
 .btn.main{background:var(--goldgrad) padding-box,var(--goldgrad) border-box!important;color:#2a1a02!important;text-shadow:0 1px 0 rgba(255,255,255,.45);
@@ -234,7 +234,7 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
   <div id="modal"></div>
 </div>
 <script>window.EC_DECORS=[["night","Nuit \u00e9toil\u00e9e",1],["couchant","Coucher de soleil",5],["plage","Plage de jour",6],["prairie","Prairie printani\u00e8re",7],["foret","For\u00eat enchant\u00e9e",8],["montagne","Montagnes et lac",9],["automne","Automne",10],["noel","No\u00ebl",11],["western","Western",12],["ville","Ville de nuit",13],["espace","Espace \u00e9toil\u00e9",14],["galaxie","La galaxie",15]];</script>
-<script>(function(){var V="2026.12.13b",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>(function(){var V="2026.12.13c",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -5015,9 +5015,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   setTimeout(layout, 600);
 })();
 </script>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
-<script src="extra.js"></script>
-<script src="social.js"></script>
-<script src="payments.js"></script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}</script>
+<script src="extra.js?v=2026.12.13c"></script>
+<script src="social.js?v=2026.12.13c"></script>
+<script src="payments.js?v=2026.12.13c"></script>
 </body>
 </html>
