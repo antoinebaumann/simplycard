@@ -210,5 +210,85 @@ def parties():
         upload('inAppPurchaseAppStoreReviewScreenshots', 'inAppPurchaseV2', 'inAppPurchases', iid, shot)
     print('ETAT IAP', get(f'/v2/inAppPurchases/{iid}')['data']['attributes'].get('state'))
 
+def _fra_point(path, price):
+    url = path
+    while url:
+        pp = get(url)
+        if not pp: return None
+        for p in pp['data']:
+            if p['attributes']['customerPrice'] in (price, price.rstrip('0').rstrip('.')): return p
+        nxt = (pp.get('links') or {}).get('next'); url = nxt.replace(API, '') if nxt else None
+    return None
+
+def pack(aid, pid, n, price):
+    """Consommable « n parties » au prix FRA donne (cree ou met a jour)."""
+    lst = get(f'/v1/apps/{aid}/inAppPurchasesV2?limit=200') or {'data': []}
+    iap = next((x for x in lst['data'] if x['attributes']['productId'] == pid), None)
+    if not iap:
+        r = req('POST', '/v2/inAppPurchases', json={'data': {'type': 'inAppPurchases', 'attributes': {
+            'name': f'{n} parties', 'productId': pid, 'inAppPurchaseType': 'CONSUMABLE', 'familySharable': False,
+            'reviewNote': f'Consumable: adds {n} extra games to the player balance. Packs 5 / 10 / 20 games in the free games screen (crown) and when the player runs out of tokens.'},
+            'relationships': {'app': {'data': {'type': 'apps', 'id': aid}}}}})
+        if not r: return
+        iap = r['data']
+    iid = iap['id']; print('\n== PACK', pid, iid, iap['attributes'].get('state'))
+    locs = get(f'/v2/inAppPurchases/{iid}/inAppPurchaseLocalizations') or {'data': []}
+    if not locs['data']:
+        print('LOC', bool(post('inAppPurchaseLocalizations', {'name': f'{n} parties', 'locale': 'fr-FR',
+            'description': f'{n} parties en plus de vos parties gratuites'}, {'inAppPurchaseV2': {'data': {'type': 'inAppPurchases', 'id': iid}}})))
+    sched = get(f'/v2/inAppPurchases/{iid}/iapPriceSchedule')
+    cur = None
+    if sched and sched.get('data'):
+        mp = get(f"/v1/inAppPurchasePriceSchedules/{sched['data']['id']}/manualPrices?include=inAppPurchasePricePoint&limit=50")
+        for x in (mp or {}).get('included', []):
+            if x['type'] == 'inAppPurchasePricePoints': cur = x['attributes'].get('customerPrice')
+    print('PRIX ACTUEL', cur)
+    if cur is None or float(cur) != float(price):
+        fra = _fra_point(f'/v2/inAppPurchases/{iid}/pricePoints?filter[territory]=FRA&limit=200', price)
+        if not fra: print('PRIX FRA introuvable', price); return
+        r = req('POST', '/v1/inAppPurchasePriceSchedules', json={'data': {'type': 'inAppPurchasePriceSchedules', 'relationships': {
+            'inAppPurchase': {'data': {'type': 'inAppPurchases', 'id': iid}},
+            'baseTerritory': {'data': {'type': 'territories', 'id': 'FRA'}},
+            'manualPrices': {'data': [{'type': 'inAppPurchasePrices', 'id': '${p1}'}]}}},
+            'included': [{'type': 'inAppPurchasePrices', 'id': '${p1}', 'attributes': {'startDate': None},
+                'relationships': {'inAppPurchasePricePoint': {'data': {'type': 'inAppPurchasePricePoints', 'id': fra['id']}}}}]})
+        print('NOUVEAU PRIX', price, bool(r), fra['attributes'].get('proceeds'))
+    av = get(f'/v2/inAppPurchases/{iid}/inAppPurchaseAvailability')
+    if not (av and av.get('data')):
+        print('DISPONIBILITE', bool(post('inAppPurchaseAvailabilities', {'availableInNewTerritories': True}, {'inAppPurchase': {'data': {'type': 'inAppPurchases', 'id': iid}},
+             'availableTerritories': {'data': [{'type': 'territories', 'id': t['id']} for t in get('/v1/territories?limit=200')['data']]}})))
+    shot = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots', 'parties_review.png')
+    rs = get(f'/v2/inAppPurchases/{iid}/appStoreReviewScreenshot')
+    if not (rs and rs.get('data')): upload('inAppPurchaseAppStoreReviewScreenshots', 'inAppPurchaseV2', 'inAppPurchases', iid, shot)
+    print('ETAT', get(f'/v2/inAppPurchases/{iid}')['data']['attributes'].get('state'))
+
+def grille():
+    """Grille du 13/12 soir : VIP 1,99 EUR/mois ; packs 5 = 1,99, 10 = 2,99, 20 = 4,99."""
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    for pid, n, pr in (('easycards_parties_5', 5, '1.99'), ('easycards_parties_10', 10, '2.99'), ('easycards_parties_20', 20, '4.99')):
+        pack(aid, pid, n, pr)
+    gid = get(f'/v1/apps/{aid}/subscriptionGroups')['data'][0]['id']
+    sub = next(x for x in get(f'/v1/subscriptionGroups/{gid}/subscriptions')['data'] if x['attributes']['productId'] == 'easycards_vip_monthly')
+    sid = sub['id']; print('\n== VIP', sid, sub['attributes'].get('state'))
+    for sl in get(f'/v1/subscriptions/{sid}/subscriptionLocalizations')['data']:
+        patch('subscriptionLocalizations', sl['id'], {'description': '5 parties gratuites par jour, +50 % de récompenses'})
+    have = get(f'/v1/subscriptions/{sid}/prices?include=subscriptionPricePoint,territory&filter[territory]=FRA&limit=50')
+    cur = [x['attributes'].get('customerPrice') for x in (have or {}).get('included', []) if x['type'] == 'subscriptionPricePoints']
+    print('PRIX VIP FRA ACTUEL', cur)
+    if '1.99' in cur: print('VIP deja a 1,99'); return
+    fra = _fra_point(f'/v1/subscriptions/{sid}/pricePoints?filter[territory]=FRA&limit=200', '1.99')
+    if not fra: print('PRIX VIP 1.99 introuvable'); return
+    pts = [fra] + ((get(f"/v1/subscriptionPricePoints/{fra['id']}/equalizations?limit=200") or {}).get('data') or [])
+    ok = err = 0
+    for p in pts:
+        r = post('subscriptionPrices', {'preserveCurrentPrice': False, 'startDate': None}, {'subscription': {'data': {'type': 'subscriptions', 'id': sid}},
+             'subscriptionPricePoint': {'data': {'type': 'subscriptionPricePoints', 'id': p['id']}}})
+        if r: ok += 1
+        else: err += 1
+        if err >= 3 and ok == 0: print('ARRET : refus en serie'); break
+    print('PRIX VIP POSES', ok, '/', len(pts), 'refus', err)
+    have = get(f'/v1/subscriptions/{sid}/prices?include=subscriptionPricePoint&filter[territory]=FRA&limit=50')
+    print('PRIX VIP FRA APRES', [(x['attributes'].get('customerPrice'), x['attributes'].get('proceeds')) for x in (have or {}).get('included', []) if x['type'] == 'subscriptionPricePoints'])
+
 if __name__ == '__main__':
-    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep, 'parties': parties}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
+    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep, 'parties': parties, 'grille': grille}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
