@@ -262,6 +262,12 @@ async def main():
         sw = open(os.path.join(os.path.dirname(__file__), '..', 'sw.js'), encoding='utf8').read()
         check('mise a jour hors ligne : social.js en cache', 'social.js' in sw)
         check('Android : enableSiteSettingsShortcut jamais a false (sinon plantage au lancement)', tw.get('enableSiteSettingsShortcut') is not False)
+        # 21. main en eventail (courbe comme une vraie main)
+        pg = await page(b); await start(pg, 'belote'); await pg.wait_for_timeout(2500)
+        r = await pg.evaluate("""(()=>{const c=[...document.querySelectorAll("#hand .card")];const rot=c.map(e=>parseFloat(e.style.getPropertyValue("--rot"))||0);const W=innerWidth;const out=c.some(e=>{const q=e.getBoundingClientRect();return q.left<-2||q.right>W+2});return {n:c.length,first:rot[0],last:rot[rot.length-1],out}})()""")
+        check('main en eventail : cartes inclinees en courbe', r['n'] >= 5 and r['first'] < -3 and r['last'] > 3, r)
+        check('main en eventail : aucune carte hors de l\'ecran', not r['out'], r)
+        await pg.close()
         # 20. retours Android du 13/12 soir : fond noir, encadres bleus, aucun flou (decor double), version visible
         pg = await page(b)
         r = await pg.evaluate(r"""(()=>{const bf=[...document.querySelectorAll("*")].filter(e=>{const v=getComputedStyle(e).backdropFilter;return v&&v!=="none"}).length;
@@ -297,20 +303,28 @@ async def main():
         check('bouton defi du jour bats le chat', await pg.locator('#ec_cat').count() == 1 and 'bats le chat' in (await pg.inner_text('#ec_cat')).lower())
         before = await pg.evaluate('[window.SC_CORE.P.tokens, window.EC_freeLeft()]')
         await pg.click('#ec_cat'); await pg.wait_for_timeout(300)
-        await pg.click('#xlvl [data-i="0"]'); await pg.wait_for_timeout(1500)
+        await pg.click('#xlvl [data-i="0"]'); await pg.wait_for_timeout(400)
+        it = await pg.evaluate('(()=>{const e=document.querySelector("#ecintro");return e?[!!e.querySelector("img[src*=icon-512]"),e.innerText]:null})()')
+        check('defi : intro du chat a lunettes qui dit On verra bien', it and it[0] and 'On verra bien' in it[1], it)
+        await pg.wait_for_function('!document.querySelector("#ecintro") && window.SC_CORE.G().catRun', timeout=8000); await pg.wait_for_timeout(800)
         st = await pg.evaluate('(()=>{const G=window.SC_CORE.G();return [G.lvl,G.catRun,window.SC_CORE.P.tokens,window.EC_freeLeft()]})()')
         check('defi : partie au niveau Chat, offerte (ni jeton ni partie gratuite)', st == [4, True, before[0], before[1]], (st, before))
+        await pg.wait_for_timeout(1500)
+        cs = await pg.evaluate('[...document.querySelectorAll("#table .seat.catseat")].map(s=>[s.querySelector(".nm").textContent,!!s.querySelector(".av img")])')
+        check('defi belote : deux chats adverses avec leur image', cs == [['Le Chat', True], ['Le Matou', True]], cs)
+        lv = await pg.evaluate('[0,1,2,3].map(p=>window.SC_CORE.catLv(p))')
+        check('defi belote : chats au niveau max, partenaire expert', lv == [4, 4, 2, 4], lv)
         fb = await pg.evaluate('window.SC_CORE.P.freeBonus||0')
         await pg.evaluate('window.SC_END(true,true)'); await pg.wait_for_timeout(300)
         st = await pg.evaluate('(()=>{const G=window.SC_CORE.G(),P=window.SC_CORE.P;return [G.lvl,G.catRun,(P.freeBonus||0)]})()')
-        check('defi gagne : +3 parties gratuites et niveau d\'origine rendu', st == [1, False, fb + 3], st)
+        check('defi gagne : +1 partie gratuite et niveau d\'origine rendu', st == [1, False, fb + 1], st)
         savedP = await pg.evaluate('(()=>{const P=JSON.parse(localStorage.getItem("atout_p")||"{}");return [P.catDay,P.catWin,P.freeBonus]})()')
         await pg.reload(); await pg.wait_for_function("window.SC_CORE && document.querySelector(\"#ec_cat\")", timeout=15000)
         dbg = await pg.evaluate('(()=>{const P=window.SC_CORE.P;return [P.catDay,P.catWin,P.freeBonus,new Date().toISOString(),location.href.slice(-30),JSON.parse(localStorage.getItem("atout_p")||"{}").catDay]})()')
         check('defi : une seule tentative par jour', 'battu' in (await pg.inner_text('#ec_cat')).lower(), [await pg.inner_text('#ec_cat'), dbg, savedP])
         await pg.evaluate('window.SC_END(true,true)')
         v2 = await pg.evaluate('window.SC_CORE.P.freeBonus||0')
-        check('pas de 2e cadeau sans defi', v2 == fb + 3, (v2, fb))
+        check('pas de 2e cadeau sans defi', v2 == fb + 1, (v2, fb))
         # pack 10 parties : credit seulement via EC_addParties (appele par payments.js apres verification)
         n0 = await pg.evaluate('window.EC_freeLeft()')
         check('pack 10 parties : +10 parties', await pg.evaluate('window.EC_addParties(10)') and await pg.evaluate('window.EC_freeLeft()') == n0 + 10)
@@ -321,10 +335,29 @@ async def main():
         check('pack : jamais credite sans paiement', await pg.evaluate('window.EC_freeLeft()') == n0 + 10)
         await pg.click('#sc_x')
         check('defi et pack sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
+        # defi possible sur tous les jeux sauf le blackjack, le chat visible en face
+        for mode in ['contree', 'whist', 'barbu', 'tarot', 'president', 'cinqrois', 'huit', 'echecs', 'blackjack']:
+            pg = await page(b)
+            await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.catDay="";P.catWin="";window.SC_CORE.save()})()'); await pg.evaluate('window.SC_CORE.home()'); await pg.wait_for_timeout(400)
+            await pg.click('[data-lv="1"]'); await pg.click(f'[data-m="{mode}"]'); await pg.click('#ec_cat'); await pg.wait_for_timeout(300)
+            if mode == 'blackjack':
+                check('defi refuse au blackjack', await pg.locator('#xlvl [data-i="0"]').count() == 0 and await pg.evaluate('!window.SC_CORE.G().catRun'))
+                await pg.close(); continue
+            await pg.click('#xlvl [data-i="0"]'); await pg.wait_for_timeout(300); await pg.click('#ecintro')
+            await pg.wait_for_timeout(2500)
+            r = await pg.evaluate('''(()=>{const G=window.SC_CORE.G(); const seats=[...document.querySelectorAll("#table .seat.catseat")].filter(s=>s.offsetParent).map(s=>s.querySelector(".nm").textContent);
+              const x=[...document.querySelectorAll("img.xcat")].filter(i=>i.offsetParent).length, t=document.body.innerText;
+              return {run:G.catRun, lvl:G.lvl, seats, x, chat:/Le Chat/.test(t)}})()''')
+            if mode in ('huit', 'echecs'):
+                ok = r['run'] and r['x'] >= 1 and r['chat']
+            else:
+                ok = r['run'] and r['lvl'] == 4 and len(r['seats']) >= 1 and r['seats'][0] == 'Le Chat'
+            check(f'defi {mode} : contre le Chat, visible a la table', ok, r)
+            check(f'defi {mode} sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
         # abandon du defi : le niveau choisi revient
         pg = await page(b)
         await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.catDay="";P.catWin="";window.SC_CORE.save()})()'); await pg.evaluate('window.SC_CORE.home()'); await pg.wait_for_timeout(400)
-        await pg.click('[data-lv="2"]'); await pg.click('[data-m="belote"]'); await pg.click('#ec_cat'); await pg.wait_for_timeout(300); await pg.click('#xlvl [data-i="0"]'); await pg.wait_for_timeout(1000)
+        await pg.click('[data-lv="2"]'); await pg.click('[data-m="belote"]'); await pg.click('#ec_cat'); await pg.wait_for_timeout(300); await pg.click('#xlvl [data-i="0"]'); await pg.wait_for_timeout(300); await pg.click('#ecintro'); await pg.wait_for_timeout(1200)
         await pg.click('#menuBtn'); await pg.wait_for_timeout(300); await pg.click('#m_quit'); await pg.wait_for_timeout(1800)
         await pg.wait_for_function('window.SC_CORE && document.querySelector("#m_go")', timeout=15000); await pg.wait_for_timeout(500)
         st = await pg.evaluate('(()=>{const G=window.SC_CORE.G();return [G.lvl,!!G.catRun,JSON.parse(localStorage.getItem("atout")||"{}").lvl]})()')

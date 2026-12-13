@@ -58,8 +58,8 @@
   }
   window.EC_buyPack = buyPack;
 
-  /* ---------------- défi du jour : bats le chat (niveau Chat, 1 essai par jour, victoire = 3 parties) ---------------- */
-  const CAT_GIFT = 3;
+  /* ---------------- défi du jour : bats le chat (niveau Chat, 1 essai par jour, victoire = 1 partie) ---------------- */
+  const CAT_GIFT = 1;
   const catDone = () => { const P = C() && C().P; return !!P && P.catDay === today(); };
   function catUI() {
     const P = C().P;
@@ -67,9 +67,20 @@
     const M = document.getElementById("modal"); const ms = M && M.querySelector("[data-m].sel"); const mode = ms ? ms.dataset.m : "";
     if (!ms || mode === "blackjack") { toast("Choisis d'abord un jeu (pas le blackjack), puis relève le défi 😼"); return; }
     const nm = ((ms.querySelector("span") || ms).textContent || "").trim();
-    pop(`<h2>Bats le chat ! 😼</h2><p>Une partie de <b>${esc(nm)}</b> contre le chat au niveau maximal : il est plus fort que l'expert.</p><p class="big" style="font-size:20px">🎁 Gagne ${CAT_GIFT} parties gratuites</p><p style="font-size:13px;opacity:.85">Une seule tentative par jour. La partie du défi est offerte.</p>`,
-      [["Relever le défi", () => { P.catDay = today(); C().save(); window.EC_catPending = true; const go = document.getElementById("m_go"); if (go) go.click(); }], ["Plus tard"]]);
+    pop(`<h2>Bats le chat ! 😼</h2><p>Une partie de <b>${esc(nm)}</b> contre <b>le Chat</b> en personne, assis à la table, au niveau maximal : il est plus fort que l'expert.</p><p class="big" style="font-size:20px">🎁 Gagne ${CAT_GIFT} partie gratuite</p><p style="font-size:13px;opacity:.85">Une seule tentative par jour. La partie du défi est offerte.</p>`,
+      [["Relever le défi", () => { P.catDay = today(); C().save(); catIntro(() => { window.EC_catPending = true; const go = document.getElementById("m_go"); if (go) go.click(); }); }], ["Plus tard"]]);
   }
+  /* petite scène d'intro : le chat aux lunettes sourit et lance « On verra bien » */
+  function catIntro(done) {
+    const el = document.createElement("div"); el.id = "ecintro";
+    el.innerHTML = `<div class="ci"><img src="icon-512.png" alt="Le Chat"><span class="gl"></span><div class="bu">On verra bien… 😎</div></div>`;
+    document.body.appendChild(el);
+    let fin = false; const end = () => { if (fin) return; fin = true; el.classList.add("out"); setTimeout(() => { el.remove(); done(); }, 350); };
+    el.onclick = end;
+    try { if (window.speechSynthesis && C().G().snd !== false) { const u = new SpeechSynthesisUtterance("On verra bien."); u.lang = "fr-FR"; u.pitch = 0.8; u.rate = 0.9; setTimeout(() => speechSynthesis.speak(u), 900); } } catch (e) {}
+    setTimeout(end, 3200);
+  }
+  window.EC_catIntro = catIntro;
   window.EC_catUI = catUI;
   function catEnd(win) {
     let G; try { G = C().G(); } catch (e) { return; }
@@ -79,7 +90,7 @@
     const P = C().P;
     if (win) {
       P.freeBonus = (P.freeBonus || 0) + CAT_GIFT; P.catWin = today(); P.catWins = (P.catWins || 0) + 1; C().save();
-      setTimeout(() => pop(`<h2>Tu as battu le chat ! 🏆</h2><p class="big" style="font-size:20px">+${CAT_GIFT} parties gratuites 🎁</p><p>Le chat n'en revient pas. Reviens demain pour un nouveau défi !</p>`, [["Super !"]]), 5200);
+      setTimeout(() => pop(`<h2>Tu as battu le chat ! 🏆</h2><p class="big" style="font-size:20px">+${CAT_GIFT} partie gratuite 🎁</p><p>Le chat n'en revient pas. Reviens demain pour un nouveau défi !</p>`, [["Super !"]]), 5200);
     } else setTimeout(() => pop(`<h2>Le chat a gagné 😼</h2><p>Il est coriace… Reviens demain pour ta revanche !</p>`, [["D'accord"]]), 5200);
   }
   window.EC_catEnd = catEnd;
@@ -135,6 +146,16 @@
 .ec-soc .btn b{font-size:20px}
 .ec-badge{position:absolute;top:2px;right:4px;min-width:18px;height:18px;border-radius:9px;background:#e0414b;color:#fff;font:800 11px/18px Sora;padding:0 4px;display:none}
 .ec-badge.on{display:block}
+ #ecintro{position:fixed;inset:0;z-index:100001;background:radial-gradient(circle at 50% 45%,rgba(40,30,10,.92),rgba(0,0,0,.96));display:flex;align-items:center;justify-content:center;transition:opacity .35s}#ecintro.out{opacity:0}
+#ecintro .ci{position:relative;width:min(72vw,300px);animation:ciz 3.2s ease forwards}
+#ecintro img{width:100%;border-radius:28px;box-shadow:0 0 0 3px #f3d27a,0 0 50px rgba(243,210,122,.6);animation:cib 1.1s ease-in-out .5s 2 alternate}
+#ecintro .gl{position:absolute;top:27%;left:44%;width:16%;height:9%;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.8) 20%,transparent 70%);opacity:0;animation:cig 1s ease 1.1s 2}
+#ecintro .bu{position:absolute;left:50%;bottom:-62px;transform:translateX(-50%) scale(.3);opacity:0;white-space:nowrap;background:#fff;color:#1b2333;font:800 20px Sora,system-ui,sans-serif;padding:10px 18px;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.4);animation:cit .5s cubic-bezier(.2,1.6,.4,1) .9s forwards}
+#ecintro .bu::before{content:"";position:absolute;top:-10px;left:50%;margin-left:-10px;border:10px solid transparent;border-top:0;border-bottom-color:#fff}
+@keyframes ciz{0%{transform:scale(.4) rotate(-8deg);opacity:0}18%{transform:scale(1.04) rotate(2deg);opacity:1}26%{transform:scale(1) rotate(0)}100%{transform:scale(1.03)}}
+@keyframes cib{to{transform:translateY(-6px) rotate(-2deg)}}
+@keyframes cig{0%,100%{opacity:0;transform:translateX(-30%)}50%{opacity:1;transform:translateX(60%)}}
+@keyframes cit{to{opacity:1;transform:translateX(-50%) scale(1)}}
 .ec-cat{width:100%;margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(135deg,#3b2a6e,#7a3fb0);color:#fff;border:1px solid #f3d27a}.ec-cat small{font-size:12px;opacity:.9;color:#ffe08a}.ec-cat.done{background:rgba(255,255,255,.08);border-color:transparent;opacity:.8}
 .ec-free{text-align:center;font-size:13px;font-weight:600;margin:6px 0 0;color:#ffe08a}
 #ectoast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);z-index:100001;background:#163a66;color:#fff;border:1.5px solid #e8c66a;border-radius:14px;padding:9px 14px;font:600 14px Sora,system-ui;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:90vw;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
@@ -391,7 +412,7 @@
   /* ---------------- accueil : couronne + boutons ---------------- */
   function refreshHome() {
     const bd = document.getElementById("ec_unread"); if (bd) { bd.textContent = unread; bd.classList.toggle("on", unread > 0); }
-    const ct = document.getElementById("ec_cat"); if (ct) { const P = C().P; ct.innerHTML = catDone() ? (P.catWin === today() ? "😼 Chat battu aujourd'hui 🏆" : "😼 Défi du chat : revanche demain") : `😼 <b>Défi du jour : bats le chat</b><small>Gagne ${CAT_GIFT} parties gratuites</small>`; ct.classList.toggle("done", catDone()); }
+    const ct = document.getElementById("ec_cat"); if (ct) { const P = C().P; ct.innerHTML = catDone() ? (P.catWin === today() ? "😼 Chat battu aujourd'hui 🏆" : "😼 Défi du chat : revanche demain") : `😼 <b>Défi du jour : bats le chat</b><small>Gagne ${CAT_GIFT} partie gratuite</small>`; ct.classList.toggle("done", catDone()); }
     const fr = document.getElementById("ec_freeL"); if (fr) { const n = window.EC_freeLeft(); fr.textContent = DEV() ? "♾️ Accès complet" : n ? `🎁 ${n} partie${n > 1 ? "s" : ""} gratuite${n > 1 ? "s" : ""} aujourd'hui` : ""; }
     const lg = document.querySelector("header .logo"); if (lg) lg.classList.toggle("ecvip", window.EC_isVIP());
   }
