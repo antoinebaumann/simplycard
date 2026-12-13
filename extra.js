@@ -708,10 +708,20 @@ ${spots}</svg>`;
   cst.textContent = `
 #xcel .pr{position:absolute;font-size:44px;line-height:1;pointer-events:none}
 #xcel .stage{position:relative;display:flex;align-items:center;justify-content:center;width:300px;height:190px}
-#xcel .xp{margin-top:8px;width:210px;font:800 15px Sora,system-ui,sans-serif;color:#fff;text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.7)}
-#xcel .xp .xb{height:9px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:4px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
-#xcel .xp .xb b{display:block;height:100%;background:linear-gradient(90deg,#f2b52a,#ffd45c);transition:width 1s ease-out}
-#xcel .xp.dn .xb b{background:linear-gradient(90deg,#d9434f,#ff8a8a)}
+#xxp{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:100001;width:230px;padding:12px 16px;border-radius:16px;background:rgba(8,10,16,.94);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.6);font:800 17px Sora,system-ui,sans-serif;color:#fff;text-align:center;animation:xpop .25s both;pointer-events:none;transition:opacity .25s}
+#xxp.up span{color:#8ee08a}#xxp.dn span{color:#ff8a8a}#xxp.out{opacity:0}
+#xxp .xb{height:10px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:8px}
+#xxp .xb b{display:block;height:100%;background:linear-gradient(90deg,#f2b52a,#ffd45c);transition:width .7s ease-out}
+#xxp.dn .xb b{background:linear-gradient(90deg,#d9434f,#ff8a8a)}
+#xxp .lgl{margin-top:8px;font:600 13px Sora,system-ui,sans-serif;color:#e8eef7}#xxp .lgl i{font-style:normal;color:#8ee08a}#xxp.dn .lgl i{color:#ff8a8a}
+.lgn{display:inline-block;padding:1px 9px;border-radius:99px;font-weight:700;line-height:1.35}
+.lgn.lg1{background:linear-gradient(180deg,#f0b98a,#b8743f 55%,#8a5228);color:#2b1406;border:1.5px solid #f7d2ae;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 3px rgba(0,0,0,.35),0 2px 5px rgba(0,0,0,.5);text-shadow:0 1px 0 rgba(255,235,210,.6)}
+.lgn.lg2{background:linear-gradient(180deg,#ffffff,#c4ccd6 55%,#8d97a5);color:#1d2430;border:1.5px solid #f4f7fb;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.3),0 2px 5px rgba(0,0,0,.5);text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.lgn.lg3,.lgn.lg5{background:linear-gradient(180deg,#fff1a8,#f2c230 50%,#b8860b);color:#3a2700;border:1.5px solid #fff3b0;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 3px rgba(0,0,0,.3),0 2px 6px rgba(0,0,0,.5),0 0 10px rgba(243,194,48,.45);text-shadow:0 1px 0 rgba(255,250,210,.7)}
+.lgn.lg4{background:linear-gradient(180deg,#e9fbff,#8fe3ff 45%,#3aa9d6 70%,#b9f0ff);color:#06283a;border:1.5px solid #e6fbff;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.5),0 0 12px rgba(127,220,255,.6);text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.lgn.lg5{position:relative;margin:0 16px}
+.lgn.lg5::before,.lgn.lg5::after{content:"";position:absolute;top:50%;width:18px;height:26px;transform:translateY(-55%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 26'%3E%3Cpath d='M15 25C6 21 3 13 6 2' fill='none' stroke='%23d4a017' stroke-width='1.6'/%3E%3Cg fill='%23f2c230' stroke='%23a67c00' stroke-width='.5'%3E%3Cellipse cx='4' cy='6' rx='1.8' ry='3.4' transform='rotate(-30 4 6)'/%3E%3Cellipse cx='9' cy='7' rx='1.8' ry='3.4' transform='rotate(40 9 7)'/%3E%3Cellipse cx='3.5' cy='12' rx='1.8' ry='3.4' transform='rotate(-40 3.5 12)'/%3E%3Cellipse cx='9.5' cy='13' rx='1.8' ry='3.4' transform='rotate(45 9.5 13)'/%3E%3Cellipse cx='5.5' cy='18' rx='1.8' ry='3.4' transform='rotate(-50 5.5 18)'/%3E%3Cellipse cx='11.5' cy='19' rx='1.8' ry='3.4' transform='rotate(55 11.5 19)'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain}
+.lgn.lg5::before{left:-17px}.lgn.lg5::after{right:-17px;transform:translateY(-55%) scaleX(-1)}
 #xcel .vip{margin-top:6px;font:800 14px Sora,system-ui,sans-serif;color:#2a1d00;background:linear-gradient(135deg,#fff3c4,#e8c66a 40%,#b8862b);padding:5px 12px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.4);animation:xpop .4s both .5s}
 @keyframes xyarn{0%{transform:translate(-130px,40px) rotate(0)}60%{transform:translate(40px,-70px) rotate(400deg)}100%{transform:translate(112px,-8px) rotate(720deg) scale(.6)}}
 @keyframes xtarget{0%,70%{transform:scale(1)}80%{transform:scale(1.35)}100%{transform:scale(1)}}
@@ -771,12 +781,6 @@ ${spots}</svg>`;
     const b = document.createElement("div"); b.className = "bub"; b.textContent = v.txt; box.appendChild(b);
     if (tok) { const t = document.createElement("div"); t.className = "tok"; t.textContent = `+${tok} jetons 🪙`; box.appendChild(t); }
     if (info.vipBase) { const t = document.createElement("div"); t.className = "vip"; t.textContent = `⭐ VIP : +50 % de bonus → ${info.vipTok} jetons au lieu de ${info.vipBase}`; box.appendChild(t); }
-    if (info.xp) {
-      const x = document.createElement("div"); x.className = "xp" + (info.xp < 0 ? " dn" : "");
-      x.innerHTML = `<span>${info.xp > 0 ? "+" : "−"}${Math.abs(info.xp)} XP</span><div class="xb"><b style="width:${info.from}%"></b></div>`;
-      box.appendChild(x);
-      requestAnimationFrame(() => requestAnimationFrame(() => { const bb = x.querySelector("b"); if (bb) bb.style.width = info.to + "%"; }));
-    }
     if (!reduce) {
       if (v.fx === "fw") fireworks(cv, 2400);
       else if (v.fx === "conf") confetti(cv, 2400);
@@ -793,17 +797,28 @@ ${spots}</svg>`;
         setTimeout(coinSnd, 1500);
       }, 2200);
     }
-    box.style.pointerEvents = "auto"; box.onclick = () => box.remove();
-    setTimeout(() => box.remove(), life);
+    let gone = false; const close = () => { if (gone) return; gone = true; const alive = box.isConnected; box.remove(); if (alive && info.xp) xpPop(info); };
+    box.style.pointerEvents = "auto"; box.onclick = close;
+    setTimeout(close, life);
   }
   window.SC_celebrate = celebrate;
+  /* petite fenêtre d'XP (1 s, se ferme seule) : la barre monte après une victoire, descend après une défaite */
+  function xpPop(info) {
+    const o = document.getElementById("xxp"); if (o) o.remove();
+    const x = document.createElement("div"); x.id = "xxp"; x.className = info.xp < 0 ? "dn" : "up";
+    x.innerHTML = `<span>${info.xp > 0 ? "+" : "−"}${Math.abs(info.xp)} XP ${info.xp > 0 ? "⬆️" : "⬇️"}</span><div class="xb"><b style="width:${info.from}%"></b></div>${info.lg ? `<div class="lgl">${info.lg.icon} ${info.lg.up ? "Nouvelle ligue : " : ""}<b>${info.lg.name}</b> ${info.lg.i < 5 ? info.lg.step + "/10" : info.lg.world + " pts"} <i>${info.lg.d > 0 ? "+" : info.lg.d < 0 ? "−" : ""}${info.lg.d ? Math.abs(info.lg.d) : ""}</i></div>` : ""}`;
+    document.body.appendChild(x);
+    requestAnimationFrame(() => requestAnimationFrame(() => { const bb = x.querySelector("b"); if (bb) bb.style.width = info.to + "%"; }));
+    setTimeout(() => { x.classList.add("out"); setTimeout(() => x.remove(), 250); }, info.lg && info.lg.up ? 1800 : 1000);
+  }
+  window.SC_xpPop = xpPop;
   /* ---------- fin de partie : jetons + XP ---------- */
   window.SC_END = function (win, team) {
     const core = C(); if (!core) return { xp: 0, tok: 0 };
     const P = core.P;
     P.games = (P.games || 0) + 1; if (win) P.wins = (P.wins || 0) + 1;
     const L0 = core.level(), before = L0.i, from = Math.round(L0.x / L0.need * 100);
-    let xp = win ? 60 : -20;
+    let xp = win ? 40 : -20;
     const floor = floorXp(Math.max(P.lvlMax || 0, before));
     if (P.xp + xp < floor) xp = floor - P.xp;
     P.xp += xp;
@@ -813,17 +828,56 @@ ${spots}</svg>`;
     if (rocket) tok += 10;
     P.tokens += tok;
     P.lvlMax = Math.max(P.lvlMax || 0, core.level().i);
+    let lg = null; try { lg = lgApply(win); } catch (e) {}
     core.save();
     const L1 = core.level(), to = L1.i > before ? 100 : Math.round(L1.x / L1.need * 100);
-    celebrate(win, tok, rocket, { xp, from, to, vipBase, vipTok });
-    return { xp, tok, rocket };
+    celebrate(win, tok, rocket, { xp, from, to, vipBase, vipTok, lg });
+    return { xp, tok, rocket, lg };
   };
+  /* ---------- ligues par jeu : Newbie → Bronze → Argent → Or → Diamant (10 étapes chacune) → classement mondial ---------- */
+  const LGN = ["Newbie", "Bronze", "Argent", "Or", "Diamant", "Mondial"];
+  const LGI = ["🐣", "🥉", "🥈", "🥇", "💎", "🌍"];
+  const LGMODES = ["belote", "contree", "whist", "barbu", "tarot", "president", "cinqrois", "huit", "echecs"];
+  const lgIdx = (pts) => Math.min(5, Math.floor((pts || 0) / 10));
+  /* points gagnés / perdus selon l'écart de score en fin de partie (G.lastMargin, de −1 à +1) :
+     victoire juste = +1 … belle victoire = +4 ; défaite de peu = −1 … lourde défaite = −3.
+     Seuils calibrés sur des parties simulées (quartiles des victoires, tiers des défaites) : LG_TH[jeu] = [[victoire], [défaite]] */
+  /* 13/12 : 196 parties simulées (28 par jeu, IA experte). Jeux en équipe : écart / objectif. Jeux individuels : écart avec le 2e (victoire) ou le 1er (défaite) / étendue des scores ; dernier = −3. */
+  const LG_TH = { belote: [[0.15, 0.37, 0.52], [0.2, 0.43]], contree: [[0.32, 0.45, 0.68], [0.38, 0.57]], _: [[0.12, 0.33, 0.53], [0.47, 0.999]] };
+  function lgDelta(win, lvl, online, margin, mode) {
+    if (margin == null || !isFinite(margin)) {
+      if (online) return win ? 2 : -2;
+      if (win) return lvl >= 4 ? 4 : lvl === 2 ? 3 : lvl === 0 ? 1 : 2;
+      return lvl === 2 || lvl >= 4 ? -1 : -3;
+    }
+    const th = LG_TH[mode] || LG_TH._, a = Math.abs(margin);
+    return win ? 1 + th[0].filter((t) => a >= t).length : -(1 + th[1].filter((t) => a >= t).length);
+  }
+  function lgInfo(mode) {
+    const core = C(); const P = core ? core.P : {}; const pts = ((P.lg || {})[mode]) || 0, i = lgIdx(pts);
+    return { mode, pts, i, name: LGN[i], icon: LGI[i], step: i < 5 ? pts - i * 10 : 0, world: i === 5 ? pts - 50 : 0, cls: "lgn lg" + i };
+  }
+  function lgApply(win) {
+    const core = C(); if (!core) return null;
+    const G = core.G(), N = core.net ? core.net() : null, mode = G.mode;
+    if (!LGMODES.includes(mode)) return null;
+    const P = core.P; P.lg = P.lg || {};
+    const before = P.lg[mode] || 0, i0 = lgIdx(before);
+    const d = lgDelta(!!win, G.lvl, !!(N && N.role !== "solo"), G.lastMargin, mode); G.lastMargin = null;
+    const after = Math.max(i0 * 10, before + d); /* une ligue atteinte reste acquise */
+    P.lg[mode] = after;
+    setTimeout(() => { try { const o = window.EC_ON; if (o && o.rpc) Promise.resolve(o.rpc("league_set", { p_game: mode, p_pts: after })).catch(() => {}); } catch (e) {} }, 2500);
+    const r = lgInfo(mode); r.d = after - before; r.up = lgIdx(after) > i0; return r;
+  }
+  window.EC_lgInfo = lgInfo; window.EC_LGN = LGN; window.EC_LGMODES = LGMODES; window.EC_lgDelta = lgDelta;
+  window.EC_lgHTML = (mode, name) => { const L = lgInfo(mode); return `<span class="${L.cls}" title="${L.name}">${String(name == null ? "" : name).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";")}</span>`; };
+
   /* ---------- bonus par niveau ---------- */
   const PERKS = (() => { const p = [[3, "📸 Mettre une photo de profil"], [5, "💬 Écrire librement dans le chat des tables"], [10, "🤖 Choisir le nom des joueurs ordinateur"]]; (window.EC_DECORS || []).forEach((d) => { if (d[2] > 1) p.push([d[2], "🎨 Nouveau décor : " + d[1]]); }); return p.sort((a, b) => a[0] - b[0]); })();
   window.SC_PERKS = PERKS;
   window.SC_perksHTML = function () {
     const core = C(); const L = core ? core.level() : { n: 1 }; if (core && core.dev && core.dev()) L.n = 99;
-    return `<h2>Bonus de niveau ⭐</h2><p style="font-size:13px;opacity:.8">Tu gagnes de l'XP à chaque partie (+60 en cas de victoire, −20 en cas de défaite). Un niveau atteint est acquis pour toujours.</p><ul style="list-style:none;padding:0;margin:8px 0">${PERKS.map(([n, t]) => `<li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;gap:8px"><span>${t}</span><b style="white-space:nowrap">${L.n >= n ? "✅" : "Niv. " + n}</b></li>`).join("")}</ul><p style="font-size:12px;opacity:.6">Certains bonus arrivent avec les prochaines mises à jour.</p>`;
+    return `<h2>Bonus de niveau ⭐</h2><p style="font-size:13px;opacity:.8">Tu gagnes de l'XP à chaque partie (+40 en cas de victoire, −20 en cas de défaite). Un niveau atteint est acquis pour toujours.</p><ul style="list-style:none;padding:0;margin:8px 0">${PERKS.map(([n, t]) => `<li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;gap:8px"><span>${t}</span><b style="white-space:nowrap">${L.n >= n ? "✅" : "Niv. " + n}</b></li>`).join("")}</ul><p style="font-size:12px;opacity:.6">Certains bonus arrivent avec les prochaines mises à jour.</p>`;
   };
   /* ---------- parchemin de règles au lancement d'une partie ---------- */
   window.SC_intro = function (mode, go) {
@@ -917,6 +971,9 @@ ${spots}</svg>`;
 #xon .b:disabled{opacity:.4}
 #xon .lg{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border-radius:14px;padding:10px}
 #xon .lg .ic{font-size:38px}
+#xon .lgs{display:grid;gap:5px}#xon .lgr{display:grid;grid-template-columns:86px 1fr 70px;align-items:center;gap:8px;background:rgba(255,255,255,.06);border-radius:10px;padding:5px 8px;font-size:13px}
+#xon .lgr .st{height:7px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden}#xon .lgr .st i{display:block;height:100%;background:linear-gradient(90deg,#f2b52a,#ffd45c)}#xon .lgr .st em{font-size:11px;font-style:normal}#xon .lgr .st:has(em){height:auto;background:none}
+#xon .lgr .lgn{justify-self:start;font-size:12px}
 #xon .bar{height:8px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}#xon .bar b{display:block;height:100%;background:linear-gradient(90deg,#f2b52a,#ffd45c)}
 #xon table{width:100%;border-collapse:collapse;font-size:13px}#xon td{padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
 #xon tr.me td{background:rgba(243,210,122,.18)}
@@ -949,9 +1006,11 @@ ${spots}</svg>`;
     const L = league(p.rating), nx = LEAGUES[LEAGUES.indexOf(L) + 1];
     const pct = nx ? Math.max(3, Math.round((p.rating - L[1]) / (nx[1] - L[1]) * 100)) : 100;
     let html = `<h2>🏆 Ligues & tournoi</h2>
-    <div class="lg"><span class="ic">${L[3]}</span><div style="flex:1"><b style="color:${L[2]}">Ligue ${L[0]}</b> · ${p.rating} pts<div class="bar"><b style="width:${pct}%"></b></div><div class="note">${nx ? `Encore ${nx[1] - p.rating} pts pour la ligue ${nx[0]} ${nx[3]}` : "Tu es au sommet ! Vise la 1re place mondiale 🌍"}</div></div></div>
+    <h3 style="margin-top:4px">🎖️ Mes ligues, jeu par jeu</h3><div class="lgs">${(window.EC_LGMODES || []).map((m) => { const I = window.EC_lgInfo(m); return `<div class="lgr"><span class="gm">${({ belote: "Belote", contree: "Contrée", whist: "Whist", barbu: "Barbu", tarot: "Tarot", president: "Président", cinqrois: "Rami Royal", huit: "Huit", echecs: "Échecs" })[m]}</span><span class="${I.cls}">${I.icon} ${I.name}</span><span class="st">${I.i < 5 ? `<i style="width:${I.step * 10}%"></i>` : `<em data-w="${m}">${I.world} pts</em>`}</span></div>`; }).join("")}</div>
+    <p class="note">10 étapes par ligue : Newbie → Bronze → Argent → Or → Diamant → classement mondial 🌍. Une ligue atteinte reste acquise.</p>
     <div class="tabs" style="margin-top:10px"><button class="b ${tab === "lig" ? "on" : ""}" data-t="lig">Classement</button><button class="b ${tab === "tour" ? "on" : ""}" data-t="tour">Tournoi</button><button class="b ${tab === "how" ? "on" : ""}" data-t="how">Règles</button></div><div id="on_body"><p class="note">Chargement…</p></div>`;
     show(html);
+    ov.querySelectorAll("[data-w]").forEach(async (el) => { try { const w = await rpc("league_world", { p_game: el.dataset.w }); if (w && w.rank) el.textContent = `🌍 ${w.rank}${w.rank === 1 ? "er" : "e"} / ${w.total}`; } catch (e) {} });
     ov.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => rankUI(b.dataset.t));
     const body = ov.querySelector("#on_body");
     try {
@@ -963,9 +1022,9 @@ ${spots}</svg>`;
         const rank = +((rr.headers.get("content-range") || "*/0").split("/")[1]) + 1, all = +((tot.headers.get("content-range") || "*/0").split("/")[1]);
         body.innerHTML = `<h3>🌍 Classement mondial · tu es ${rank}${rank === 1 ? "er" : "e"} sur ${all}</h3><table>${rows.map((x, i) => `<tr class="${x.id === p.id ? "me" : ""}"><td>${i + 1}</td><td>${avHTML(x)} ${esc(x.name)}</td><td>${league(x.rating)[3]}</td><td style="text-align:right"><b>${x.rating}</b></td></tr>`).join("")}</table>`;
       } else if (tab === "how") {
-        body.innerHTML = `<h3>Comment monter ?</h3><p class="note" style="font-size:13px;opacity:.9">Chaque partie compte. En ligne contre de vrais joueurs : jusqu'à ±32 pts (cote Elo). Contre l'ordinateur : +3 (facile), +6 (moyen), +10 (expert), −6 en cas de défaite ; à partir de la ligue Or il faut battre l'IA experte pour progresser vraiment.</p>
-        <table><tr><td>🥉 Bronze</td><td>0 – 1099</td></tr><tr><td>🥈 Argent</td><td>1100 – 1299</td></tr><tr><td>🥇 Or</td><td>1300 – 1499</td></tr><tr><td>💎 Diamant</td><td>1500 et +</td></tr></table>
-        <p class="note" style="font-size:13px;opacity:.9;margin-top:8px">« Chercher des joueurs en ligne » te met en priorité avec des joueurs de ta ligue.</p>`;
+        body.innerHTML = `<h3>Comment monter ?</h3><p class="note" style="font-size:13px;opacity:.9">Chaque jeu a ses propres ligues : 🐣 Newbie → 🥉 Bronze → 🥈 Argent → 🥇 Or → 💎 Diamant, puis 🌍 classement mondial. Il faut 10 points pour franchir une ligue.</p>
+        <table><tr><td>Victoire</td><td>+1 si c'est tout juste … +4 pour une belle victoire (grand écart de points)</td></tr><tr><td>Défaite</td><td>−1 si tu perds de peu … −3 pour une lourde défaite (ou dernière place)</td></tr></table>
+        <p class="note" style="font-size:13px;opacity:.9;margin-top:8px">Une ligue atteinte reste acquise. À la table, ton nom prend la couleur de ta ligue dans ce jeu (bronze, argent, or, diamant) et un laurier d'or l'entoure au classement mondial. La cote mondiale ci-contre (Elo) monte et descend à chaque partie.</p>`;
       } else {
         const r = await get(`tournaments?select=*&order=starts_at.desc&limit=2`);
         const ts = await r.json();
@@ -1061,6 +1120,7 @@ ${spots}</svg>`;
     const bots = P.aiNames || ["Sarah", "Camille", "Lucas", "Emma"];
     show(`<h2>👤 Mon profil</h2>
     <div style="text-align:center">${P.avatar ? `<img src="${esc(P.avatar)}" style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid #f3d27a">` : `<div style="width:88px;height:88px;border-radius:50%;margin:auto;background:#2b4a70;display:flex;align-items:center;justify-content:center;font-size:40px">🐱</div>`}</div>
+    <button class="b m" id="pf_ref" style="margin-top:10px">🎁 Parrainer un ami · 5 parties en ligne offertes</button>
     <h3>Pseudo</h3><input type="text" id="pf_n" maxlength="12" value="${esc(P.name || "")}" placeholder="Ton pseudo"><p class="note" id="pf_w" style="color:#ffb4a8"></p>
     <h3>🎨 Décor ${n < 5 ? "🔒 niveau 5" : ""}</h3>
     <div class="dec">${(window.EC_DECORS || []).map((d) => { const ok = n >= d[2] || !!(window.EC_isVIP && window.EC_isVIP()); const on = C.theme() === d[0] || (d[0] === "night" && C.theme() === "night"); return `<button class="dc ${on ? "on" : ""} ${ok ? "" : "lk"}" data-dc="${d[0]}" ${ok ? "" : "disabled"}>${d[0] === "night" ? '<span class="nt">🌍</span>' : `<img src="bg/t_${d[0]}.jpg" alt="" loading="lazy">`}<span>${ok ? d[1] : "🔒 Niv. " + d[2]}</span></button>`; }).join("")}</div>
@@ -1074,6 +1134,7 @@ ${spots}</svg>`;
     if (f) { ov.querySelector("#pf_pick").onclick = () => f.click(); f.onchange = () => { const file = f.files[0]; if (!file) return; const img = new Image(); img.onload = () => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const g = cv.getContext("2d"); const s = Math.min(img.width, img.height); g.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 128, 128); P.avatar = cv.toDataURL("image/jpeg", 0.72); C.save(); URL.revokeObjectURL(img.src); profileUI("keep"); }; img.src = URL.createObjectURL(file); }; }
     ov.querySelectorAll("[data-dc]").forEach((b) => b.onclick = () => { C.setTheme(b.dataset.dc); profileUI("keep"); });
     const d = ov.querySelector("#pf_del"); if (d) d.onclick = () => { P.avatar = null; C.save(); profileUI("keep"); };
+    const rf = ov.querySelector("#pf_ref"); if (rf) rf.onclick = () => { close(); if (window.EC_refUI) window.EC_refUI(); };
     ov.querySelector("#pf_ok").onclick = async () => {
       const nm = ov.querySelector("#pf_n").value.trim().slice(0, 12);
       if (nm && !/^[\p{L}\p{N} _.'-]{2,12}$/u.test(nm)) { ov.querySelector("#pf_w").textContent = "2 à 12 caractères : lettres, chiffres, espace, - _ . '"; return; }
