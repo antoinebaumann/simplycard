@@ -23,7 +23,7 @@
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://antoinebaumann.github.io/simplycard/manifest.json",
   "fallbackType": "customtabs",
-  "features": {},
+  "features": { "playBilling": { "enabled": true } },
   "alphaDependencies": { "enabled": false },
   "enableSiteSettingsShortcut": false,
   "isChromeOSOnly": false,
