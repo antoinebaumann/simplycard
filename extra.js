@@ -78,6 +78,7 @@
   /* ---------- Styles ---------- */
   const css = document.createElement("style");
   css.textContent = `
+.xcat{width:44px;height:44px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #f3d27a,0 0 12px rgba(243,210,122,.8)}
 #xg{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;background:rgba(4,14,34,.55);color:#fff;font-family:Sora,system-ui,sans-serif;overflow:hidden;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
 #xg.on{display:flex}
 body.xgon #app{visibility:hidden}
@@ -114,7 +115,9 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
   const root = document.createElement("div"); root.id = "xg"; document.body.appendChild(root);
 
   let EXIT = () => {}, STATS = () => {}, LVL = 1, RUN = 0;
+  function CATON() { try { return !!window.SC_CORE.G().catRun; } catch (e) { return false; } }
   function shell(title) {
+    if (CATON() && title === "Échecs") title = '<img src="icon-192.png" alt="" class="xcat" style="width:30px;height:30px;vertical-align:middle;margin-right:6px">Échecs contre le Chat';
     root.innerHTML = `<div class="xtop"><button class="xbtn" id="xq">← Menu</button><b>${title}</b><button class="xbtn" id="xr">📖</button></div><div class="xarea" id="xa"></div>`;
     root.classList.remove("bjmode");
     root.querySelector("#xq").onclick = () => { RUN++; root.classList.remove("on", "bjmode"); document.body.classList.remove("xgon"); EXIT(); };
@@ -148,7 +151,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
     const nxt = (p, k = 1) => ((p + H.dir * k) % N + N) % N;
     function render(playable) {
       if (run !== RUN) return;
-      const opp = [1, 2, 3].map((p) => `<div class="${H.turn === p ? "turn" : ""}">${NAMES[p]}<br><b>${H.hands[p].length}</b> carte${H.hands[p].length > 1 ? "s" : ""}<br><small>${scores[p]} pts</small></div>`).join("");
+      const opp = [1, 2, 3].map((p) => `<div class="${H.turn === p ? "turn" : ""}">${p === 2 && CATON() ? '<img src="icon-192.png" alt="" class="xcat"><br>' : ""}${NAMES[p]}<br><b>${H.hands[p].length}</b> carte${H.hands[p].length > 1 ? "s" : ""}<br><small>${scores[p]} pts</small></div>`).join("");
       A.innerHTML = `<div class="xopp">${opp}</div>
       <div class="xbub" id="xbub">${H.bub || ""}</div>
       <div class="xrow" style="margin:6px 0">${back("")}<span style="width:14px"></span>${card(top(), "", 'style="--w:70px"')}</div>
@@ -558,7 +561,7 @@ ${spots}</svg>`;
   window.SC_chessBest = (lvl) => { const S = chNew(); const t = Date.now(); const m = bestMove(S, lvl); return { ok: !!m, ms: Date.now() - t }; };
   function startChess() {
     const run = ++RUN; const A = shell("Échecs");
-    const S = chNew(); let sel = -1, targets = [], last = null, over = false, msg = "Tu joues les blancs. À toi !", capW = [], capB = [];
+    const S = chNew(); let sel = -1, targets = [], last = null, over = false, msg = CATON() ? "Le Chat 😎 : « On verra bien. » Tu joues les blancs, à toi !" : "Tu joues les blancs. À toi !", capW = [], capB = [];
     const lv = LVL === 3 ? 1 : LVL;
     function render() {
       if (run !== RUN) return;
@@ -606,7 +609,7 @@ ${spots}</svg>`;
 
   window.SCX = {
     modes: ["huit", "blackjack", "echecs"],
-    start(mode, lvl, exit, stats) { curMode = mode; LVL = lvl; EXIT = exit || (() => {}); STATS = stats || (() => {}); (mode === "huit" ? startHuit : mode === "echecs" ? startChess : startBJ)(); }
+    start(mode, lvl, exit, stats) { NAMES[2] = CATON() ? "Le Chat" : "Camille"; curMode = mode; LVL = lvl; EXIT = exit || (() => {}); STATS = stats || (() => {}); (mode === "huit" ? startHuit : mode === "echecs" ? startChess : startBJ)(); }
   };
 })();
 
