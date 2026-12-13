@@ -50,7 +50,7 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
 #s2 .bubble{top:100%;margin-top:4px}#s1 .bubble{right:100%;margin-right:6px;top:8px}#s3 .bubble{left:100%;margin-left:6px;top:8px}
 #s0b{left:50%;bottom:8px;transform:translateX(-50%)}
 #trick{position:absolute;left:50%;top:52%;width:0;height:0}
-.card{position:absolute;width:var(--cw);height:calc(var(--cw)*1.42);border-radius:calc(var(--cw)*.1);background:var(--card);color:var(--blk);box-shadow:0 2px 0 rgba(18,48,77,.12),0 8px 18px rgba(18,48,77,.28);font-weight:800}
+.card{position:absolute;width:var(--cw);height:calc(var(--cw)*1.42);border-radius:calc(var(--cw)*.16);background:var(--card);color:var(--blk);box-shadow:0 2px 0 rgba(18,48,77,.12),0 8px 18px rgba(18,48,77,.28);font-weight:800}
 .card.r{color:var(--red)}
 .card .ix{position:absolute;left:7%;top:4%;line-height:.95;text-align:center;font-size:calc(var(--cw)*.27)}
 .card .ix span{display:block;font-size:calc(var(--cw)*.24)}
@@ -99,7 +99,7 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
 .chatBtn{position:absolute;left:10px;bottom:10px;z-index:6;width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:var(--violet);color:#fff;font-size:22px;box-shadow:0 6px 16px rgba(18,48,77,.3);cursor:pointer}
 #chat{position:absolute;left:6px;right:6px;bottom:calc(var(--handH,calc(var(--hw)*1.42 + 26px)) + 4px);z-index:25;background:#fff;border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:0 12px 30px rgba(18,48,77,.25);display:none}
 #chat.on{display:block}
-.emo{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}.emo button{font-size:24px;min-height:44px;border-radius:12px;border:0;background:#eef6fc;cursor:pointer}
+.emo.stk{grid-template-columns:repeat(4,1fr)}.emo.stk button{font-size:13px;font-weight:700;color:var(--ink);padding:0 2px;white-space:nowrap}.emo{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}.emo button{font-size:24px;min-height:44px;border-radius:12px;border:0;background:#eef6fc;cursor:pointer}
 .qp{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.qp button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 12px;font:600 13px Sora,sans-serif;color:var(--ink);cursor:pointer}
 .free{display:flex;gap:6px}.free input{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font:16px Sora,sans-serif;color:var(--ink)}
 .free .btn{flex:0 0 auto}
@@ -132,14 +132,14 @@ body.barbuMode .logo{display:none}body.barbuMode .tok{margin-left:0}
 .brow .su{width:22px;font-size:20px;text-align:center}.mc{width:24px;height:34px;border-radius:5px;background:var(--card);box-shadow:0 2px 5px rgba(18,48,77,.2);display:grid;place-items:center;font-weight:800;font-size:13px}.mc.r{color:var(--red)}.mc.e{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(18,48,77,.15)}
 
 /* ===== Thème « Terre de nuit & or » ===== */
-:root{color-scheme:dark;--ink:#f3ead6;--gold:#e8c66a;--panel:rgba(9,16,34,.78);--line:rgba(232,198,106,.32);--glass:rgba(9,16,34,.6);
+:root{color-scheme:dark;--ink:#f3ead6;--gold:#e8c66a;--panel:rgba(26,62,112,.88);--line:rgba(232,198,106,.32);--glass:rgba(9,16,34,.6);
  --goldgrad:linear-gradient(135deg,#fff3c4 0%,#e8c66a 22%,#a87724 48%,#f6dc8e 70%,#b8862b 100%)}
 body{background:radial-gradient(120% 90% at 50% 50%,#071430 0%,#030817 55%,#01030a 100%);color:var(--ink)}
 #stars{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
 #globe,#halo{position:fixed;z-index:0;pointer-events:none;border-radius:50%}
 #halo{box-shadow:0 0 38px 10px rgba(90,150,255,.28),0 0 90px 30px rgba(60,110,230,.14),inset 0 0 26px rgba(120,170,255,.25)}
 #bg{display:none}
-body.day{background:#0d3d5c}body.day::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--bgimg) 50% 45%/cover no-repeat;pointer-events:none}body.day #globe,body.day #halo{display:none}
+html{background:#030817}body.day{background:#0d3d5c}#deco{position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none;background:#0d3d5c 50% 45%/cover no-repeat;display:none;transform:translateZ(0);backface-visibility:hidden}body.day #deco{display:block}body.day #globe,body.day #halo{display:none}
 body.day .backs b,body.day #contract{text-shadow:0 1px 2px rgba(0,0,0,.6)}
 body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.28),rgba(10,40,70,.1) 70%,transparent)}
 .gf,.sc,.tok,.logo,.chip,#live,#stand,#panel,.box,#chat,.brow,#tnum,.seat .nm,.btn,.free input,.chatBtn,.ib{
@@ -147,7 +147,7 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
  color:var(--ink)!important;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)!important;backdrop-filter:blur(8px)}
 .logo{font-weight:800}.logo b{background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .box h2,#stand .t,#live .t{background:var(--goldgrad);-webkit-background-clip:text;background-clip:text;color:transparent!important;opacity:1}
-.box{background:linear-gradient(rgba(8,14,30,.92),rgba(8,14,30,.92)) padding-box,var(--goldgrad) border-box!important}
+.box{background:linear-gradient(rgba(24,58,106,.96),rgba(18,46,88,.96)) padding-box,var(--goldgrad) border-box!important}
 .btn{text-shadow:0 1px 0 rgba(0,0,0,.4)}
 .btn.sel{background:linear-gradient(rgba(232,198,106,.28),rgba(168,119,36,.28)) padding-box,var(--goldgrad) border-box!important;color:#fff6dc!important;box-shadow:0 0 0 1px rgba(232,198,106,.5),0 6px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25)!important}
 .btn.main{background:var(--goldgrad) padding-box,var(--goldgrad) border-box!important;color:#2a1a02!important;text-shadow:0 1px 0 rgba(255,255,255,.45);
@@ -198,14 +198,14 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
 .opt [data-m=huit]::before{content:"8";font-weight:800;color:#c0392b}
 .opt [data-m=blackjack]::before{content:"BJ";font-weight:800;font-size:13px}
 .opt [data-m=echecs]::before{content:"\265E";font-size:22px}
-#show{border:1.5px solid transparent;background:linear-gradient(rgba(8,14,30,.9),rgba(8,14,30,.9)) padding-box,var(--goldgrad) border-box;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#show{border:1.5px solid transparent;background:linear-gradient(rgba(24,58,106,.94),rgba(24,58,106,.94)) padding-box,var(--goldgrad) border-box;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 </style>
 </head>
 <body>
 <div id="bg"></div>
-<canvas id="stars"></canvas><div id="halo"></div><canvas id="globe"></canvas>
+<div id="deco"></div><canvas id="stars"></canvas><div id="halo"></div><canvas id="globe"></canvas>
 <div id="app">
   <header>
     <div class="logo" style="padding:3px;line-height:0"><img src="icon-192.png" alt="EasyCards" style="height:34px;width:34px;border-radius:9px;display:block"></div>
@@ -234,7 +234,7 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
   <div id="modal"></div>
 </div>
 <script>window.EC_DECORS=[["night","Nuit \u00e9toil\u00e9e",1],["couchant","Coucher de soleil",5],["plage","Plage de jour",6],["prairie","Prairie printani\u00e8re",7],["foret","For\u00eat enchant\u00e9e",8],["montagne","Montagnes et lac",9],["automne","Automne",10],["noel","No\u00ebl",11],["western","Western",12],["ville","Ville de nuit",13],["espace","Espace \u00e9toil\u00e9",14],["galaxie","La galaxie",15]];</script>
-<script>(function(){var V="2026.12.12d",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>(function(){var V="2026.12.13a",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -1547,8 +1547,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     return `<div class="card ${red(c.s) ? "r" : c.s === "X" ? "x" : ""} ${cls}" style="${style}"><div class="ix">${LAB[c.r]}<span>${SYM[c.s]}</span></div><div class="big">${SYM[c.s]}</div></div>`;
   }, seatEl2 = function(p) {
     return $(SEATMAP[G2.n][p] || "#s0b");
-  }, say2 = function(p, txt, ms = 1400) {
-    if (NET.role === "host" && NET.tbl) NET.tbl.emit("say", { p, txt: String(txt).slice(0, 60) }).catch(() => {
+  }, say2 = function(p, txt, ms = 1400, local = false) {
+    if (!local && NET.role === "host" && NET.tbl) NET.tbl.emit("say", { p, txt: String(txt).slice(0, 60) }).catch(() => {
     });
     const el = seatEl2(p);
     if (!el) return;
@@ -1805,8 +1805,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       if (blind) return `<div class="card back" style="--cw:var(--hw);position:absolute;left:${start + idx * step}px;bottom:${bottom}px;z-index:${row * 20 + idx}"></div>`;
       const ok = playable && playable.includes(c);
       return cardHTML2(c, (ok ? "ok " : "") + (G2.t && c.s === G2.t || wr && isWild5(c, wr) ? "trump" : ""), `left:${start + idx * step}px;bottom:${bottom}px;z-index:${row * 20 + idx}`).replace('<div class="card', '<div data-i="' + i + '" class="card');
-    }).join("") + (!cardsArg && n > 1 ? `<button id="sortB" class="btn" style="position:fixed;right:6px;top:50%;transform:translateY(-50%);padding:10px 8px;font-size:12px;z-index:5;white-space:normal;width:62px;line-height:1.2;text-align:center">\u21C5 ${({ auto: "Tri auto", suit: "Par couleur", value: "Par valeur", manual: "Mon ordre" })[(() => { try { return localStorage.getItem("ec_sort_" + G2.mode) || "auto"; } catch (e) { return "auto"; } })()]}</button>` : "");
+    }).join("") + (!cardsArg && n > 1 ? `<button id="sortB" class="btn" style="position:fixed;right:max(6px,calc(50vw - 254px));top:58%;padding:10px 8px;font-size:12px;z-index:5;white-space:normal;width:62px;line-height:1.2;text-align:center">\u21C5 ${({ auto: "Tri auto", suit: "Par couleur", value: "Par valeur", manual: "Mon ordre" })[(() => { try { return localStorage.getItem("ec_sort_" + G2.mode) || "auto"; } catch (e) { return "auto"; } })()]}</button>` : "");
     const sb = $("#sortB");
+    if (sb) { const s1 = $("#s1"), r = s1 && s1.offsetParent ? s1.getBoundingClientRect() : null, hr = h.getBoundingClientRect(); let top = r && r.bottom > 0 ? r.bottom + 12 : innerHeight * 0.55; top = Math.min(top, hr.top - sb.offsetHeight - 10); sb.style.top = Math.max(60, top) + "px"; }
     if (sb) sb.onclick = (e) => { e.stopPropagation(); let m = "auto"; try { m = localStorage.getItem("ec_sort_" + G2.mode) || "auto"; } catch (er) {} const nx = { auto: "suit", suit: "value", value: "auto", manual: "suit" }[m]; try { localStorage.setItem("ec_sort_" + G2.mode, nx); } catch (er) {} G2.manOrd = null; renderHand2(G2.lastPl); toast2({ suit: "Tri par couleur", value: "Tri par valeur", auto: "Tri automatique" }[nx] + " \xB7 glisse une carte pour la d\xE9placer"); };
   }, putTrick2 = function(p, c) {
     const first = !(G2.curTrick && G2.curTrick.length);
@@ -2039,7 +2040,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       c.classList.remove("on");
       return;
     }
-    c.innerHTML = `<div class="emo">${EMO.map((e) => `<button data-e="${e}">${e}</button>`).join("")}</div><div class="qp">${(G2.als ? ["Hopla !", "Jesses !", "S\xE0l\xFC !", "Picon ?", "Kopfertami", "Allez hopp"] : QP).map((q) => `<button data-q="${q}">${q}</button>`).join("")}</div>
+    c.innerHTML = `<div class="emo">${EMO.map((e) => `<button data-e="${e}">${e}</button>`).join("")}</div><div class="emo stk">${["\u{1F918} Yeah !", "\u{1F60B} Miam !", "\u{1F648} Oups !", "\u{1F923} Hahaha !"].map((e) => `<button data-e="${e}">${e}</button>`).join("")}</div><div class="qp">${(G2.als ? ["Hopla !", "Jesses !", "S\xE0l\xFC !", "Picon ?", "Kopfertami", "Allez hopp"] : QP).map((q) => `<button data-q="${q}">${q}</button>`).join("")}</div>
   ${level2().n >= 5 || UNLIMITED ? `<form class="free" id="freeF"><input id="freeT" maxlength="40" placeholder="Ton message (40 caract\xE8res)" autocomplete="off" aria-label="Message"><button class="btn main" type="submit">Envoyer</button></form>` : `<p style="font-size:12px;opacity:.75;margin:6px 0 0;text-align:center">\u{1F512} Messages libres d\xE9bloqu\xE9s au niveau 5</p>`}<div class="warn" id="warn"></div>`;
     c.classList.add("on");
     const send = (t) => {
@@ -2346,10 +2347,28 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const D = window.EC_DECORS || [];
     if (G2.theme === "day") G2.theme = "couchant";
     const d = D.find((x) => x[0] === G2.theme);
-    if (!d || (level2().n < d[2] && !UNLIMITED)) G2.theme = "night";
-    document.body.classList.toggle("day", G2.theme !== "night");
-    document.body.style.setProperty("--bgimg", G2.theme !== "night" ? `url(bg/${G2.theme}.jpg)` : "none");
-    if (window.SC_BG) window.SC_BG();
+    if (!d || (level2().n < d[2] && !UNLIMITED && !(window.EC_isVIP && window.EC_isVIP()))) G2.theme = "night";
+    const th = G2.theme, dk = document.getElementById("deco");
+    if (th === "night") {
+      applyTheme2._want = "night";
+      document.body.classList.remove("day");
+      if (window.SC_BG) window.SC_BG();
+      return;
+    }
+    if (applyTheme2._cur === th && document.body.classList.contains("day")) return;
+    applyTheme2._want = th;
+    const im = new Image();
+    const show = () => {
+      if (applyTheme2._want !== th) return;
+      applyTheme2._cur = th;
+      if (dk) dk.style.backgroundImage = `url(bg/${th}.jpg)`;
+      document.body.classList.add("day");
+      if (window.SC_BG) window.SC_BG();
+    };
+    im.onload = show;
+    im.onerror = () => { if (applyTheme2._want === th) { G2.theme = "night"; applyTheme2._want = "night"; document.body.classList.remove("day"); if (window.SC_BG) window.SC_BG(); } };
+    im.src = `bg/${th}.jpg`;
+    if (im.complete && im.naturalWidth) show();
   }, ideaBox2 = function() {
     modal2(`<h2>Bo\xEEte \xE0 id\xE9es \u{1F4A1}</h2><p>Une remarque, un bug, une envie de nouveau jeu ? \xC9cris-la ici, elle sera lue chaque semaine.</p>
   <textarea id="ideaT" maxlength="400" rows="5" placeholder="Ton id\xE9e ou ta remarque\u2026" aria-label="Ton id\xE9e" style="width:100%;border-radius:12px;padding:10px 12px;font:16px Sora,sans-serif;background:rgba(9,16,34,.6);color:var(--ink);border:1.5px solid #e8c66a;resize:vertical"></textarea>
@@ -2417,12 +2436,14 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   }, askRemote2 = function(p, kind, payload, fb, valid, ms = 3e4) {
     NET.away = NET.away || {};
     if (NET.away[p]) ms = 5e3;
+    const gen = G2.gen || 0;
     return new Promise((res) => {
       const id = ++NET.seq;
       let done = false, to, iv;
       const finish = (v) => {
         if (done) return;
         done = true;
+        if ((G2.gen || 0) !== gen) { clearTimeout(to); clearInterval(iv); return; }
         clearTimeout(to);
         clearInterval(iv);
         NET.pr = null;
@@ -2536,11 +2557,12 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     $("#m_quit").onclick = leaveTable;
     lobbyPush2();
   }, startNetGame2 = function() {
-    if (!UNLIMITED && !NET.tour && P.tokens < COST) {
+    const freeG = !UNLIMITED && !NET.tour && !!(window.EC_freeGame && window.EC_freeGame());
+    if (!freeG && !UNLIMITED && !NET.tour && P.tokens < COST) {
       noTokens2();
       return;
     }
-    if (!UNLIMITED && !NET.tour) P.tokens -= COST;
+    if (!freeG && !UNLIMITED && !NET.tour) P.tokens -= COST;
     saveP2();
     NET.away = {};
     G2.mode = NET.mode;
@@ -2799,7 +2821,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     $("#m_lvls") && ($("#m_lvls").onclick = () => { modal2(window.SC_perksHTML() + '<button class="btn main" id="r_back" style="width:100%">Retour</button>'); $("#r_back").onclick = () => home2(); });
     $("#m_go").onclick = () => {
       take();
-      const freeMode = G2.mode === "blackjack";
+      const freeMode = G2.mode === "blackjack" || !UNLIMITED && !!(window.EC_freeGame && window.EC_freeGame());
       if (!freeMode && !UNLIMITED && P.tokens < COST) {
         noTokens2();
         return;
@@ -2851,14 +2873,18 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   const INDIV = ["whist", "barbu", "tarot", "president", "cinqrois"];
   const TARGET = { belote: 1e3, contree: 1e3, whist: 5, barbu: 7, tarot: 5, president: 100, cinqrois: 11 };
   const winnerOf = (L) => (G2.mode === "tarot" ? tWin : G2.mode === "whist" || G2.mode === "barbu" ? win52 : trickWinner)(L, G2.t);
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms * G2.speed));
+  const sleep = (ms) => { const g = G2.gen || 0; return new Promise((r) => setTimeout(() => { if ((G2.gen || 0) === g) r(); }, ms * G2.speed)); };
   const G2 = { n: 4, np: {}, timer: true, mode: "belote", target: 1e3, bscores: [0, 0, 0, 0], speed: 1, lvl: 1, scores: [0, 0], dealer: 3 };
   const red = (s) => s === "H" || s === "D";
   const LV = ["D\xE9butant", "Amateur", "Habitu\xE9", "Confirm\xE9", "Expert", "Ma\xEEtre", "L\xE9gende"];
   const P = { tokens: 100, xp: 0, games: 0, wins: 0, bonus: "", lvlMax: 0 };
   let UNLIMITED = (() => { try { return localStorage.getItem("ec_dev") === "1"; } catch (e) { return false; } })();
   const COST = 10;
-  window.SC_CORE = { P, save: () => saveP2(), level: () => level2(), dev: () => UNLIMITED, theme: () => G2.theme, setTheme: (t) => { G2.theme = t; applyTheme2(); saveOpts2(); }, names: () => NAMES, G: () => G2, home: () => home2(), net: () => NET, modal: (h) => modal2(h),
+  window.SC_CORE = { P, mask: (t) => mask2(t), isBad: (t) => isBad2(t), COST,
+    join: async (code, mode) => { if (NET.role !== "solo" || NET.inGame) return false; if (mode && MODES[mode]) G2.mode = mode; NET.room = await getRoom2(); if (!NET.room) return false; modal2(`<h2>Table ${esc2(code)}</h2><p>Connexion\u2026</p><div class="warn" id="fw"></div>`); joinTable(P.name || "Joueur", code); return true; },
+    hosting: () => NET.role === "host" && NET.tbl && !NET.inGame ? { code: NET.code, mode: NET.mode } : null,
+    humanAt: (p) => { try { if (NET.role === "solo" || !G2.n || p <= 0) return null; if (NET.role === "host") { const x = NET.seats && NET.seats[p]; return x && x.type === "remote" ? x.name : null; } const L = NET.lobby, a = (p + NET.mySeat) % G2.n, x = L && L.seats && L.seats[a]; return x && x.type !== "bot" ? x.name : null; } catch (e) { return null; } },
+    save: () => saveP2(), level: () => level2(), dev: () => UNLIMITED, theme: () => G2.theme, setTheme: (t) => { G2.theme = t; applyTheme2(); saveOpts2(); }, names: () => NAMES, G: () => G2, home: () => home2(), net: () => NET, modal: (h) => modal2(h),
     setBots: (arr) => { arr.forEach((n, i) => { BOTN[i + 1] = n; NAMES[i + 1] = n; }); applyNames2(); },
     tour: async (o) => {
       modal2(`<h2>Tournoi \xB7 manche ${o.round}</h2><p>${o.host ? "Tu ouvres la table, les autres joueurs arrivent\u2026" : "Connexion \xE0 ta table\u2026"}</p><div class="warn" id="fw"></div>`);
@@ -2892,7 +2918,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       if (["huit", "blackjack", "echecs"].includes(G2.mode) || !G2.n) return;
       if (Math.random() < 0.5) return;
       const p = 1 + Math.floor(Math.random() * (G2.n - 1));
-      say2(p, window.SC_JOKES[Math.floor(Math.random() * window.SC_JOKES.length)], 3200);
+      if (NET.role === "host" && NET.seats && NET.seats[p] && NET.seats[p].type !== "bot") return;
+      if (NET.role === "guest") { const L = NET.lobby, n = G2.n, a = (p + NET.mySeat) % n; if (!L || !L.seats || !L.seats[a] || L.seats[a].type !== "bot") return; }
+      say2(p, window.SC_JOKES[Math.floor(Math.random() * window.SC_JOKES.length)], 3200, true);
     } catch (e) {}
   }, 15000);
   try {
@@ -3507,7 +3535,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   const BAD = ["connard", "connasse", "conasse", "salope", "salaud", "putain", "encule", "enculer", "batard", "nique", "niquer", "tagueule", "tafiole", "pedale", "abruti", "debile", "cretin", "imbecile", "idiot", "chier", "couille", "branleur", "bouffon", "cochonne", "nazi", "negre", "bougnoul", "youpin", "fuck", "shit", "bitch", "asshole", "cunt", "whore", "dick", "merde", "trouduc", "gueule", "pouffiasse", "grognasse", "mongol", "attarde", "gogol", "fdp", "ntm", "niksa", "motherfuck", "bastard", "slut", "wanker", "nigger", "nigga", "faggot", "mierda", "cabron", "pendejo", "gilipollas", "joder", "maricon", "hijoputa", "hijodeputa", "zorra", "scheisse", "scheise", "arschloch", "fotze", "hurensohn", "schlampe", "wichser", "miststuck", "vaffanculo", "stronzo", "stronza", "puttana", "coglione", "minchia", "caralho", "fodase", "filhodaputa", "buceta", "cuzao", "kurwa", "suka", "blyat", "pizda"];
   const BADW = ["con", "cons", "conne", "tg", "pd", "fdp", "ntm", "nul", "nule", "nique", "bete", "pute", "putes", "bite", "suce", "nik", "zob", "puta", "puto", "foda", "porra", "cazzo", "troia", "cono", "culo", "ass", "fag", "hoe", "cock", "pussy", "arsch", "sau", "figa", "merda"];
   const STRONGW = ["pute", "putes", "pd", "fdp", "ntm", "tg", "puta", "puto", "bite", "cazzo", "troia", "porra", "foda", "culo", "cock", "pussy", "fag", "nik", "zob", "ass"];
-  const EMO = ["\u{1F604}", "\u{1F602}", "\u{1F60E}", "\u{1F62E}", "\u{1F605}", "\u{1F914}", "\u{1F44F}", "\u{1F525}", "\u{1F340}", "\u{1F4AA}", "\u{1F648}", "\u{1F634}"];
+  const EMO = ["\u2764\uFE0F", "\u{1F604}", "\u{1F602}", "\u{1F60E}", "\u{1F62E}", "\u{1F605}", "\u{1F914}", "\u{1F44F}", "\u{1F525}", "\u{1F340}", "\u{1F4AA}", "\u{1F648}", "\u{1F634}"];
   const QP = ["Bravo !", "Merci !", "Bien jou\xE9", "Oups", "Allez !", "Pardon"];
   $("#chatBtn").onclick = openChat2;
   async function askPick(p, n, L, title, fb) {
@@ -4278,13 +4306,20 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     {
       const fw = $("#fw");
       if (fw) fw.textContent = "V\xE9rification du code\u2026";
-      let other = false;
+      let other = false, ghost = false;
       const o1 = NET.tbl.on("lobby", (m) => {
-        if (!m.isMe) other = true;
+        if (m.isMe) return;
+        const h = ((m.data || {}).seats || [])[0];
+        if (h && h.name === name && !(m.data || {}).inGame) ghost = true;
+        else other = true;
       }), o2 = NET.tbl.on("st", (m) => {
         if (!m.isMe) other = true;
       });
       await new Promise((r) => setTimeout(r, 3e3));
+      if (ghost && !other) {
+        NET.tbl.emit("takeover", { name }).catch(() => {});
+        await new Promise((r) => setTimeout(r, 2500));
+      }
       o1();
       o2();
       if (other) {
@@ -4302,6 +4337,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     NET.role = "host";
     NET.code = code;
     NET.name = name;
+    NET.tbl.on("takeover", (m) => {
+      if (m.isMe || NET.role !== "host" || NET.inGame) return;
+      if ((m.data || {}).name === NET.name) leaveTable();
+    });
     NET.mode = G2.mode;
     NET.seats = [{ type: "me", name }, { type: "bot", name: "Sarah" }, { type: "bot", name: "Camille" }, { type: "bot", name: "Lucas" }];
     resizeSeats2(nFor2(NET.mode));
@@ -4320,6 +4359,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         s = want;
       }
       let back = false;
+      if (s < 0 && NET.inGame) {
+        const k = NET.seats.findIndex((x, i) => i > 0 && x.type === "remote" && x.name === nm && (!x.pid || !d.pid || x.pid === d.pid));
+        if (k > 0) { s = k; back = true; if (NET.away) delete NET.away[k]; if (NET.pr && NET.pr.seat === k) netPush2(true); }
+      }
       if (s < 0) {
         if (NET.inGame) {
           s = FO.find((k) => NET.seats[k].type === "bot" && NET.seats[k].lost === nm);
@@ -4355,6 +4398,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       if (s < 0) return;
       const t = mask2(String((m.data || {}).txt || "").slice(0, 40));
       if (!t) return;
+      if (window.EC_blocked && window.EC_blocked(NET.seats[s].name)) return;
       say2(s, t, 2200);
     });
     NET.tbl.onPeers((ch) => {
@@ -4386,6 +4430,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   }
   const isTeam = (m) => m === "belote" || m === "contree";
   async function leaveTable() {
+    G2.gen = (G2.gen || 0) + 1;
     clearTimeout(NET.idleT);
     clearInterval(NET.iv);
     clearInterval(NET.helloIv);
@@ -4471,6 +4516,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       if (m.peer !== NET.hostPeer) return;
       const d = m.data || {};
       if (d.p === NET.mySeat || !(d.p >= 0 && d.p < G2.n)) return;
+      if (window.EC_blocked && window.EC_blocked(NAMES[rot(d.p)])) return;
       say2(rot(d.p), String(d.txt || "").slice(0, 60), 2200);
     });
     hello();
@@ -4545,6 +4591,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     modal2(`<h2>Pause</h2><p>Partie en cours : ${G2.scores[0]} \xE0 ${G2.scores[1]}.</p><div class="row"><button class="btn main" id="m_res">Reprendre</button><button class="btn" id="m_quit">Nouvelle partie</button></div>`);
     $("#m_res").onclick = () => modal2("");
     $("#m_quit").onclick = () => NET.role !== "solo" ? leaveTable() : location.reload();
+    { const bx = $("#modal .box"); const pr = document.createElement("button"); pr.className = "btn"; pr.id = "m_pf"; pr.style.cssText = "width:100%;margin-top:8px"; pr.textContent = "\u{1F464} Mon profil"; bx.appendChild(pr); pr.onclick = () => { modal2(""); window.EC_ON && window.EC_ON.profileUI(true); };
+      const pv = document.createElement("a"); pv.href = "privacy.html"; pv.target = "_blank"; pv.rel = "noopener"; pv.className = "btn"; pv.id = "m_pv"; pv.style.cssText = "width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;text-decoration:none"; pv.textContent = "\u{1F512} Confidentialit\xE9 et contact"; bx.appendChild(pv); }
     if (window.SC_rulesHTML) { const rb = document.createElement("button"); rb.className = "btn"; rb.id = "m_rl"; rb.style.cssText = "width:100%;margin-top:8px"; rb.textContent = "R\xE8gles et astuces \u{1F4D6}"; $("#modal .box").appendChild(rb); rb.onclick = () => { modal2(window.SC_rulesHTML(G2.mode) + '<button class="btn main" id="r_back" style="width:100%">Reprendre la partie</button>'); $("#r_back").onclick = () => modal2(""); }; }
   };
   addEventListener("resize", () => {
@@ -4756,5 +4804,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
 <script src="extra.js"></script>
+<script src="social.js"></script>
+<script src="payments.js"></script>
 </body>
 </html>
