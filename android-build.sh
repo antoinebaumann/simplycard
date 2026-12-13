@@ -18,6 +18,10 @@ PY
 keytool -genkeypair -keystore android.keystore -alias android -storepass temp1234 -keypass temp1234 -dname "CN=EasyCards" -keyalg RSA -keysize 2048 -validity 10000 >/dev/null
 export BUBBLEWRAP_KEYSTORE_PASSWORD=temp1234 BUBBLEWRAP_KEY_PASSWORD=temp1234
 (yes "" || true) | bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json
+# Correctif 13/12/2026 : la minification (R8) renomme une classe d'androidbrowserhelper -> plantage au lancement
+# ("Component class G0.u does not exist", LauncherActivity). On desactive la minification.
+sed -i 's/minifyEnabled true/minifyEnabled false/' app/build.gradle
+grep -q "minifyEnabled true" app/build.gradle && { echo "minifyEnabled encore actif"; exit 1; }
 (yes "" || true) | bubblewrap build --skipPwaValidation
 ls -la
 cp app-release-bundle.aab "../EasyCards-$VC.aab"

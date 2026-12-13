@@ -28,3 +28,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "android-${{ inputs.versionCode }}" "EasyCards-${{ inputs.versionCode }}.aab" --title "Android ${{ inputs.versionName }} (${{ inputs.versionCode }})" --notes "Paquet a re-signer avec la cle d'envoi" --repo "${{ github.repository }}"
+  lancement:
+    needs: android
+    uses: ./.github/workflows/android-launch.yml
+    with:
+      tag: android-${{ inputs.versionCode }}
