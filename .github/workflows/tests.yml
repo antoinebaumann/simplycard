@@ -20,6 +20,11 @@ jobs:
           python-version: '3.12'
       - name: Installer le navigateur de test
         run: pip install playwright && python -m playwright install --with-deps chromium
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Serveur de test des tables en ligne
+        run: npm i --no-save --no-package-lock aedes@0.51 ws websocket-stream
       - name: Tests anti-regression (tous les jeux)
         run: python tests/regress.py
       - name: Mise en ligne seulement si tout est OK

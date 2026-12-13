@@ -72,7 +72,7 @@
   window.SC_rulesData = (mode) => { const R = RULES[mode]; return R ? { t: R[0], r: R[1], tips: R[2] } : null; };
   window.SC_rulesHTML = (mode) => {
     const R = RULES[mode]; if (!R) return "<h2>Règles</h2><p>Bientôt disponible.</p>";
-    return `<h2>📖 ${R[0]}</h2><p>${R[1]}</p><p style="font-weight:700;margin-bottom:4px">Astuces</p><ul style="margin:0 0 12px 18px;padding:0;line-height:1.5">${R[2].map((t) => `<li>${t}</li>`).join("")}</ul>`;
+    return `<h2>📖 ${R[0]}</h2><p>${R[1]}</p><div style="display:flex;align-items:center;gap:10px;margin:10px 0 6px"><img src="icon-192.png" alt="" style="width:46px;height:46px;border-radius:12px;border:2px solid #e8c66a;flex:none"><b style="font-size:16px">Astuces du chat</b></div><ul style="margin:0 0 12px 18px;padding:0;line-height:1.5">${R[2].map((t) => `<li>${t}</li>`).join("")}</ul>`;
   };
 
   /* ---------- Styles ---------- */
@@ -116,7 +116,8 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
   let EXIT = () => {}, STATS = () => {}, LVL = 1, RUN = 0;
   function shell(title) {
     root.innerHTML = `<div class="xtop"><button class="xbtn" id="xq">← Menu</button><b>${title}</b><button class="xbtn" id="xr">📖</button></div><div class="xarea" id="xa"></div>`;
-    root.querySelector("#xq").onclick = () => { RUN++; root.classList.remove("on"); document.body.classList.remove("xgon"); EXIT(); };
+    root.classList.remove("bjmode");
+    root.querySelector("#xq").onclick = () => { RUN++; root.classList.remove("on", "bjmode"); document.body.classList.remove("xgon"); EXIT(); };
     root.querySelector("#xr").onclick = () => dlg(window.SC_rulesHTML(curMode), [["OK", () => {}]]);
     root.classList.add("on"); document.body.classList.add("xgon");
     return root.querySelector("#xa");
@@ -246,9 +247,30 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
 #xg .bjres.w{background:#2fbf71}#xg .bjres.l{background:#d9434f}#xg .bjres.p{background:#6b7a90}
 #xg .xchip.sel{outline:3px solid #ffc93c;transform:scale(1.12)}
 #xg .bjbank{display:flex;justify-content:center;gap:14px;font-size:14px}
+#xg.bjmode{background:radial-gradient(130% 80% at 50% 0%,#2f6bd6 0%,#1d4fae 35%,#0b2557 75%,#061634 100%);padding-left:0;padding-right:0}
+#xg.bjmode .xarea{max-width:none;gap:6px;padding:0 6px 8px;align-items:center;justify-content:space-evenly}
+#xg.bjmode .xtop{max-width:none;padding:8px 10px}
+#xg.bjmode .bjw{width:100%;max-width:min(100%,calc((100dvh - 270px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 1.143));min-width:min(100%,300px)}
+#xg.bjmode .xbtn{border:1px solid #8a5d16;border-radius:14px;padding:12px 14px;font:800 14px Sora,system-ui,sans-serif;letter-spacing:.02em;color:#2a1a02;text-shadow:0 1px 0 rgba(255,255,255,.5);
+ background:linear-gradient(180deg,#fff6d0 0%,#f3d27a 28%,#c9952e 62%,#f6dc8e 100%);box-shadow:0 4px 0 #6b4510,0 8px 18px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -2px 4px rgba(120,70,0,.35);transition:transform .08s,box-shadow .08s}
+#xg.bjmode .xbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #6b4510,0 3px 8px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.6)}
+#xg.bjmode .xbtn.main{background:linear-gradient(180deg,#fffbe6 0%,#ffd45c 30%,#e0a019 65%,#ffe08a 100%);box-shadow:0 4px 0 #7a4a00,0 0 18px rgba(255,212,92,.55),0 8px 18px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.8)}
+#xg.bjmode .xbtn:disabled{opacity:.45;filter:saturate(.6)}
+#xg.bjmode .xrow{gap:8px;width:100%;max-width:560px}
+#xg.bjmode .xrow .xbtn{flex:1 1 auto}
+#xg.bjmode .xchip{width:46px;height:46px;font-size:13px;border:4px dashed rgba(255,255,255,.95);box-shadow:0 3px 0 rgba(0,0,0,.45),0 6px 12px rgba(0,0,0,.4),inset 0 0 0 3px rgba(0,0,0,.15)}
+#xg.bjmode .xchip.c1{color:#1b2333;border-color:#1b2333}
+#xg.bjmode .xmsg{color:#ffe08a;text-shadow:0 2px 4px rgba(0,0,0,.6)}
+#xg .bjcat{position:absolute;transform:translate(-50%,-100%);z-index:40;pointer-events:none;display:flex;flex-direction:column;align-items:center;animation:bjbob .8s ease-in-out infinite alternate}
+#xg .bjcat img{width:clamp(30px,9vw,44px);height:clamp(30px,9vw,44px);border-radius:50%;border:3px solid #ffd45c;filter:sepia(1) saturate(3) hue-rotate(-12deg) brightness(1.08);box-shadow:0 0 14px rgba(255,212,92,.9)}
+#xg .bjcat span{font-size:clamp(18px,5vw,26px);line-height:1;color:#ffd45c;text-shadow:0 0 8px rgba(255,212,92,.9),0 2px 2px rgba(0,0,0,.6)}
+@keyframes bjbob{from{transform:translate(-50%,-100%)}to{transform:translate(-50%,calc(-100% + 8px))}}
+#xg .bjpurse{display:flex;align-items:center;gap:8px;background:linear-gradient(rgba(10,30,70,.75),rgba(10,30,70,.75)) padding-box,linear-gradient(135deg,#fff3c4,#e8c66a,#a87724) border-box;border:2px solid transparent;border-radius:99px;padding:4px 14px;font-weight:800}
+#xg .bjpurse i{font-style:normal;font-size:20px}
 `;
   document.head.appendChild(BJCSS);
-  const CHIPC = { 10: "#2f7d4f", 25: "#2f5fb3", 50: "#b33a3a", 100: "#222", 500: "#7a3fb3" };
+  const CHIPC = { 1: "#f4f1e8", 5: "#d9681e", 10: "#2f7d4f", 25: "#2f5fb3", 50: "#b33a3a", 100: "#222", 500: "#7a3fb3" };
+  const CHIPS = [1, 5, 10, 25, 50, 100, 500];
   const SPOTS = (() => { const r = []; for (let i = 0; i < 7; i++) { const a = (155 - i * (130 / 6)) * Math.PI / 180; r.push([200 + 162 * Math.cos(a), 262 * Math.sin(a) + 14]); } return r; })();
   const SHOE = [372, 28];
   function feltSVG() {
@@ -271,7 +293,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
 ${spots}</svg>`;
   }
   function startBJ() {
-    const run = ++RUN; const A = shell("Blackjack");
+    const run = ++RUN; const A = shell("Blackjack"); root.classList.add("bjmode");
     const CORE = window.SC_CORE; let bank = CORE ? CORE.P.tokens : 100;
     const save = () => { if (CORE) { CORE.P.tokens = bank; CORE.save(); } };
     const val = (c) => c.r === "A" ? 11 : ["J", "Q", "K", "10"].includes(c.r) ? 10 : +c.r;
@@ -295,8 +317,8 @@ ${spots}</svg>`;
     }
     function stackHTML(amount, x, y) {
       if (!amount) return "";
-      const parts = []; let r = amount; for (const v of [500, 100, 50, 25, 10]) while (r >= v && parts.length < 5) { parts.push(v); r -= v; }
-      return `<div class="bjstack" style="${pct(x, y)}">${parts.reverse().map((v) => `<div class="bjtok" style="background:${CHIPC[v]};color:${CHIPC[v]}"><span style="color:#fff">${v}</span></div>`).join("")}<div class="bjamt">${amount}</div></div>`;
+      const parts = []; let r = amount; for (const v of [500, 100, 50, 25, 10, 5, 1]) while (r >= v && parts.length < 5) { parts.push(v); r -= v; }
+      return `<div class="bjstack" style="${pct(x, y)}">${parts.reverse().map((v) => `<div class="bjtok" style="background:${CHIPC[v]};color:${CHIPC[v]}${v === 1 ? ";border-color:#1b2333" : ""}"><span style="color:${v === 1 ? "#1b2333" : "#fff"}">${v}</span></div>`).join("")}<div class="bjamt">${amount}</div></div>`;
     }
     function render() {
       if (run !== RUN) return;
@@ -310,17 +332,19 @@ ${spots}</svg>`;
       hands.forEach((h) => { const n = hands.filter((o) => o.spot === h.spot).length; h.cards.forEach((c, k) => { const [x, y] = pos(h.spot, k, h.sub, n); html += cardAt(c, x, y, 5 + k); });
         if (h.cards.length) { const [x, y] = pos(h.spot, h.cards.length - 1, h.sub, n); html += `<div class="bjsc" style="${pct(x + 14, y - 34)}">${score(h.cards)}</div>`; }
         if (h.res) { const [x, y] = pos(h.spot, 0, h.sub, n); html += `<div class="bjres ${h.res[1]}" style="${pct(x + 8, y + 26)}">${h.res[0]}</div>`; } });
+      // chat dore : la main qui doit jouer
+      if (phase === "play" && hands[cur]) { const h = hands[cur]; const n = hands.filter((o) => o.spot === h.spot).length; const [x, y] = pos(h.spot, Math.max(0, h.cards.length - 1), h.sub, n); html += `<div class="bjcat" style="${pct(x, Math.max(30, y - 36))}"><img src="icon-192.png" alt=""><span>⬇</span></div>`; }
       // croupier
       dl.forEach((c, k) => { html += cardAt(c, 172 + k * 28, 40, 5 + k); });
       if (dl.length && !dl.some((c) => c.hole)) html += `<div class="bjsc" style="${pct(172 + dl.length * 28, 22)}">${score(dl)}</div>`;
       const total = bets.reduce((a, b) => a + b, 0);
       let ctrl = "";
-      if (phase === "bet") ctrl = `<div class="xchips">${[10, 25, 50, 100, 500].map((v) => `<div class="xchip ${v === chip ? "sel" : ""}" data-v="${v}" style="background:${CHIPC[v]}">${v}</div>`).join("")}</div>
+      if (phase === "bet") ctrl = `<div class="xchips">${CHIPS.map((v) => `<div class="xchip c${v} ${v === chip ? "sel" : ""}" data-v="${v}" style="background:${CHIPC[v]}">${v}</div>`).join("")}</div>
         <div class="xrow"><button class="xbtn" id="xclr" ${total ? "" : "disabled"}>Effacer</button><button class="xbtn" id="xsame" ${last ? "" : "disabled"}>Mise identique</button><button class="xbtn main" id="xdeal" ${total ? "" : "disabled"}>Distribuer</button></div>`;
       else if (phase === "play" && hands[cur]) { const h = hands[cur]; const two = h.cards.length === 2; const pair = two && val(h.cards[0]) === val(h.cards[1]) && hands.length < 10;
         ctrl = `<div class="xrow"><button class="xbtn main" id="xhit">Tirer</button><button class="xbtn" id="xst">Rester</button><button class="xbtn" id="xdb" ${two && bank >= h.bet ? "" : "disabled"}>Doubler</button><button class="xbtn" id="xsp" ${pair && bank >= h.bet ? "" : "disabled"}>Séparer</button><button class="xbtn" id="xsur" ${two && !h.split ? "" : "disabled"}>Abandonner</button></div>`; }
       else if (phase === "done") ctrl = `<div class="xrow"><button class="xbtn" id="xsame2">Mise identique</button><button class="xbtn main" id="xnew">Nouvelle donne</button></div>`;
-      A.innerHTML = `<div class="bjw">${html}</div><div class="xmsg">${msg}</div><div class="bjbank"><span>Jetons : <b>${bank}</b> 🪙</span><span>Mises : <b>${phase === "bet" ? total : hands.reduce((a, h) => a + h.bet, 0)}</b></span></div>${ctrl}`;
+      A.innerHTML = `<div class="bjw">${html}</div><div class="xmsg">${msg}</div><div class="bjbank"><span class="bjpurse"><i>🪙</i>Mes jetons : <b>${bank}</b></span><span class="bjpurse">Mises : <b>${phase === "bet" ? total : hands.reduce((a, h) => a + h.bet, 0)}</b></span></div>${ctrl}`;
       A.querySelectorAll(".xchip").forEach((c) => c.onclick = () => { chip = +c.dataset.v; render(); });
       A.querySelectorAll(".bjspot").forEach((s) => s.onclick = () => { if (phase !== "bet") return; const i = +s.dataset.s; if (bank < chip) { msg = "Pas assez de jetons pour ce jeton 😅"; return render(); } if (bets[i] + chip > 1000) { msg = "Mise max 1000 par main"; return render(); } bank -= chip; bets[i] += chip; save(); msg = `${bets.filter((b) => b).length} main(s) en jeu`; render(); });
       const on = (id, f) => { const e = A.querySelector(id); if (e) e.onclick = f; };
@@ -331,7 +355,7 @@ ${spots}</svg>`;
       on("#xdeal", deal); on("#xhit", hit); on("#xst", stand); on("#xdb", dbl); on("#xsp", split); on("#xsur", surrender);
       on("#xnew", () => { reset(); render(); });
     }
-    function reset() { hands = []; dl = []; bets = Array(7).fill(0); phase = "bet"; cur = -1; msg = bank < 10 ? "Plus assez de jetons : reviens demain pour tes 30 jetons gratuits 🪙" : "Touche une case pour miser (1 à 7 mains)"; }
+    function reset() { hands = []; dl = []; bets = Array(7).fill(0); phase = "bet"; cur = -1; msg = bank < 1 ? "Plus assez de jetons : reviens demain pour tes 30 jetons gratuits 🪙" : "Touche une case pour miser (1 à 7 mains)"; }
     async function deal() {
       last = bets.slice();
       // le croupier distribue de sa gauche (ta droite) vers sa droite
@@ -659,31 +683,79 @@ ${spots}</svg>`;
     const t0 = performance.now(); const step = (now) => { c.clearRect(0, 0, w, h); c.strokeStyle = "rgba(170,200,255,.6)"; c.lineWidth = 1.5; for (const p of D) { p.y += p.v; if (p.y > h) p.y = -20; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - 2, p.y + 14); c.stroke(); } if (now - t0 < dur) requestAnimationFrame(step); }; requestAnimationFrame(step);
   }
   const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+  const cst = document.createElement("style");
+  cst.textContent = `
+#xcel .pr{position:absolute;font-size:44px;line-height:1;pointer-events:none}
+#xcel .stage{position:relative;display:flex;align-items:center;justify-content:center;width:300px;height:190px}
+#xcel .xp{margin-top:8px;width:210px;font:800 15px Sora,system-ui,sans-serif;color:#fff;text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+#xcel .xp .xb{height:9px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:4px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#xcel .xp .xb b{display:block;height:100%;background:linear-gradient(90deg,#f2b52a,#ffd45c);transition:width 1s ease-out}
+#xcel .xp.dn .xb b{background:linear-gradient(90deg,#d9434f,#ff8a8a)}
+#xcel .vip{margin-top:6px;font:800 14px Sora,system-ui,sans-serif;color:#2a1d00;background:linear-gradient(135deg,#fff3c4,#e8c66a 40%,#b8862b);padding:5px 12px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.4);animation:xpop .4s both .5s}
+@keyframes xyarn{0%{transform:translate(-130px,40px) rotate(0)}60%{transform:translate(40px,-70px) rotate(400deg)}100%{transform:translate(112px,-8px) rotate(720deg) scale(.6)}}
+@keyframes xtarget{0%,70%{transform:scale(1)}80%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes xmarch{0%{transform:translateX(80px)}60%{transform:translateX(0)}75%{transform:translateX(0) rotate(0)}100%{transform:translateX(30px) rotate(90deg);opacity:.2}}
+@keyframes xfan{0%{transform:rotate(0) scale(.3);opacity:0}100%{opacity:1}}
+@keyframes xfloat{0%{transform:translateY(0);opacity:0}30%{opacity:1}100%{transform:translateY(-70px) translateX(20px);opacity:0}}
+@keyframes xdrop{0%{transform:translateY(-160px) rotate(-20deg)}70%{transform:translateY(0) rotate(5deg)}100%{transform:translateY(0) rotate(0)}}
+@keyframes xwave{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg)}}
+@keyframes xlift{0%,100%{transform:translateY(0)}50%{transform:translateY(-36px)}}
+@keyframes xflag{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+@keyframes xmelt{0%{transform:translateY(-40px) rotate(0)}60%{transform:translateY(50px) rotate(160deg)}100%{transform:translateY(50px) rotate(170deg) scaleY(.6)}}
+@keyframes xhide{0%{transform:translateY(0)}100%{transform:translateY(64px) scale(.8)}}
+@keyframes xbed{0%{transform:translateX(0) rotate(0)}100%{transform:translateX(0) rotate(-90deg) translateY(30px) scale(.8)}}
+@keyframes xbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+`;
+  document.head.appendChild(cst);
+  const P_ = (e, css, anim) => `<span class="pr" style="${css};${anim ? "animation:" + anim : ""}">${e}</span>`;
+  const ACES = `<span class="pr" style="left:198px;top:18px;font:800 16px Sora;color:#1b2333;animation:xfan .6s both .3s;display:flex;gap:2px">${["A♠", "A♥", "A♦", "A♣"].map((c, i) => `<i style="font-style:normal;background:#fff;border-radius:5px;padding:6px 3px;color:${i === 1 || i === 2 ? "#e0414b" : "#1b2333"};transform:rotate(${(i - 1.5) * 12}deg);box-shadow:0 2px 6px rgba(0,0,0,.4)">${c}</i>`).join("")}</span>`;
   const WIN = [
     { a: "xwink .9s", emo: "😉", txt: "Bien joué !", fx: "fw" },
-    { a: "xjump 1.1s", emo: "🎉", txt: "Bravo champion !", fx: "conf" },
+    { a: "xjump 1.1s", emo: "😸", txt: "Cha passe !", fx: "conf" },
     { a: "xzoom .8s", emo: "💰", txt: "Jackpot !", fx: "coins" },
     { a: "xspin .9s", emo: "🏆", txt: "Victoire !", fx: "fw" },
-    { a: "xdance .5s 3", emo: "😎", txt: "Trop fort !", fx: "conf" }
+    { a: "xdance .5s 3", emo: "😎", txt: "Trop fort !", fx: "conf" },
+    { a: "xwink .9s", emo: "😼", txt: "Dans le mille !", fx: "conf", props: P_("🎯", "right:6px;top:60px;font-size:54px", "xtarget 1.6s both") + P_("🧶", "left:20px;top:90px", "xyarn 1.3s cubic-bezier(.3,.6,.4,1) both") },
+    { a: "xzoom .8s", emo: "🛡️", txt: "Le chevalier aux 4 As !", fx: "fw", props: ACES + P_("⚔️", "left:58px;top:60px;font-size:40px", "xfan .5s both .2s") + `<span class="pr" style="right:-10px;top:120px;font-size:26px;animation:xmarch 2.2s both">💂💂💂💂</span>` },
+    { a: "xdrop .9s", emo: "👑", txt: "Sa Majesté le chat !", fx: "coins", props: P_("👑", "left:122px;top:-8px;font-size:52px", "xdrop .8s both .3s") },
+    { a: "xwave 1s 2", emo: "🏄", txt: "Sur la vague du succès !", fx: "conf", props: P_("🌊", "left:40px;top:140px;font-size:60px", "xwave 1s 2") + P_("🌊", "right:40px;top:140px;font-size:60px", "xwave 1s 2 .2s") },
+    { a: "xlift .7s 3", emo: "💪", txt: "Miaou-gnifique !", fx: "fw", props: P_("🏋️", "left:40px;top:70px", "xlift .7s 3") + P_("⭐", "right:30px;top:20px", "xfloat 1.4s infinite") }
   ];
   const LOSE = [
     { a: "xsad .8s", emo: "😿", txt: "Miaou…", fx: "" },
     { a: "xdroop 1s", emo: "🌧️", txt: "Miaou… dommage", fx: "rain" },
     { a: "xshrink 1s", emo: "💧", txt: "Miaou… la prochaine fois !", fx: "" },
     { a: "xfall 1s", emo: "🙀", txt: "Aïe, miaou…", fx: "" },
-    { a: "xshake .6s", emo: "😾", txt: "Miaou ! Revanche ?", fx: "grey" }
+    { a: "xshake .6s", emo: "😾", txt: "Miaou ! Revanche ?", fx: "grey" },
+    { a: "xbed 1.4s .6s", emo: "😴", txt: "Bon… je rentre me coucher", fx: "grey", props: P_("🛏️", "left:80px;top:120px;font-size:70px", "") + P_("💤", "right:60px;top:20px", "xfloat 1.6s infinite .8s") },
+    { a: "xsad .8s", emo: "🥲", txt: "Même ma glace est tombée…", fx: "", props: P_("🍦", "right:40px;top:40px", "xmelt 1.4s both .3s") },
+    { a: "xhide 1.2s .5s", emo: "📦", txt: "Je me cache dans mon carton…", fx: "", props: P_("📦", "left:96px;top:110px;font-size:96px;z-index:2", "") },
+    { a: "xdroop 1s", emo: "🏳️", txt: "Je me rends… pour cette fois !", fx: "grey", props: P_("🏳️", "right:46px;top:30px;font-size:54px", "xflag .6s 4") },
+    { a: "xshrink 1s", emo: "🥣", txt: "Pas de croquettes ce soir…", fx: "rain", props: P_("🥣", "left:120px;top:140px;font-size:50px", "xbob 1s 3") + P_("🧶", "left:30px;top:120px", "xbob 1.2s 2") }
   ];
-  function celebrate(win, tok, rocket) {
+  window.SC_ANIMS = { win: WIN.length, lose: LOSE.length };
+  function celebrate(win, tok, rocket, info) {
     if (document.getElementById("xcel")) document.getElementById("xcel").remove();
+    info = info || {};
     const box = document.createElement("div"); box.id = "xcel"; document.body.appendChild(box);
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const v = win ? rnd(WIN) : rnd(LOSE);
+    const list = win ? WIN : LOSE;
+    const v = info.anim != null && list[info.anim] ? list[info.anim] : rnd(list);
     const cv = document.createElement("canvas"); box.appendChild(cv);
     if (v.fx === "grey") { const g = document.createElement("div"); g.className = "grey"; box.appendChild(g); }
+    const stage = document.createElement("div"); stage.className = "stage"; box.appendChild(stage);
+    if (v.props) stage.insertAdjacentHTML("beforeend", reduce ? v.props.replace(/animation:[^;"]*/g, "") : v.props);
     const cat = document.createElement("div"); cat.className = "cat"; if (!reduce) cat.style.animation = v.a + " ease-out both"; if (!win) cat.style.filter = "saturate(.55) brightness(.9)";
-    cat.innerHTML = `<span class="emo">${v.emo}</span>`; box.appendChild(cat);
+    cat.innerHTML = `<span class="emo">${v.emo}</span>`; stage.appendChild(cat);
     const b = document.createElement("div"); b.className = "bub"; b.textContent = v.txt; box.appendChild(b);
     if (tok) { const t = document.createElement("div"); t.className = "tok"; t.textContent = `+${tok} jetons 🪙`; box.appendChild(t); }
+    if (info.vipBase) { const t = document.createElement("div"); t.className = "vip"; t.textContent = `⭐ VIP : +50 % de bonus → ${info.vipTok} jetons au lieu de ${info.vipBase}`; box.appendChild(t); }
+    if (info.xp) {
+      const x = document.createElement("div"); x.className = "xp" + (info.xp < 0 ? " dn" : "");
+      x.innerHTML = `<span>${info.xp > 0 ? "+" : "−"}${Math.abs(info.xp)} XP</span><div class="xb"><b style="width:${info.from}%"></b></div>`;
+      box.appendChild(x);
+      requestAnimationFrame(() => requestAnimationFrame(() => { const bb = x.querySelector("b"); if (bb) bb.style.width = info.to + "%"; }));
+    }
     if (!reduce) {
       if (v.fx === "fw") fireworks(cv, 2400);
       else if (v.fx === "conf") confetti(cv, 2400);
@@ -691,11 +763,11 @@ ${spots}</svg>`;
       else if (v.fx === "rain") rain(cv, 2400);
     }
     if (win) { fanfare(); if (tok) setTimeout(coinSnd, 500); } else sadTrombone();
-    let life = 2600;
+    let life = 2800;
     if (rocket) {
-      life = 4600;
+      life = 4800;
       setTimeout(() => {
-        cat.style.opacity = "0"; b.textContent = "To the moon ! 🚀 +10 jetons bonus"; b.style.animation = "xpop .35s both";
+        cat.style.opacity = "0"; stage.querySelectorAll(".pr").forEach((e) => e.remove()); b.textContent = "To the moon ! 🚀 +10 jetons bonus"; b.style.animation = "xpop .35s both";
         const r = document.createElement("div"); r.className = "rocket"; r.innerHTML = `<span class="cat"></span>🚀`; box.appendChild(r); rocketSnd();
         setTimeout(coinSnd, 1500);
       }, 2200);
@@ -709,18 +781,20 @@ ${spots}</svg>`;
     const core = C(); if (!core) return { xp: 0, tok: 0 };
     const P = core.P;
     P.games = (P.games || 0) + 1; if (win) P.wins = (P.wins || 0) + 1;
-    const before = core.level().i;
+    const L0 = core.level(), before = L0.i, from = Math.round(L0.x / L0.need * 100);
     let xp = win ? 60 : -20;
     const floor = floorXp(Math.max(P.lvlMax || 0, before));
     if (P.xp + xp < floor) xp = floor - P.xp;
     P.xp += xp;
-    let tok = win ? (team ? 18 : 20) : 0;
-    const rocket = win && Math.random() < 0.1;
+    let tok = win ? (team ? 18 : 20) : 0, vipBase = 0;
+    if (tok && window.EC_isVIP && window.EC_isVIP()) { vipBase = tok; tok = Math.round(tok * 1.5); }
+    const vipTok = tok, rocket = win && Math.random() < 0.1;
     if (rocket) tok += 10;
     P.tokens += tok;
     P.lvlMax = Math.max(P.lvlMax || 0, core.level().i);
     core.save();
-    celebrate(win, tok, rocket);
+    const L1 = core.level(), to = L1.i > before ? 100 : Math.round(L1.x / L1.need * 100);
+    celebrate(win, tok, rocket, { xp, from, to, vipBase, vipTok });
     return { xp, tok, rocket };
   };
   /* ---------- bonus par niveau ---------- */
@@ -737,7 +811,7 @@ ${spots}</svg>`;
     const html = window.SC_rulesData ? window.SC_rulesData(mode) : null;
     if (!html) return go();
     const ov = document.createElement("div"); ov.id = "xparch";
-    ov.innerHTML = `<div class="pp"><h2>📜 ${html.t}</h2><p>${html.r}</p><p style="font-weight:700;margin:10px 0 2px">Les astuces du chat</p>${html.tips.map((t) => `<div class="tip"><i></i><span>${t}</span></div>`).join("")}<label><input type="checkbox" id="xnoshow"> Ne plus afficher pour ce jeu</label><button id="xgo">C'est parti ! 🃏</button></div>`;
+    ov.innerHTML = `<div class="pp"><h2>📜 ${html.t}</h2><p>${html.r}</p><p style="font-weight:700;margin:10px 0 2px">Astuces du chat</p>${html.tips.map((t) => `<div class="tip"><i></i><span>${t}</span></div>`).join("")}<label><input type="checkbox" id="xnoshow"> Ne plus afficher pour ce jeu</label><button id="xgo">C'est parti ! 🃏</button></div>`;
     document.body.appendChild(ov);
     ov.querySelector("#xgo").onclick = () => { if (ov.querySelector("#xnoshow").checked) { seen[mode] = 1; try { localStorage.setItem("ec_rules_seen", JSON.stringify(seen)); } catch (e) {} } ov.remove(); go(); };
   };
@@ -804,7 +878,7 @@ ${spots}</svg>`;
   const wrapEnd = () => {
     if (!window.SC_END || window.SC_END._ec) return;
     const old = window.SC_END;
-    window.SC_END = function (win, team) { const b = realLvl(); const r = old.apply(this, arguments); const a = realLvl(); setTimeout(() => report(win), 1500); if (a > b) setTimeout(() => levelUp(a), 3200); return r; };
+    window.SC_END = function (win, team) { const b = realLvl(); const r = old.apply(this, arguments); const a = realLvl(); setTimeout(() => report(win), 1500); if (a > b) { setTimeout(() => levelUp(a), 3200); for (let n = b + 1; n <= a; n++) if (n % 5 === 0) setTimeout(() => { sync(true).then(() => rpc("alliance_announce", { p_kind: "level", p_val: n })).catch(() => {}); }, 2000); } return r; };
     window.SC_END._ec = 1;
   };
   wrapEnd(); setTimeout(wrapEnd, 2000);
@@ -841,7 +915,9 @@ ${spots}</svg>`;
   document.head.appendChild(css);
   const ov = document.createElement("div"); ov.id = "xon"; document.body.appendChild(ov);
   const close = () => { ov.classList.remove("on"); clearInterval(ov._iv); };
-  const show = (html) => { ov.innerHTML = `<div class="bx">${html}<button class="b" id="on_x">Fermer</button></div>`; ov.classList.add("on"); ov.querySelector("#on_x").onclick = () => { close(); try { core().home(); } catch (e) {} }; };
+  let inGame = false;
+  const goHome = () => { if (inGame) { inGame = false; return; } try { core().home(); } catch (e) {} };
+  const show = (html) => { ov.innerHTML = `<div class="bx">${html}<button class="b" id="on_x">Fermer</button></div>`; ov.classList.add("on"); ov.scrollTop = 0; ov.querySelector("#on_x").onclick = () => { close(); goHome(); }; };
   const avHTML = (p) => p && p.avatar ? `<img class="av" src="${esc(p.avatar)}" alt="">` : `<span class="av">${esc((p && p.name || "?")[0].toUpperCase())}</span>`;
 
   async function rankUI(tab) {
@@ -896,7 +972,7 @@ ${spots}</svg>`;
         const on = (id, f) => { const e = body.querySelector(id); if (e) e.onclick = f; };
         on("#on_join", async () => { if (C.P.tokens < 20) { alert("Il te faut 20 jetons"); return; } try { await rpc("tournament_join"); C.P.tokens -= 20; C.save(); rankUI("tour"); } catch (e) { alert("Inscription impossible : " + e.message); } });
         on("#on_leave", async () => { try { await rpc("tournament_leave"); C.P.tokens += 20; C.save(); rankUI("tour"); } catch (e) {} });
-        on("#on_claim", async () => { try { const n = await rpc("tournament_claim", { p_tid: pastMine.t.id }); if (n) { C.P.tokens += n; C.save(); } rankUI("tour"); } catch (e) {} });
+        on("#on_claim", async () => { try { const n = await rpc("tournament_claim", { p_tid: pastMine.t.id }); if (n) { C.P.tokens += n; C.save(); } if (pastMine.me.final_rank === 1 && pastMine.t.status === "done") rpc("alliance_announce", { p_kind: "tour", p_val: pastMine.t.id }).catch(() => {}); rankUI("tour"); } catch (e) {} });
         on("#on_play", () => playTour(t, regs, p));
         if (t && t.starts_at && Date.now() > Date.parse(t.starts_at) - 5000) {
           rpc("tournament_tick", { p_tid: t.id }).catch(() => {});
@@ -953,19 +1029,20 @@ ${spots}</svg>`;
       C.P.name = nm; C.save(); await sync(true); close(); C.home();
     };
   }
-  window.EC_ON = { uid: () => (sess && sess.uid) || (me && me.id) || null, sync, report, rankUI, league, me: () => me,
+  window.EC_ON = { uid: () => (sess && sess.uid) || (me && me.id) || null, sync, report, rankUI, league, me: () => me, rpc, get, esc, show, close, ov: () => ov,
     tourReport: async (tour, pids) => { try { await rpc("tournament_report", { p_tid: tour.tid, p_round: tour.round, p_tbl: tour.tbl, p_ranking: pids }); } catch (e) {} },
     profileUI };
 
   /* ---------- profil : pseudo, photo (niv. 3), noms des IA (niv. 10) ---------- */
-  function profileUI() {
+  function profileUI(fromGame) {
+    if (fromGame === true) inGame = true; else if (fromGame !== "keep") inGame = false;
     const C = core(), P = C.P, n = lvlN();
     const bots = P.aiNames || ["Sarah", "Camille", "Lucas", "Emma"];
     show(`<h2>👤 Mon profil</h2>
     <div style="text-align:center">${P.avatar ? `<img src="${esc(P.avatar)}" style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid #f3d27a">` : `<div style="width:88px;height:88px;border-radius:50%;margin:auto;background:#2b4a70;display:flex;align-items:center;justify-content:center;font-size:40px">🐱</div>`}</div>
     <h3>Pseudo</h3><input type="text" id="pf_n" maxlength="12" value="${esc(P.name || "")}" placeholder="Ton pseudo"><p class="note" id="pf_w" style="color:#ffb4a8"></p>
     <h3>🎨 Décor ${n < 5 ? "🔒 niveau 5" : ""}</h3>
-    <div class="dec">${(window.EC_DECORS || []).map((d) => { const ok = n >= d[2]; const on = C.theme() === d[0] || (d[0] === "night" && C.theme() === "night"); return `<button class="dc ${on ? "on" : ""} ${ok ? "" : "lk"}" data-dc="${d[0]}" ${ok ? "" : "disabled"}>${d[0] === "night" ? '<span class="nt">🌍</span>' : `<img src="bg/t_${d[0]}.jpg" alt="" loading="lazy">`}<span>${ok ? d[1] : "🔒 Niv. " + d[2]}</span></button>`; }).join("")}</div>
+    <div class="dec">${(window.EC_DECORS || []).map((d) => { const ok = n >= d[2] || !!(window.EC_isVIP && window.EC_isVIP()); const on = C.theme() === d[0] || (d[0] === "night" && C.theme() === "night"); return `<button class="dc ${on ? "on" : ""} ${ok ? "" : "lk"}" data-dc="${d[0]}" ${ok ? "" : "disabled"}>${d[0] === "night" ? '<span class="nt">🌍</span>' : `<img src="bg/t_${d[0]}.jpg" alt="" loading="lazy">`}<span>${ok ? d[1] : "🔒 Niv. " + d[2]}</span></button>`; }).join("")}</div>
     <p class="note">${n < 5 ? "Au niveau 5, tu choisis ton décor, puis tu en gagnes un nouveau à chaque niveau." : "Touche un décor pour l'appliquer."}</p>
     <h3 class="${n < 3 ? "lock" : ""}">Photo de profil ${n < 3 ? "🔒 niveau 3" : ""}</h3>
     ${n >= 3 ? `<input type="file" id="pf_f" accept="image/*" style="display:none"><button class="b" id="pf_pick">📷 Choisir une photo</button>${P.avatar ? '<button class="b" id="pf_del">Retirer la photo</button>' : ""}` : `<p class="note">Atteins le niveau 3 pour mettre ta photo.</p>`}
@@ -973,16 +1050,16 @@ ${spots}</svg>`;
     ${n >= 10 ? bots.map((b, i) => `<input type="text" class="pf_b" maxlength="10" value="${esc(b)}">`).join("") : `<p class="note">Au niveau 10, tu pourras renommer Sarah, Camille, Lucas et Emma.</p>`}
     <button class="b m" id="pf_ok">Enregistrer</button>`);
     const f = ov.querySelector("#pf_f");
-    if (f) { ov.querySelector("#pf_pick").onclick = () => f.click(); f.onchange = () => { const file = f.files[0]; if (!file) return; const img = new Image(); img.onload = () => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const g = cv.getContext("2d"); const s = Math.min(img.width, img.height); g.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 128, 128); P.avatar = cv.toDataURL("image/jpeg", 0.72); C.save(); URL.revokeObjectURL(img.src); profileUI(); }; img.src = URL.createObjectURL(file); }; }
-    ov.querySelectorAll("[data-dc]").forEach((b) => b.onclick = () => { C.setTheme(b.dataset.dc); profileUI(); });
-    const d = ov.querySelector("#pf_del"); if (d) d.onclick = () => { P.avatar = null; C.save(); profileUI(); };
+    if (f) { ov.querySelector("#pf_pick").onclick = () => f.click(); f.onchange = () => { const file = f.files[0]; if (!file) return; const img = new Image(); img.onload = () => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const g = cv.getContext("2d"); const s = Math.min(img.width, img.height); g.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 128, 128); P.avatar = cv.toDataURL("image/jpeg", 0.72); C.save(); URL.revokeObjectURL(img.src); profileUI("keep"); }; img.src = URL.createObjectURL(file); }; }
+    ov.querySelectorAll("[data-dc]").forEach((b) => b.onclick = () => { C.setTheme(b.dataset.dc); profileUI("keep"); });
+    const d = ov.querySelector("#pf_del"); if (d) d.onclick = () => { P.avatar = null; C.save(); profileUI("keep"); };
     ov.querySelector("#pf_ok").onclick = async () => {
       const nm = ov.querySelector("#pf_n").value.trim().slice(0, 12);
       if (nm && !/^[\p{L}\p{N} _.'-]{2,12}$/u.test(nm)) { ov.querySelector("#pf_w").textContent = "2 à 12 caractères : lettres, chiffres, espace, - _ . '"; return; }
       if (nm && nm !== P.name) { if (!(await nameFree(nm))) { const w = ov.querySelector("#pf_w"); w.textContent = `« ${nm} » est déjà pris, choisis-en un autre`; return; } P.name = nm; }
       const bs = [...ov.querySelectorAll(".pf_b")].map((x) => x.value.trim().slice(0, 10)).filter(Boolean);
       if (bs.length === 4) { P.aiNames = bs; C.setBots(bs); }
-      C.save(); await sync(true); close(); C.home();
+      C.save(); await sync(true); close(); goHome();
     };
   }
   setTimeout(() => { try { const C = core(); if (C && C.P.aiNames && lvlN() >= 10) C.setBots(C.P.aiNames); if (C && !C.P.name) welcomeUI(); else sync(false); } catch (e) {} }, 1500);

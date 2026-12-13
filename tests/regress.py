@@ -41,9 +41,59 @@ async def autoplay(pg, secs, hook=None):
                 except Exception: pass
                 break
 
+async def net_page(b, name, url):
+    ctx = await b.new_context(viewport={'width': 390, 'height': 844})
+    pg = await ctx.new_page(); pg._errs = []
+    pg.on('pageerror', lambda e: pg._errs.append(str(e)))
+    pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+    await pg.route('https://stocrptwvdqndbtknfae.supabase.co/**', lambda r: r.fulfill(status=503, body='{}'))
+    await pg.add_init_script('localStorage.setItem("atout_p",JSON.stringify({name:%s,tokens:500,xp:0,games:0,wins:0,bonus:"",lvlMax:0,eco:2}))' % json.dumps(name))
+    await pg.goto(url); await pg.wait_for_timeout(1500)
+    return pg
+
+async def net_open(pg, code, create):
+    await pg.click('#m_friends'); await pg.wait_for_timeout(800)
+    await pg.fill('#codeI', code); await pg.click('#m_create' if create else '#m_join')
+
+async def net_tests(b):
+    import subprocess, shutil, socket
+    node = shutil.which('node')
+    if not node:
+        check('tables en ligne : serveur de test (node absent)', False, 'node introuvable'); return
+    port = 8899
+    proc = subprocess.Popen([node, os.path.join(os.path.dirname(__file__), 'broker.js'), str(port)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    await asyncio.sleep(1.5)
+    if proc.poll() is not None:
+        check('tables en ligne : serveur de test', False, proc.stdout.read().decode()[:200]); return
+    try:
+        url = URL + '?broker=ws://127.0.0.1:%d' % port
+        A = await net_page(b, 'Hote', url); B = await net_page(b, 'Invite', url)
+        await net_open(A, 'ZZ99', True); await A.wait_for_timeout(4000)
+        await net_open(B, 'ZZ99', False); await B.wait_for_timeout(4000)
+        check('table entre amis : l\'invite est assis', 'Invite' in await A.inner_text('#modal'))
+        await A.click('#m_start'); await A.wait_for_timeout(4000)
+        check('table entre amis : la partie demarre chez l\'invite', await B.evaluate('window.SC_CORE.net().inGame'))
+        await B.context.close()
+        B2 = await net_page(b, 'Invite', url); await net_open(B2, 'ZZ99', False); await B2.wait_for_timeout(6000)
+        st = await B2.evaluate('[window.SC_CORE.net().inGame, window.SC_CORE.net().mySeat]')
+        check('joueur deconnecte : il peut revenir a sa place', st == [True, 2], st)
+        await A.click('#menuBtn'); await A.wait_for_timeout(300); await A.click('#m_quit'); await A.wait_for_timeout(9000)
+        check('hote parti en cours de partie : aucune erreur, accueil stable', not A._errs and await A.evaluate('document.querySelector("#modal").classList.contains("on")'), A._errs[:2])
+        await B2.context.close()
+        # meme code : une table fantome de moi-meme est remplacee
+        G = await net_page(b, 'Hote', url)
+        await net_open(G, 'QQ11', True); await G.wait_for_timeout(4000)
+        await net_open(A, 'QQ11', True); await A.wait_for_timeout(7000)
+        txt = await A.inner_text('#modal')
+        check('recreer une table avec le meme code', 'QQ11' in txt and 'déjà pris' not in txt, txt[:120])
+        check('ancienne table fermee', await G.evaluate('window.SC_CORE.net().role') == 'solo')
+        await G.context.close(); await A.context.close()
+    finally:
+        proc.kill()
+
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        b = await p.chromium.launch(**({'executable_path': os.environ['PW_CHROME']} if os.environ.get('PW_CHROME') else {}))
         # 1. chaque jeu se lance et tourne sans erreur JavaScript
         for mode in ['belote', 'contree', 'whist', 'barbu', 'tarot', 'president', 'cinqrois']:
             pg = await page(b); bad = []
@@ -109,9 +159,9 @@ async def main():
         await pg.wait_for_timeout(600)
         t = await pg.inner_text('#tokN')
         check('acces complet : jetons illimites', t.strip() == '\u221e', t)
-        await pg.evaluate('window.SC_CORE.setTheme("galaxie")'); await pg.wait_for_timeout(200)
-        bg = await pg.evaluate('getComputedStyle(document.body,"::after").backgroundImage')
-        check('acces complet : decor galaxie applique en plein ecran', 'bg/galaxie.jpg' in bg, bg)
+        await pg.evaluate('window.SC_CORE.setTheme("galaxie")'); await pg.wait_for_timeout(600)
+        bg = await pg.evaluate('getComputedStyle(document.getElementById("deco")).backgroundImage + "|" + getComputedStyle(document.getElementById("deco")).display')
+        check('acces complet : decor galaxie applique en plein ecran', 'bg/galaxie.jpg' in bg and bg.endswith('|block'), bg)
         await pg.click('#m_prof'); await pg.wait_for_timeout(500)
         lk = await pg.locator('#xon .dc.lk').count()
         check('acces complet : tous les decors debloques dans le profil', lk == 0 and await pg.locator('#xon .dc').count() == 12, lk)
@@ -127,6 +177,79 @@ async def main():
         pg = await page(b)
         v = await pg.evaluate('window.EC_VER || ""')
         check('mouchard d\'erreurs installe', bool(v), v); await pg.close()
+
+        # ===== 13/12/2026 =====
+        # 8. panneaux bleus (plus noirs) et cartes arrondies
+        pg = await page(b)
+        v = await pg.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--panel")')
+        check('panneaux bleus (plus noirs)', '26' in v and '112' in v, v)
+        await start(pg, 'belote'); await pg.wait_for_timeout(2500)
+        rad = await pg.evaluate('(()=>{const c=document.querySelector("#hand .card");if(!c)return 0;return parseFloat(getComputedStyle(c).borderTopLeftRadius)/c.offsetWidth})()')
+        check('cartes arrondies', rad >= 0.14, rad)
+        # 9. bouton de tri : ne cache ni le joueur de droite ni les cartes
+        ov = await pg.evaluate('(()=>{const b=document.querySelector("#sortB"),s=document.querySelector("#s1"),h=document.querySelector("#hand");if(!b)return "absent";const r=b.getBoundingClientRect(),q=s.getBoundingClientRect(),c=[...h.querySelectorAll(".card")].map(x=>x.getBoundingClientRect());const hit=(a,z)=>!(a.right<=z.left||a.left>=z.right||a.bottom<=z.top||a.top>=z.bottom);return (hit(r,q)?"joueur ":"")+(c.some(x=>hit(r,x))?"cartes":"")})()')
+        check('bouton de tri sans chevauchement', ov == '', ov)
+        # 10. le chat en haut a gauche ouvre le profil sans quitter la partie
+        await pg.click('header .logo'); await pg.wait_for_timeout(500)
+        okp = await pg.locator('#xon.on #pf_ok').count()
+        await pg.click('#on_x'); await pg.wait_for_timeout(400)
+        still = await pg.evaluate('document.querySelectorAll("#hand .card").length')
+        check('logo chat -> profil, la partie continue', okp == 1 and still > 0, (okp, still))
+        # 11. smileys : coeur + Yeah / Miam / Oups / Hahaha
+        await pg.evaluate('document.querySelector("#chatBtn").click()'); await pg.wait_for_timeout(300)
+        em = await pg.evaluate('[...document.querySelectorAll("#chat [data-e]")].map(b=>b.dataset.e).join(" ")')
+        check('smileys coeur, Yeah, Miam, Oups, Hahaha', all(x in em for x in ['❤', 'Yeah', 'Miam', 'Oups', 'Hahaha']), em)
+        # 12. menu pause : profil + confidentialite et contact
+        await pg.evaluate('document.querySelector("#chat").classList.remove("on")')
+        await pg.click('#menuBtn'); await pg.wait_for_timeout(300)
+        check('menu pause : profil + confidentialite', await pg.locator('#m_pf').count() == 1 and await pg.locator('#m_pv[href="privacy.html"]').count() == 1)
+        check('nouveautes sans erreur en partie', not pg._errs, pg._errs[:2]); await pg.close()
+        # 13. fin de partie : XP affichee, 10 animations de victoire et 10 de defaite
+        pg = await page(b)
+        n = await pg.evaluate('window.SC_ANIMS')
+        check('10 animations victoire + 10 defaite', n == {'win': 10, 'lose': 10}, n)
+        for w in (True, False):
+            for i in range(10):
+                await pg.evaluate(f'window.SC_celebrate({str(w).lower()}, 20, false, {{xp: 60, from: 10, to: 40, anim: {i}}})'); await pg.wait_for_timeout(120)
+        check('animations sans erreur', not pg._errs, pg._errs[:2])
+        await pg.evaluate('window.SC_END(true,false)'); await pg.wait_for_timeout(1100)
+        xp = await pg.inner_text('#xcel .xp') if await pg.locator('#xcel .xp').count() else ''
+        check('gain d\'XP affiche en fin de partie', '+60 XP' in xp, xp); await pg.close()
+        # 14. accueil : couronne des recompenses + amis / forum / alliance / VIP
+        pg = await page(b)
+        check('couronne en haut a droite', await pg.locator('#modal .ec-crown').count() == 1)
+        await pg.click('#ec_crown'); await pg.wait_for_timeout(300)
+        check('recompenses visibles', 'récompenses' in (await pg.inner_text('#xsoc')).lower()); await pg.click('#sc_x')
+        check('boutons amis, forum, alliance, VIP', await pg.locator('#ec_fr, #ec_fo, #ec_al, #ec_vp').count() == 4)
+        await pg.click('#ec_fo'); await pg.wait_for_timeout(300)
+        check('forum verrouille avant le niveau 3', 'niveau 3' in await pg.inner_text('#xsoc')); await pg.click('#sc_x')
+        await pg.click('#ec_vp'); await pg.wait_for_timeout(300); await pg.click('#vp_buy'); await pg.wait_for_timeout(300)
+        check('VIP jamais active sans paiement', not await pg.evaluate('window.EC_isVIP()') and 'Bientôt' in await pg.inner_text('#ectoast'))
+        check('bouton restaurer mes achats', await pg.locator('#vp_rest').count() == 1); await pg.click('#sc_x')
+        # 15. 2 parties gratuites par jour, puis 10 jetons
+        t0 = await pg.evaluate('window.SC_CORE.P.tokens')
+        r = await pg.evaluate('[window.EC_freeLeft(), window.EC_freeGame(), window.EC_freeGame(), window.EC_freeGame(), window.EC_freeLeft()]')
+        check('2 parties gratuites par jour', r == [2, True, True, False, 0], r)
+        check('signaler / masquer un joueur', await pg.evaluate('(()=>{localStorage.removeItem("ec_blocked");const a=window.EC_blocked("Toto");window.SC_CORE&&localStorage.setItem("ec_blocked",JSON.stringify(["Toto"]));return !a&&window.EC_blocked("toto")})()'))
+        check('accueil sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
+        # 16. blackjack casino : plein ecran, jetons 1 et 5, chat dore sur la main qui joue
+        pg = await page(b); await start(pg, 'blackjack')
+        chips = await pg.evaluate('[...document.querySelectorAll(".xchip")].map(c=>+c.dataset.v)')
+        check('blackjack : jetons de 1 et 5', 1 in chips and 5 in chips, chips)
+        check('blackjack : plein ecran', await pg.evaluate('document.querySelector("#xg").classList.contains("bjmode")'))
+        await pg.click('.xchip[data-v="5"]'); await pg.click('.bjspot[data-s="3"]'); await pg.click('#xdeal'); await pg.wait_for_timeout(2600)
+        cat = await pg.locator('.bjcat').count(); ph = await pg.locator('#xhit').count()
+        check('blackjack : chat dore sur la main qui joue', cat == 1 or ph == 0, (cat, ph))
+        gold = await pg.evaluate('getComputedStyle(document.querySelector("#xg .xbtn")).backgroundImage')
+        check('blackjack : boutons dores', 'gradient' in gold, gold[:60])
+        check('blackjack sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
+        # 17. iPhone : les decors et les nouveaux fichiers sont bien dans l'appli
+        sh = open(os.path.join(os.path.dirname(__file__), '..', 'ios-build.sh'), encoding='utf8').read()
+        check('iPhone : decors et social.js copies dans l\'appli', 'cp -R bg www/bg' in sh and 'social.js' in sh and 'privacy.html' in sh)
+        sw = open(os.path.join(os.path.dirname(__file__), '..', 'sw.js'), encoding='utf8').read()
+        check('mise a jour hors ligne : social.js en cache', 'social.js' in sw)
+        # 18. tables en ligne (serveur local) : retour d'un joueur, partie fantome, meme code
+        await net_tests(b)
         await b.close()
     print('\n' + ('TOUT EST OK' if not FAILS else f'{len(FAILS)} ECHEC(S) : ' + ', '.join(FAILS)))
     sys.exit(1 if FAILS else 0)

@@ -1,0 +1,415 @@
+/* EasyCards (13/12/2026) : amis, messages, invitations, forum, alliances, VIP, notation des joueurs,
+   récompenses (couronne), parties gratuites du jour, signaler / masquer un joueur. Serveur : supabase/2026-12-13_social.sql */
+(function () {
+  const C = () => window.SC_CORE, O = () => window.EC_ON;
+  const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+  const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const today = () => new Date().toISOString().slice(0, 10);
+  const DEV = () => { try { return !!C().dev(); } catch (e) { return false; } };
+  const lvl = () => { try { return DEV() ? 99 : C().level().n; } catch (e) { return 1; } };
+  const rpc = (fn, body) => O().rpc(fn, body);
+  const get = async (path) => (await O().get(path)).json();
+  const MODEN = { belote: "Belote", contree: "Contrée", whist: "Whist", barbu: "Barbu", tarot: "Tarot", president: "Président", cinqrois: "Rami Royal" };
+  const ERRTXT = (e) => /function|schema cache|404|PGRST/i.test(String(e && e.message || e)) ? "Cette fonction arrive avec la prochaine mise à jour du serveur. Réessaie un peu plus tard 🙂" : "Connexion impossible : vérifie ton internet et réessaie.";
+
+  /* ---------------- VIP ---------------- */
+  window.EC_isVIP = () => { try { const P = C().P; return DEV() || !!P.vipSrv; } catch (e) { return false; } };
+  if (!window.EC_buyVIP) window.EC_buyVIP = () => toast("Bientôt disponible : l'abonnement VIP arrive très vite ⭐");
+  if (!window.EC_restorePurchases) window.EC_restorePurchases = () => toast("Aucun achat à restaurer pour le moment");
+
+  /* ---------------- parties gratuites du jour ---------------- */
+  const FREE = () => (window.EC_isVIP() ? 3 : 2);
+  function dayFix(P) { if (P.freeDay !== today()) { P.freeDay = today(); P.freeUsed = 0; } }
+  window.EC_freeLeft = () => { const P = C() && C().P; if (!P) return 0; dayFix(P); return Math.max(0, FREE() - (P.freeUsed || 0)) + (P.freeBonus || 0); };
+  window.EC_freeGame = () => {
+    const P = C() && C().P; if (!P) return false; dayFix(P);
+    if ((P.freeUsed || 0) < FREE()) { P.freeUsed = (P.freeUsed || 0) + 1; C().save(); toast(`🎁 Partie gratuite (${Math.max(0, FREE() - P.freeUsed) + (P.freeBonus || 0)} restante${window.EC_freeLeft() > 1 ? "s" : ""} aujourd'hui)`); return true; }
+    if ((P.freeBonus || 0) > 0) { P.freeBonus--; C().save(); toast("🎁 Partie offerte par ton alliance !"); return true; }
+    return false;
+  };
+
+  /* ---------------- joueurs masqués ---------------- */
+  const blocked = () => LS("ec_blocked") || [];
+  window.EC_blocked = (name) => !!name && blocked().some((b) => b.toLowerCase() === String(name).toLowerCase());
+  function block(name) { const b = blocked(); if (!window.EC_blocked(name)) { b.push(String(name).slice(0, 20)); LS("ec_blocked", b); } toast(`${name} est masqué : tu ne verras plus ses messages`); }
+  function unblock(name) { LS("ec_blocked", blocked().filter((b) => b.toLowerCase() !== String(name).toLowerCase())); }
+  async function report(id, name, reason, ctx) {
+    try { if (!id && name) id = await rpc("player_by_name", { p_name: name }); await rpc("report_player", { p_target: id || null, p_name: name || "", p_reason: reason, p_context: String(ctx || "").slice(0, 500) }); toast("Merci, ton signalement a été envoyé à l'équipe EasyCards"); }
+    catch (e) { location.href = "mailto:a.baumann@hotmail.fr?subject=" + encodeURIComponent("Signalement EasyCards : " + (name || "")) + "&body=" + encodeURIComponent(reason + "\n" + (ctx || "")); }
+  }
+
+  /* ---------------- styles + fenêtre ---------------- */
+  const css = document.createElement("style");
+  css.textContent = `
+#xsoc{position:fixed;inset:0;z-index:10010;display:none;background:rgba(6,20,48,.72);backdrop-filter:blur(3px);color:#fff;font-family:Sora,system-ui,sans-serif;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 14px)}
+#xsoc.on{display:block}
+#xsoc .bx{max-width:480px;margin:0 auto;background:linear-gradient(#1e4675,#163a66);border:1px solid rgba(243,210,122,.5);border-radius:20px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#xsoc h2{margin:2px 0 10px;color:#f3d27a;font-size:20px;text-align:center}
+#xsoc h3{margin:14px 0 6px;font-size:15px;color:#ffe08a}
+#xsoc .b{border:0;border-radius:12px;padding:11px 14px;font:600 14px Sora,system-ui,sans-serif;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;width:100%;margin-top:8px}
+#xsoc .b.m{background:linear-gradient(#ffd45c,#f2b52a);color:#2a1d00}
+#xsoc .b.s{width:auto;margin:0;padding:7px 10px;font-size:13px}
+#xsoc .b:disabled{opacity:.4}
+#xsoc .note{font-size:12px;opacity:.8}
+#xsoc input[type=text],#xsoc textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;padding:10px;font:500 15px Sora,system-ui;margin-top:6px}
+#xsoc .row{display:flex;gap:6px;align-items:center}
+#xsoc .it{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.08);border-radius:14px;padding:8px 10px;margin-top:6px}
+#xsoc .it .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#xsoc .av{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#2b4a70;display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none;border:2px solid rgba(255,255,255,.3)}
+#xsoc .av.vip,.ecvip{border:3px solid transparent!important;background:linear-gradient(#2b4a70,#2b4a70) padding-box,linear-gradient(135deg,#fff3c4,#e8c66a 30%,#a87724 55%,#f6dc8e 80%,#b8862b) border-box!important;box-shadow:0 0 0 1px #6b4510,0 3px 8px rgba(0,0,0,.5),inset 0 2px 3px rgba(255,255,255,.4)}
+#xsoc .vb{display:inline-block;font:800 10px Sora;color:#2a1d00;background:linear-gradient(135deg,#fff3c4,#e8c66a,#b8862b);border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:middle;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(0,0,0,.5)}
+#xsoc .dot{width:10px;height:10px;border-radius:50%;background:#6b7a90;display:inline-block;flex:none}#xsoc .dot.on{background:#3ddc84;box-shadow:0 0 8px #3ddc84}
+#xsoc .msg{background:rgba(255,255,255,.1);border-radius:12px;padding:7px 10px;margin:6px 0;max-width:85%;word-wrap:break-word}
+#xsoc .msg.me{margin-left:auto;background:rgba(243,210,122,.25)}
+#xsoc .msg small{display:block;font-size:10px;opacity:.6}
+#xsoc .post{background:rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;margin-top:6px}
+#xsoc .post .hd{display:flex;justify-content:space-between;font-size:12px;opacity:.75;gap:6px}
+#xsoc .post .hd button{background:none;border:0;color:#fff;opacity:.8;cursor:pointer;font-size:13px}
+#xsoc .tp{cursor:pointer}
+#xsoc .tp.pin{background:rgba(243,210,122,.2);border:1px solid rgba(243,210,122,.5)}
+#xsoc .photos{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+#xsoc .photos img,#xsoc .photos .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}
+#xsoc .warn{color:#ffb4a8;font-size:13px;min-height:16px;margin-top:4px}
+#xsoc ul{margin:6px 0;padding-left:18px;line-height:1.55}
+.ec-crown{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;font-size:24px;line-height:44px;padding:0;
+ background:radial-gradient(circle at 35% 30%,#fff8dc,#e8c66a 45%,#8a5d16 100%);box-shadow:0 4px 12px rgba(0,0,0,.5),inset 0 -3px 4px rgba(0,0,0,.3),inset 0 2px 2px rgba(255,255,255,.7);z-index:3;animation:ecshine 2.4s ease-in-out infinite}
+@keyframes ecshine{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,.5),inset 0 -3px 4px rgba(0,0,0,.3),inset 0 2px 2px rgba(255,255,255,.7)}50%{box-shadow:0 0 18px rgba(255,212,92,.9),inset 0 -3px 4px rgba(0,0,0,.3),inset 0 2px 2px rgba(255,255,255,.7)}}
+.ec-soc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.ec-soc .btn{min-height:58px!important;padding:4px 2px!important;font-size:12px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;line-height:1.1}
+.ec-soc .btn b{font-size:20px}
+.ec-badge{position:absolute;top:2px;right:4px;min-width:18px;height:18px;border-radius:9px;background:#e0414b;color:#fff;font:800 11px/18px Sora;padding:0 4px;display:none}
+.ec-badge.on{display:block}
+.ec-free{text-align:center;font-size:13px;font-weight:600;margin:6px 0 0;color:#ffe08a}
+#ectoast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);z-index:100001;background:#163a66;color:#fff;border:1.5px solid #e8c66a;border-radius:14px;padding:9px 14px;font:600 14px Sora,system-ui;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:90vw;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
+#ectoast.on{opacity:1}
+#ecrate{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:10020;max-width:440px;margin:0 auto;background:linear-gradient(#1e4675,#163a66);border:1.5px solid #e8c66a;border-radius:18px;padding:12px;color:#fff;font-family:Sora,system-ui;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#ecrate .r{display:flex;align-items:center;gap:8px;margin-top:6px}#ecrate .r span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ecrate .st button{background:none;border:0;font-size:24px;padding:0 1px;cursor:pointer;filter:grayscale(1) brightness(.8)}#ecrate .st button.on{filter:none}
+#ecrate .tm{height:5px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:8px}#ecrate .tm b{display:block;height:100%;background:#ffd45c;width:100%;transition:width 10s linear}
+.logo.ecvip img{border-radius:9px}
+`;
+  document.head.appendChild(css);
+  const ov = document.createElement("div"); ov.id = "xsoc"; document.body.appendChild(ov);
+  const tst = document.createElement("div"); tst.id = "ectoast"; document.body.appendChild(tst);
+  function toast(t) { tst.textContent = t; tst.classList.add("on"); clearTimeout(tst._t); tst._t = setTimeout(() => tst.classList.remove("on"), 2600); }
+  window.EC_toast = toast;
+  let onClose = null;
+  function close() { ov.classList.remove("on"); ov.innerHTML = ""; const f = onClose; onClose = null; if (f) f(); refreshHome(); }
+  function show(html, back) {
+    ov.innerHTML = `<div class="bx">${html}<button class="b" id="sc_x">${back ? "← Retour" : "Fermer"}</button></div>`;
+    ov.classList.add("on"); ov.scrollTop = 0;
+    ov.querySelector("#sc_x").onclick = back || close;
+  }
+  const $o = (s) => ov.querySelector(s);
+  const on = (s, f) => { const e = $o(s); if (e) e.onclick = f; };
+  const av = (p, cls = "") => p && p.avatar ? `<img class="av ${p.vip ? "vip" : ""} ${cls}" src="${esc(p.avatar)}" alt="">` : `<span class="av ${p && p.vip ? "vip" : ""} ${cls}">${esc(((p && p.name) || "?")[0].toUpperCase())}</span>`;
+  const vb = (p) => p && p.vip ? `<span class="vb">VIP</span>` : "";
+  const ensureName = () => { const P = C().P; if (!P.name) { toast("Choisis d'abord ton pseudo dans ton profil"); return false; } return true; };
+  const when = (d) => { try { const x = new Date(d), n = Date.now() - x; if (n < 6e4) return "à l'instant"; if (n < 36e5) return `il y a ${Math.floor(n / 6e4)} min`; if (n < 864e5) return `il y a ${Math.floor(n / 36e5)} h`; return x.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); } catch (e) { return ""; } };
+
+  /* ---------------- couronne : récompenses ---------------- */
+  function rewardsUI() {
+    const Cc = C(); const L = Cc.level(); const vip = window.EC_isVIP();
+    const P = Cc.P; dayFix(P);
+    show(`<h2>👑 Mes récompenses</h2>
+      <div class="it"><img src="icon-192.png" style="width:46px;height:46px;border-radius:12px"><div style="flex:1"><b>${esc(L.name)}</b><div style="height:8px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px"><b style="display:block;height:100%;width:${Math.round(L.x / L.need * 100)}%;background:linear-gradient(90deg,#f2b52a,#ffd45c)"></b></div><div class="note">${L.x} / ${L.need} XP · +60 XP par victoire, −20 par défaite (un niveau gagné reste acquis). Les premiers niveaux vont vite, puis ça se mérite !</div></div></div>
+      <h3>🎁 Aujourd'hui</h3><ul><li>${window.EC_freeLeft()} partie${window.EC_freeLeft() > 1 ? "s" : ""} gratuite${window.EC_freeLeft() > 1 ? "s" : ""} restante${window.EC_freeLeft() > 1 ? "s" : ""} (${FREE()} par jour${vip ? " avec le VIP" : ""}${P.freeBonus ? `, dont ${P.freeBonus} offerte${P.freeBonus > 1 ? "s" : ""} par ton alliance` : ""})</li><li>30 jetons offerts chaque jour</li><li>Victoire : 20 jetons (18 en équipe)${vip ? " <b>+50 % VIP</b>" : ""}</li><li>🚀 1 chance sur 10 que le chat t'offre 10 jetons de plus</li></ul>
+      ${window.SC_perksHTML ? window.SC_perksHTML().replace("<h2>", "<h3>").replace("</h2>", "</h3>") : ""}
+      <h3>⭐ VIP ${vip ? "(actif)" : ""}</h3><p class="note">3 parties gratuites par jour au lieu de 2, +50 % de récompenses, tous les décors, écrire à tous les joueurs, voir toutes leurs photos et un logo doré.</p><button class="b m" id="rw_vip">${vip ? "Mon VIP" : "Découvrir le VIP · 1 €/mois"}</button>`);
+    on("#rw_vip", () => vipUI(rewardsUI));
+  }
+  window.EC_rewardsUI = rewardsUI;
+
+  /* ---------------- VIP ---------------- */
+  function vipUI(back) {
+    const vip = window.EC_isVIP();
+    show(`<h2>⭐ EasyCards VIP</h2><div style="text-align:center"><span class="av vip" style="width:84px;height:84px;font-size:38px;display:inline-flex">🐱</span><div style="margin-top:6px"><span class="vb" style="font-size:14px;padding:3px 10px">VIP</span></div></div>
+      <ul><li>🎁 <b>3 parties gratuites</b> par jour au lieu de 2</li><li>💬 Écrire à tous les joueurs, même sans être amis</li><li>📸 Voir les 5 photos de chaque joueur</li><li>🪙 <b>+50 %</b> sur toutes tes récompenses (ex. 30 jetons au lieu de 20)</li><li>🎨 Tous les décors, sans attendre les niveaux</li><li>👑 Ton logo en or avec le badge VIP</li></ul>
+      <p style="text-align:center;font-size:22px;font-weight:800;color:#ffe08a;margin:8px 0 0">1 € / mois</p><p class="note" style="text-align:center">Sans engagement, résiliable à tout moment depuis ton store.</p>
+      ${vip ? `<p style="text-align:center">✅ Ton VIP est actif. Merci !</p>` : `<button class="b m" id="vp_buy">Devenir VIP</button>`}
+      <button class="b" id="vp_rest">Restaurer mes achats</button>`, back ? () => back() : null);
+    on("#vp_buy", () => { try { window.EC_buyVIP(); } catch (e) { toast("Bientôt disponible"); } });
+    on("#vp_rest", () => { try { window.EC_restorePurchases(); } catch (e) {} });
+  }
+  window.EC_vipUI = vipUI;
+
+  /* ---------------- amis + messages ---------------- */
+  async function friendsUI() {
+    if (!ensureName()) return;
+    show(`<h2>👥 Mes amis</h2><p class="note" style="text-align:center">Chargement…</p>`);
+    let list;
+    try { await O().sync(false); list = await rpc("friends_list") || []; } catch (e) { show(`<h2>👥 Mes amis</h2><p>${ERRTXT(e)}</p>`); return; }
+    const host = C().hosting();
+    const inc = list.filter((f) => f.status !== "ok" && f.incoming), ok = list.filter((f) => f.status === "ok"), out = list.filter((f) => f.status !== "ok" && !f.incoming);
+    show(`<h2>👥 Mes amis</h2>
+      <div class="row"><input type="text" id="fr_n" maxlength="12" placeholder="Pseudo de ton ami"><button class="b m s" id="fr_add" style="margin-top:6px">Ajouter</button></div><div class="warn" id="fr_w"></div>
+      ${host ? `<p class="note">🎟️ Ta table ${esc(host.code)} est ouverte : touche « Inviter » à côté d'un ami en ligne.</p>` : `<p class="note">Pour inviter un ami à jouer : crée d'abord une table (Jouer en ligne ou entre amis), puis reviens ici.</p>`}
+      ${inc.length ? `<h3>Demandes reçues</h3>${inc.map((f) => `<div class="it">${av(f)}<span class="nm">${esc(f.name)}</span><button class="b m s" data-acc="${f.id}">Accepter</button><button class="b s" data-rm="${f.id}">✕</button></div>`).join("")}` : ""}
+      <h3>Amis (${ok.length})</h3>${ok.length ? ok.map((f) => `<div class="it">${av(f)}<span class="dot ${f.online ? "on" : ""}" title="${f.online ? "En ligne" : "Hors ligne"}"></span><span class="nm">${esc(f.name)}${vb(f)}<br><small class="note">Niv. ${f.level || 1} · ${f.online ? "en ligne" : "hors ligne"}</small></span>${host && f.online ? `<button class="b m s" data-inv="${f.id}">Inviter</button>` : ""}<button class="b s" data-msg="${f.id}" data-nm="${esc(f.name)}">💬</button><button class="b s" data-card="${f.id}">👤</button></div>`).join("") : `<p class="note">Ajoute tes amis avec leur pseudo pour voir quand ils sont en ligne, leur écrire et les inviter à ta table.</p>`}
+      ${out.length ? `<h3>En attente</h3>${out.map((f) => `<div class="it">${av(f)}<span class="nm">${esc(f.name)}</span><button class="b s" data-rm="${f.id}">Annuler</button></div>`).join("")}` : ""}
+      <button class="b" id="fr_inbox">📨 Mes messages</button>`);
+    on("#fr_add", async () => {
+      const n = $o("#fr_n").value.trim(), w = $o("#fr_w");
+      if (n.length < 2) { w.textContent = "Tape le pseudo de ton ami"; return; }
+      try { const r = await rpc("friend_request", { p_name: n }); w.textContent = { introuvable: `Aucun joueur « ${n} »`, toi: "C'est toi 😄", plein: "Liste d'amis pleine", ami: "Vous êtes maintenant amis 🎉", envoye: "Demande envoyée ✅" }[r] || "Demande envoyée"; if (r === "ami") setTimeout(friendsUI, 800); } catch (e) { w.textContent = ERRTXT(e); }
+    });
+    ov.querySelectorAll("[data-acc]").forEach((b) => b.onclick = async () => { try { await rpc("friend_accept", { p_id: b.dataset.acc }); } catch (e) {} friendsUI(); });
+    ov.querySelectorAll("[data-rm]").forEach((b) => b.onclick = async () => { try { await rpc("friend_remove", { p_id: b.dataset.rm }); } catch (e) {} friendsUI(); });
+    ov.querySelectorAll("[data-inv]").forEach((b) => b.onclick = async () => { const h = C().hosting(); if (!h) return; try { const r = await rpc("send_message", { p_to: b.dataset.inv, p_body: `${h.code}|${h.mode}`, p_kind: "invite" }); toast(r === "ok" ? "Invitation envoyée 🎟️" : "Invitation impossible"); } catch (e) { toast(ERRTXT(e)); } });
+    ov.querySelectorAll("[data-msg]").forEach((b) => b.onclick = () => chatUI(b.dataset.msg, b.dataset.nm, friendsUI));
+    ov.querySelectorAll("[data-card]").forEach((b) => b.onclick = () => cardUI(b.dataset.card, friendsUI));
+    on("#fr_inbox", () => inboxUI(friendsUI));
+  }
+  window.EC_friendsUI = friendsUI;
+
+  async function inboxUI(back) {
+    show(`<h2>📨 Mes messages</h2><p class="note">Chargement…</p>`, back);
+    let rows; try { rows = await rpc("inbox", {}) || []; } catch (e) { show(`<h2>📨 Mes messages</h2><p>${ERRTXT(e)}</p>`, back); return; }
+    const me = O().uid(); const conv = new Map();
+    rows.filter((m) => m.kind === "msg").forEach((m) => { const other = m.from_id === me ? m.to_id : m.from_id; if (!conv.has(other)) conv.set(other, { id: other, name: m.from_id === me ? null : m.from_name, last: m, unread: 0 }); const c = conv.get(other); if (!c.name && m.from_id !== me) c.name = m.from_name; if (m.to_id === me && !m.seen) c.unread++; });
+    const list = [...conv.values()].filter((c) => !window.EC_blocked(c.name));
+    for (const c of list) if (!c.name) { try { const card = await rpc("player_card", { p_id: c.id }); c.name = card && card.name || "?"; } catch (e) { c.name = "?"; } }
+    show(`<h2>📨 Mes messages</h2>${list.length ? list.map((c) => `<div class="it tp" data-cv="${c.id}" data-nm="${esc(c.name)}"><span class="av">${esc((c.name || "?")[0].toUpperCase())}</span><span class="nm"><b>${esc(c.name)}</b>${c.unread ? ` <span class="ec-badge on" style="position:static;display:inline-block">${c.unread}</span>` : ""}<br><small class="note">${esc(C().mask(c.last.body)).slice(0, 60)}</small></span><small class="note">${when(c.last.created_at)}</small></div>`).join("") : `<p class="note">Aucun message pour l'instant.</p>`}`, back);
+    ov.querySelectorAll("[data-cv]").forEach((b) => b.onclick = () => chatUI(b.dataset.cv, b.dataset.nm, () => inboxUI(back)));
+  }
+
+  async function chatUI(id, name, back) {
+    show(`<h2>💬 ${esc(name)}</h2><p class="note">Chargement…</p>`, back);
+    let rows; try { rows = (await rpc("inbox", { p_with: id }) || []).filter((m) => m.kind === "msg").reverse(); } catch (e) { show(`<h2>💬 ${esc(name)}</h2><p>${ERRTXT(e)}</p>`, back); return; }
+    const me = O().uid(); const hidden = window.EC_blocked(name);
+    show(`<h2>💬 ${esc(name)}</h2><div id="cv_l" style="max-height:48vh;overflow:auto">${hidden ? `<p class="note">Tu as masqué ce joueur. <button class="b s" id="cv_unb">Ne plus masquer</button></p>` : rows.length ? rows.map((m) => `<div class="msg ${m.from_id === me ? "me" : ""}">${esc(C().mask(m.body))}<small>${when(m.created_at)}</small></div>`).join("") : `<p class="note">Écris le premier message 🙂</p>`}</div>
+      <div class="row"><input type="text" id="cv_t" maxlength="300" placeholder="Ton message"><button class="b m s" id="cv_s" style="margin-top:6px">Envoyer</button></div><div class="warn" id="cv_w"></div>
+      <div class="row" style="margin-top:6px"><button class="b s" id="cv_blk">🚫 Masquer</button><button class="b s" id="cv_rep">⚑ Signaler</button><button class="b s" id="cv_card">👤 Profil</button></div>`, back);
+    const l = $o("#cv_l"); if (l) l.scrollTop = l.scrollHeight;
+    on("#cv_unb", () => { unblock(name); chatUI(id, name, back); });
+    on("#cv_blk", () => { block(name); chatUI(id, name, back); });
+    on("#cv_rep", () => report(id, name, "message", rows.slice(-5).map((m) => m.body).join(" / ")));
+    on("#cv_card", () => cardUI(id, () => chatUI(id, name, back)));
+    const send = async () => {
+      const t = $o("#cv_t").value.trim(), w = $o("#cv_w"); if (!t) return;
+      if (C().isBad(t)) { w.textContent = "Message refusé : pas d'insultes ni de menaces 🙂"; return; }
+      try { const r = await rpc("send_message", { p_to: id, p_body: t, p_kind: "msg" }); if (r === "ok") chatUI(id, name, back); else w.textContent = { filtre: "Message refusé : pas d'insultes ni de menaces 🙂", pas_ami: "Vous devez être amis pour vous écrire (ou être VIP ⭐)", trop: "Doucement ! Réessaie dans une minute", longueur: "300 caractères maximum" }[r] || "Envoi impossible"; } catch (e) { w.textContent = ERRTXT(e); }
+    };
+    on("#cv_s", send); const inp = $o("#cv_t"); if (inp) inp.onkeydown = (e) => { if (e.key === "Enter") send(); };
+  }
+
+  /* ---------------- fiche joueur ---------------- */
+  async function cardUI(id, back, nameHint) {
+    show(`<h2>👤 ${esc(nameHint || "Joueur")}</h2><p class="note">Chargement…</p>`, back);
+    let p;
+    try { if (!id && nameHint) id = await rpc("player_by_name", { p_name: nameHint }); p = id ? await rpc("player_card", { p_id: id }) : null; } catch (e) { p = null; if (!nameHint) { show(`<h2>👤 Joueur</h2><p>${ERRTXT(e)}</p>`, back); return; } }
+    const name = (p && p.name) || nameHint || "Joueur"; const me = O().uid();
+    const photos = p && p.photos ? (Array.isArray(p.photos) ? p.photos : [p.photos]).filter(Boolean) : [];
+    show(`<h2>👤 ${esc(name)}${vb(p)}</h2>${p ? `<div style="text-align:center">${av(p, "big").replace('class="av', 'style="width:84px;height:84px;font-size:36px" class="av')}</div>
+      <p style="text-align:center">Niveau ${p.level || 1} · ${p.rating || 1000} pts ${p.online ? "· <span style='color:#3ddc84'>en ligne</span>" : ""}<br>${p.stars ? `⭐ ${p.stars} / 5 (${p.stars_n} avis)` : "Pas encore noté"}${p.alliance ? `<br>🛡️ Alliance ${esc(p.alliance)}` : ""}</p>
+      ${photos.length ? `<h3>Photos</h3><div class="photos">${photos.map((x) => `<img src="${esc(x)}" alt="">`).join("")}</div>${p.nphotos > photos.length ? `<p class="note">⭐ Les VIP voient ses ${p.nphotos} photos.</p>` : ""}` : ""}` : `<p class="note">Ce joueur n'a pas encore de profil en ligne.</p>`}
+      ${p && p.id !== me ? `<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="b s" id="cd_add">➕ Ami</button><button class="b s" id="cd_msg">💬 Écrire</button><button class="b s" id="cd_blk">🚫 ${window.EC_blocked(name) ? "Ne plus masquer" : "Masquer"}</button><button class="b s" id="cd_rep">⚑ Signaler</button></div>` : ""}
+      ${!p && nameHint ? `<div class="row" style="margin-top:8px"><button class="b s" id="cd_blk">🚫 ${window.EC_blocked(name) ? "Ne plus masquer" : "Masquer"}</button><button class="b s" id="cd_rep">⚑ Signaler</button></div>` : ""}`, back);
+    on("#cd_add", async () => { try { const r = await rpc("friend_request", { p_name: name }); toast(r === "ami" ? "Vous êtes amis 🎉" : r === "envoye" ? "Demande d'ami envoyée ✅" : "Demande impossible"); } catch (e) { toast(ERRTXT(e)); } });
+    on("#cd_msg", () => chatUI(p.id, name, () => cardUI(id, back)));
+    on("#cd_blk", () => { if (window.EC_blocked(name)) unblock(name); else block(name); cardUI(id, back, nameHint); });
+    on("#cd_rep", () => { const r = prompt(`Pourquoi signaler ${name} ? (insultes, triche, photo choquante…)`, "insultes"); if (r != null) report(p && p.id, name, r.slice(0, 60) || "signalement", "fiche joueur"); });
+  }
+  window.EC_cardUI = cardUI;
+
+  /* ---------------- forum (niveau 3) ---------------- */
+  async function forumUI() {
+    if (lvl() < 3) { show(`<h2>💬 Forum</h2><p style="text-align:center">🔒 Le forum s'ouvre au <b>niveau 3</b>.</p><p class="note" style="text-align:center">Joue encore quelques parties : le chat t'attend ! 😺</p>`); return; }
+    if (!ensureName()) return;
+    show(`<h2>💬 Forum</h2><p class="note">Chargement…</p>`);
+    let tps; try { tps = await get("forum_topics?select=id,title,author_name,pinned,last_at,n_posts&order=pinned.desc,last_at.desc&limit=60"); } catch (e) { show(`<h2>💬 Forum</h2><p>${ERRTXT(e)}</p>`); return; }
+    tps = tps.filter((t) => t.pinned || !window.EC_blocked(t.author_name));
+    show(`<h2>💬 Forum EasyCards</h2><button class="b m" id="fo_new">✏️ Nouveau sujet</button>
+      ${tps.map((t) => `<div class="it tp ${t.pinned ? "pin" : ""}" data-t="${t.id}"><span style="font-size:22px">${t.pinned ? "📌" : "💬"}</span><span class="nm"><b>${esc(C().mask(t.title))}</b><br><small class="note">${esc(t.author_name)} · ${t.n_posts} message${t.n_posts > 1 ? "s" : ""} · ${when(t.last_at)}</small></span></div>`).join("")}
+      <p class="note" style="margin-top:10px">Les insultes et menaces sont supprimées automatiquement. Touche ⚑ pour signaler un message.</p>`);
+    on("#fo_new", newTopicUI);
+    ov.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => topicUI(+b.dataset.t));
+  }
+  window.EC_forumUI = forumUI;
+  function newTopicUI() {
+    show(`<h2>✏️ Nouveau sujet</h2><input type="text" id="nt_t" maxlength="80" placeholder="Titre"><textarea id="nt_b" rows="5" maxlength="1000" placeholder="Ton message"></textarea><div class="warn" id="nt_w"></div><button class="b m" id="nt_ok">Publier</button>`, forumUI);
+    on("#nt_ok", async () => {
+      const t = $o("#nt_t").value.trim(), b = $o("#nt_b").value.trim(), w = $o("#nt_w");
+      if (t.length < 3 || b.length < 2) { w.textContent = "Écris un titre et un message"; return; }
+      if (C().isBad(t) || C().isBad(b)) { w.textContent = "Message refusé : pas d'insultes ni de menaces 🙂"; return; }
+      try { const r = await rpc("forum_new_topic", { p_title: t, p_body: b }); if (r === "ok") forumUI(); else w.textContent = { filtre: "Message refusé : pas d'insultes ni de menaces 🙂", niveau: "Le forum s'ouvre au niveau 3", trop: "Tu as déjà créé 3 sujets cette heure-ci", longueur: "Titre de 3 à 80 caractères, message jusqu'à 1000" }[r] || "Publication impossible"; } catch (e) { w.textContent = ERRTXT(e); }
+    });
+  }
+  async function topicUI(id) {
+    show(`<h2>💬 Sujet</h2><p class="note">Chargement…</p>`, forumUI);
+    let t, ps; try { t = (await get(`forum_topics?select=id,title,pinned&id=eq.${+id}`))[0]; ps = await get(`forum_posts?select=id,author,author_name,body,created_at&topic_id=eq.${+id}&order=id.asc&limit=300`); } catch (e) { show(`<h2>💬 Sujet</h2><p>${ERRTXT(e)}</p>`, forumUI); return; }
+    if (!t) { forumUI(); return; }
+    const me = O().uid(); const vis = ps.filter((p) => !p.author || !window.EC_blocked(p.author_name));
+    show(`<h2>${t.pinned ? "📌 " : ""}${esc(C().mask(t.title))}</h2>${vis.map((p) => `<div class="post"><div class="hd"><span><b>${esc(p.author_name)}</b> · ${when(p.created_at)}</span>${p.author && p.author !== me ? `<span><button data-blk="${esc(p.author_name)}" title="Masquer ce joueur">🚫</button><button data-rep="${p.id}" title="Signaler">⚑</button></span>` : ""}</div><div style="white-space:pre-wrap;word-wrap:break-word">${esc(C().mask(p.body))}</div></div>`).join("")}
+      <textarea id="tp_b" rows="3" maxlength="1000" placeholder="Ta réponse"></textarea><div class="warn" id="tp_w"></div><button class="b m" id="tp_ok">Répondre</button>`, forumUI);
+    ov.querySelectorAll("[data-blk]").forEach((b) => b.onclick = () => { block(b.dataset.blk); topicUI(id); });
+    ov.querySelectorAll("[data-rep]").forEach((b) => b.onclick = () => { const p = ps.find((x) => String(x.id) === b.dataset.rep); if (p) report(p.author, p.author_name, "message du forum", p.body); });
+    on("#tp_ok", async () => {
+      const b = $o("#tp_b").value.trim(), w = $o("#tp_w"); if (b.length < 2) return;
+      if (C().isBad(b)) { w.textContent = "Message refusé : pas d'insultes ni de menaces 🙂"; return; }
+      try { const r = await rpc("forum_post", { p_topic: id, p_body: b }); if (r === "ok") topicUI(id); else w.textContent = { filtre: "Message refusé : pas d'insultes ni de menaces 🙂", trop: "Doucement ! Réessaie dans une minute", niveau: "Le forum s'ouvre au niveau 3" }[r] || "Publication impossible"; } catch (e) { w.textContent = ERRTXT(e); }
+    });
+  }
+
+  /* ---------------- alliances (10 joueurs, un CEO) ---------------- */
+  async function allianceUI() {
+    if (!ensureName()) return;
+    show(`<h2>🛡️ Alliance</h2><p class="note">Chargement…</p>`);
+    let a; try { await O().sync(false); a = await rpc("alliance_info"); } catch (e) { show(`<h2>🛡️ Alliance</h2><p>${ERRTXT(e)}</p>`); return; }
+    const me = O().uid();
+    const rule = `<p class="note">Quand un membre gagne un tournoi ou atteint le niveau 5, 10, 15…, <b>tous les autres membres gagnent une partie gratuite</b> 🎁</p>`;
+    if (!a) {
+      show(`<h2>🛡️ Alliance</h2><p>Rejoins une alliance de 10 joueurs maximum, ou crée la tienne et deviens son CEO 👑.</p>${rule}<h3>Créer mon alliance</h3><input type="text" id="al_n" maxlength="20" placeholder="Nom de l'alliance"><div class="warn" id="al_w"></div><button class="b m" id="al_c">Créer</button><p class="note">Pour en rejoindre une, demande à son CEO de t'inviter avec ton pseudo.</p>`);
+      on("#al_c", async () => { const n = $o("#al_n").value.trim(), w = $o("#al_w"); if (C().isBad(n)) { w.textContent = "Nom refusé"; return; } try { const r = await rpc("alliance_create", { p_name: n }); if (r === "ok") allianceUI(); else w.textContent = { nom: "3 à 20 caractères, lettres et chiffres", pris: "Ce nom est déjà pris", deja: "Tu es déjà dans une alliance" }[r] || "Création impossible"; } catch (e) { w.textContent = ERRTXT(e); } });
+      return;
+    }
+    const ceo = a.ceo === me; const ms = a.members || [];
+    show(`<h2>🛡️ ${esc(a.name)}</h2><p class="note" style="text-align:center">${ms.length} / 10 membres</p>${rule}
+      ${ms.map((m) => `<div class="it">${av(m)}<span class="dot ${m.online ? "on" : ""}"></span><span class="nm">${m.id === a.ceo ? "👑 " : ""}${esc(m.name)}${m.id === me ? " (toi)" : ""}<br><small class="note">Niv. ${m.level || 1}</small></span>${m.id !== me ? `<button class="b s" data-msg="${m.id}" data-nm="${esc(m.name)}">💬</button>` : ""}${ceo && m.id !== me ? `<button class="b s" data-kick="${m.id}" data-nm="${esc(m.name)}">Retirer</button>` : ""}</div>`).join("")}
+      ${ceo ? `<h3>👑 Recruter (tu es le CEO)</h3><div class="row"><input type="text" id="al_i" maxlength="12" placeholder="Pseudo du joueur"><button class="b m s" id="al_inv" style="margin-top:6px">Inviter</button></div><div class="warn" id="al_w"></div>` : ""}
+      <button class="b" id="al_q">Quitter l'alliance</button>`);
+    ov.querySelectorAll("[data-msg]").forEach((b) => b.onclick = () => chatUI(b.dataset.msg, b.dataset.nm, allianceUI));
+    ov.querySelectorAll("[data-kick]").forEach((b) => b.onclick = async () => { if (!confirm(`Retirer ${b.dataset.nm} de l'alliance ?`)) return; try { await rpc("alliance_kick", { p_id: b.dataset.kick }); } catch (e) {} allianceUI(); });
+    on("#al_inv", async () => { const n = $o("#al_i").value.trim(), w = $o("#al_w"); try { const r = await rpc("alliance_invite", { p_name: n }); w.textContent = { ok: "Invitation envoyée ✅", plein: "L'alliance est complète (10 joueurs)", introuvable: `Aucun joueur « ${n} »`, deja: "Ce joueur est déjà dans une alliance" }[r] || "Invitation impossible"; } catch (e) { w.textContent = ERRTXT(e); } });
+    on("#al_q", async () => { if (!confirm("Quitter l'alliance ?")) return; try { await rpc("alliance_leave"); } catch (e) {} allianceUI(); });
+  }
+  window.EC_allianceUI = allianceUI;
+
+  /* ---------------- fenêtres surgissantes (invitations, alliance) ---------------- */
+  function pop(html, btns) {
+    const el = document.createElement("div"); el.id = "xlvl";
+    el.innerHTML = `<div class="lv"><img src="icon-512.png" alt="">${html}<div class="rw">${btns.map((b, i) => `<button class="b ${i === 0 ? "m" : ""}" data-i="${i}">${b[0]}</button>`).join("")}</div></div>`;
+    document.body.appendChild(el);
+    el.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => { el.remove(); const f = btns[+b.dataset.i][1]; if (f) f(); });
+  }
+  window.EC_pop = pop;
+  const inGame = () => { try { const N = C().net(), G = C().G(); const m = document.querySelector("#modal"); return (N && N.inGame) || (G && G.hands && !(m && m.classList.contains("on"))); } catch (e) { return false; } };
+  let polling = false, unread = 0;
+  async function poll() {
+    if (polling || document.hidden || !O() || !C() || !C().P.name) return;
+    polling = true;
+    try {
+      const h = await rpc("heartbeat");
+      if (h) {
+        const P = C().P; const was = !!P.vipSrv; P.vipSrv = !!h.vip; if (was !== P.vipSrv) C().save();
+        unread = h.unread || 0; refreshHome();
+        if (unread) {
+          const rows = await rpc("inbox", {}) || []; const me = O().uid(); let last = LS("ec_msg_last") || 0;
+          const fresh = rows.filter((m) => m.to_id === me && m.id > last).reverse();
+          for (const m of fresh) {
+            last = Math.max(last, m.id);
+            if (window.EC_blocked(m.from_name)) continue;
+            const age = Date.now() - Date.parse(m.created_at);
+            if (m.kind === "invite" && age < 6e5 && !inGame()) {
+              const [code, mode] = String(m.body).split("|");
+              pop(`<h2>🎟️ Invitation</h2><p><b>${esc(m.from_name)}</b> t'invite à sa table de ${esc(MODEN[mode] || "cartes")} (code ${esc(code)}).</p>`, [["Rejoindre", () => { close(); C().join(code, mode); }], ["Plus tard", null]]);
+            } else if (m.kind === "alliance") {
+              pop(`<h2>🛡️ Alliance</h2><p><b>${esc(m.from_name)}</b> t'invite dans son alliance.</p>`, [["Rejoindre", async () => { try { const r = await rpc("alliance_join", { p_aid: +m.body }); toast(r === "ok" ? "Bienvenue dans l'alliance 🛡️" : r === "plein" ? "L'alliance est complète" : r === "deja" ? "Tu es déjà dans une alliance" : "Invitation expirée"); } catch (e) {} }], ["Non merci", null]]);
+            } else if (m.kind === "friend") {
+              pop(`<h2>👥 Demande d'ami</h2><p><b>${esc(m.from_name)}</b> veut devenir ton ami.</p>`, [["Accepter", async () => { try { await rpc("friend_accept", { p_id: m.from_id }); toast("Vous êtes amis 🎉"); } catch (e) {} }], ["Plus tard", null]]);
+            } else if (m.kind === "msg" && !inGame()) toast(`💬 Nouveau message de ${m.from_name}`);
+          }
+          LS("ec_msg_last", last);
+        }
+        if (h.aid) {
+          const since = LS("ec_ev_last") || 0;
+          const evs = await rpc("alliance_events_since", { p_since: since }) || [];
+          let mx = since;
+          for (const e of evs) {
+            mx = Math.max(mx, e.id); const P = C().P; P.freeBonus = (P.freeBonus || 0) + 1; C().save();
+            pop(`<h2>Bravo ! 🎁</h2><p>Tu as gagné <b>une partie gratuite</b> car <b>${esc(e.name)}</b> de ton alliance ${e.kind === "tour" ? "a gagné un tournoi 🏆" : `a atteint le niveau ${e.val} ⭐`} !</p>`, [["Super !", null]]);
+          }
+          if (mx !== since) LS("ec_ev_last", mx);
+        }
+      }
+    } catch (e) {}
+    polling = false;
+  }
+  setTimeout(poll, 4000); setInterval(poll, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(poll, 800); });
+
+  /* ---------------- accueil : couronne + boutons ---------------- */
+  function refreshHome() {
+    const bd = document.getElementById("ec_unread"); if (bd) { bd.textContent = unread; bd.classList.toggle("on", unread > 0); }
+    const fr = document.getElementById("ec_freeL"); if (fr) { const n = window.EC_freeLeft(); fr.textContent = DEV() ? "♾️ Accès complet" : n ? `🎁 ${n} partie${n > 1 ? "s" : ""} gratuite${n > 1 ? "s" : ""} aujourd'hui` : ""; }
+    const lg = document.querySelector("header .logo"); if (lg) lg.classList.toggle("ecvip", window.EC_isVIP());
+  }
+  function decorate() {
+    const M = document.getElementById("modal"); if (!M || !M.classList.contains("on")) return;
+    const box = M.querySelector(".box"); const go = M.querySelector("#m_go"), pf = M.querySelector("#m_prof");
+    if (!box || !go || !pf || box.querySelector(".ec-crown")) return;
+    box.style.position = "relative";
+    const cr = document.createElement("button"); cr.className = "ec-crown"; cr.id = "ec_crown"; cr.setAttribute("aria-label", "Mes récompenses"); cr.textContent = "👑"; cr.onclick = rewardsUI; box.prepend(cr);
+    const fr = document.createElement("p"); fr.className = "ec-free"; fr.id = "ec_freeL"; go.after(fr);
+    const g = document.createElement("div"); g.className = "ec-soc";
+    g.innerHTML = `<button class="btn" id="ec_fr"><b>👥</b>Amis<span class="ec-badge" id="ec_unread"></span></button><button class="btn" id="ec_fo"><b>💬</b>Forum${lvl() < 3 ? " 🔒" : ""}</button><button class="btn" id="ec_al"><b>🛡️</b>Alliance</button><button class="btn" id="ec_vp"><b>⭐</b>VIP</button>`;
+    pf.parentElement.after(g);
+    g.querySelector("#ec_fr").onclick = friendsUI; g.querySelector("#ec_fo").onclick = forumUI; g.querySelector("#ec_al").onclick = allianceUI; g.querySelector("#ec_vp").onclick = () => vipUI();
+    const pv = document.createElement("a"); pv.href = "privacy.html"; pv.target = "_blank"; pv.rel = "noopener"; pv.id = "ec_priv"; pv.textContent = "Confidentialité et contact"; pv.style.cssText = "display:block;text-align:center;font-size:12px;color:inherit;opacity:.7;margin-top:10px"; box.appendChild(pv);
+    refreshHome();
+  }
+  const mo = new MutationObserver(() => decorate());
+  const startObs = () => { const M = document.getElementById("modal"); if (M) { mo.observe(M, { childList: true, subtree: false, attributes: true, attributeFilter: ["class"] }); decorate(); } else setTimeout(startObs, 300); };
+  startObs();
+
+  /* ---------------- en partie : le chat en haut à gauche ouvre le profil ; toucher un joueur ouvre sa fiche ---------------- */
+  const hookLogo = () => { const lg = document.querySelector("header .logo"); if (!lg) return setTimeout(hookLogo, 300); lg.style.cursor = "pointer"; lg.setAttribute("role", "button"); lg.setAttribute("aria-label", "Mon profil"); lg.onclick = () => { if (O() && O().profileUI) O().profileUI(inGame()); }; };
+  hookLogo();
+  document.addEventListener("click", (e) => {
+    const seat = e.target.closest && e.target.closest("#table .seat"); if (!seat || seat.id === "s0b") return;
+    const nm = (seat.querySelector(".nm") || {}).textContent; if (!nm) return;
+    let human = null; try { const G = C().G(); for (let p = 1; p < (G.n || 4); p++) { const h = C().humanAt(p); if (h && h === nm.trim()) human = h; } } catch (er) {}
+    if (human) cardUI(null, close, human);
+  });
+
+  /* ---------------- notation des joueurs en fin de partie (10 s) ---------------- */
+  function rateUI() {
+    let names = [];
+    try { const G = C().G(); for (let p = 1; p < (G.n || 4); p++) { const h = C().humanAt(p); if (h && !names.includes(h)) names.push(h); } } catch (e) {}
+    if (!names.length) return;
+    const key = `${(C().net() || {}).code || "x"}-${Math.floor(Date.now() / 6e5)}`;
+    const old = document.getElementById("ecrate"); if (old) old.remove();
+    const el = document.createElement("div"); el.id = "ecrate";
+    el.innerHTML = `<b>⭐ Note tes adversaires</b> <small style="opacity:.7">(10 secondes)</small>${names.map((n, i) => `<div class="r"><span>${esc(n)}</span><span class="st" data-n="${i}">${[1, 2, 3, 4, 5].map((k) => `<button data-k="${k}" aria-label="${k} étoile${k > 1 ? "s" : ""}">⭐</button>`).join("")}</span></div>`).join("")}<div class="tm"><b></b></div>`;
+    document.body.appendChild(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => { const b = el.querySelector(".tm b"); if (b) b.style.width = "0%"; }));
+    el.querySelectorAll(".st").forEach((st) => st.querySelectorAll("button").forEach((b) => b.onclick = async () => {
+      if (st.dataset.done) return; st.dataset.done = 1; const k = +b.dataset.k;
+      st.querySelectorAll("button").forEach((x) => x.classList.toggle("on", +x.dataset.k <= k));
+      try { const id = await rpc("player_by_name", { p_name: names[+st.dataset.n] }); if (id) await rpc("rate_player", { p_target: id, p_stars: k, p_game: key }); } catch (e) {}
+      if ([...el.querySelectorAll(".st")].every((s) => s.dataset.done)) setTimeout(() => el.remove(), 700);
+    }));
+    setTimeout(() => el.remove(), 10000);
+  }
+  window.EC_rateUI = rateUI;
+  const wrapEnd = () => {
+    if (!window.SC_END || window.SC_END._ec2 || !window.SC_END._ec) return setTimeout(wrapEnd, 500);
+    const old = window.SC_END;
+    window.SC_END = function () { const r = old.apply(this, arguments); try { const N = C().net(); if (N && N.role !== "solo" && !N.tour) setTimeout(rateUI, 2900); } catch (e) {} return r; };
+    window.SC_END._ec = 1; window.SC_END._ec2 = 1;
+  };
+  setTimeout(wrapEnd, 2600);
+
+  /* ---------------- profil : 5 photos + note + VIP ---------------- */
+  function profExtras() {
+    const X = document.getElementById("xon"); if (!X || !X.classList.contains("on")) return;
+    const ok = X.querySelector("#pf_ok"); if (!ok || X.querySelector("#ec_ph")) return;
+    const P = C().P; const ph = Array.isArray(P.photos) ? P.photos : [];
+    const vip = window.EC_isVIP();
+    const sec = document.createElement("div"); sec.id = "ec_ph";
+    sec.innerHTML = `<h3 class="${lvl() < 3 ? "lock" : ""}">📸 Mes photos (5 max) ${lvl() < 3 ? "🔒 niveau 3" : ""}</h3>${lvl() >= 3 ? `<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${[0, 1, 2, 3, 4].map((i) => ph[i] ? `<div style="position:relative"><img src="${esc(ph[i])}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px"><button data-del="${i}" style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#e0414b;color:#fff;font-size:12px">✕</button></div>` : `<button data-add="${i}" style="aspect-ratio:1;border-radius:10px;border:1px dashed rgba(255,255,255,.4);background:rgba(255,255,255,.06);color:#fff;font-size:22px">＋</button>`).join("")}</div><input type="file" id="ec_phf" accept="image/*" style="display:none"><p class="note">Tout le monde voit ta 1re photo, les VIP voient les 5.</p>` : `<p class="note">Atteins le niveau 3 pour ajouter tes photos.</p>`}
+      <h3>⭐ VIP</h3><p class="note">${vip ? "✅ Ton VIP est actif : logo doré, +50 % de récompenses, tous les décors…" : "Logo doré, +50 % de récompenses, 3 parties gratuites par jour… pour 1 €/mois."}</p><button class="b ${vip ? "" : "m"}" id="ec_pvip">${vip ? "Mon VIP" : "Découvrir le VIP"}</button><p class="note" id="ec_stars"></p>`;
+    ok.before(sec);
+    if (vip) { const im = X.querySelector(".bx img[style*='border-radius:50%']"); if (im) im.classList.add("ecvip"); }
+    sec.querySelector("#ec_pvip").onclick = () => vipUI();
+    const f = sec.querySelector("#ec_phf");
+    sec.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => f && f.click());
+    sec.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => { ph.splice(+b.dataset.del, 1); P.photos = ph; C().save(); pushPhotos(); sec.remove(); profExtras(); });
+    if (f) f.onchange = () => { const file = f.files[0]; if (!file) return; const img = new Image(); img.onload = () => { const cv = document.createElement("canvas"); cv.width = cv.height = 256; const g = cv.getContext("2d"); const s = Math.min(img.width, img.height); g.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256); let q = 0.72, d = cv.toDataURL("image/jpeg", q); while (d.length > 68000 && q > 0.3) { q -= 0.1; d = cv.toDataURL("image/jpeg", q); } ph.push(d); P.photos = ph.slice(0, 5); C().save(); URL.revokeObjectURL(img.src); pushPhotos(); sec.remove(); profExtras(); }; img.src = URL.createObjectURL(file); };
+    (async () => { try { const id = O().uid(); if (!id) return; const c = await rpc("player_card", { p_id: id }); const st = sec.querySelector("#ec_stars"); if (st && c && c.stars) st.textContent = `Ta note : ⭐ ${c.stars} / 5 (${c.stars_n} avis)`; } catch (e) {} })();
+  }
+  async function pushPhotos() { try { await O().sync(false); await rpc("set_photos", { p_photos: (C().P.photos || []).slice(0, 5) }); } catch (e) {} }
+  const mo2 = new MutationObserver(() => profExtras());
+  const startObs2 = () => { const X = document.getElementById("xon"); if (X) mo2.observe(X, { childList: true, attributes: true, attributeFilter: ["class"] }); else setTimeout(startObs2, 300); };
+  startObs2();
+})();
