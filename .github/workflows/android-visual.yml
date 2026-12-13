@@ -27,6 +27,7 @@ jobs:
           java -jar bt.jar build-apks --bundle=$(ls rel/*.aab | head -1) --output=app.apks --mode=universal --ks=dbg.jks --ks-key-alias=a --ks-pass=pass:android --key-pass=pass:android
           unzip -o app.apks universal.apk
       - name: Pilotage sur emulateur
+        timeout-minutes: 22
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34

@@ -7,11 +7,12 @@ def adb(*a, out=None):
     if out:
         with open(out, 'wb') as f: subprocess.run(['adb', *a], stdout=f)
     else: subprocess.run(['adb', *a])
-def shot(name): adb('exec-out', 'screencap', '-p', out=f'out/{name}.png')
+def shot(name):
+    print('capture', name, flush=True); adb('exec-out', 'screencap', '-p', out=f'out/{name}.png')
 
 subprocess.run(['adb', 'forward', 'tcp:9222', 'localabstract:chrome_devtools_remote'])
 page = None
-for i in range(30):
+for i in range(20):
     try:
         L = json.load(urllib.request.urlopen('http://localhost:9222/json', timeout=5))
         page = next((p for p in L if 'simplycard' in p.get('url', '') and p.get('type') == 'page'), None)
@@ -20,7 +21,7 @@ for i in range(30):
     time.sleep(2)
 if not page:
     print('page introuvable'); shot('99_pas_de_page'); sys.exit(1)
-ws = websocket.create_connection(page['webSocketDebuggerUrl'], timeout=60)
+print('page', page.get('url')); ws = websocket.create_connection(page['webSocketDebuggerUrl'], timeout=30)
 N = [0]
 def ev(js):
     N[0] += 1
@@ -50,6 +51,6 @@ time.sleep(6); shot('04_accueil_foret'); R['accueil_foret'] = ev(INFO)
 ev('document.querySelector("[data-m=\\"belote\\"]").click();document.querySelector("#m_go").click()')
 time.sleep(1.5); shot('05_belote_foret_a'); time.sleep(3); shot('06_belote_foret_b'); R['belote_foret'] = ev(INFO)
 ev('document.querySelector("header .logo").click()'); time.sleep(2); shot('07_profil'); R['profil'] = ev(INFO)
-rec.wait(); adb('pull', '/sdcard/r.mp4', 'out/video.mp4')
+rec.wait(timeout=40); adb('pull', '/sdcard/r.mp4', 'out/video.mp4')
 json.dump(R, open('out/rapport.json', 'w'), indent=1, ensure_ascii=False)
 print(json.dumps(R, indent=1, ensure_ascii=False))
