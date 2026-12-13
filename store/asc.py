@@ -71,5 +71,47 @@ def apply():
         print('REVIEW DETAIL cree' if r else 'REVIEW DETAIL ECHEC')
     show('AGE APRES', get(f'/v1/ageRatingDeclarations/{iid}'))
 
+def post(typ, attrs, rels):
+    return req('POST', f'/v1/{typ}', json={'data': {'type': typ, 'attributes': attrs, 'relationships': rels}})
+
+def vip():
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    gs = get(f'/v1/apps/{aid}/subscriptionGroups')['data']
+    g = gs[0] if gs else post('subscriptionGroups', {'referenceName': 'EasyCards VIP'}, {'app': {'data': {'type': 'apps', 'id': aid}}})['data']
+    gid = g['id']; print('GROUPE', gid)
+    gl = get(f'/v1/subscriptionGroups/{gid}/subscriptionGroupLocalizations')['data']
+    if not gl: print('GROUPE LOC', bool(post('subscriptionGroupLocalizations', {'name': 'EasyCards VIP', 'locale': 'fr-FR'}, {'subscriptionGroup': {'data': {'type': 'subscriptionGroups', 'id': gid}}})))
+    subs = get(f'/v1/subscriptionGroups/{gid}/subscriptions')['data']
+    sub = next((x for x in subs if x['attributes']['productId'] == 'easycards_vip_monthly'), None)
+    if not sub:
+        sub = post('subscriptions', {'name': 'VIP mensuel', 'productId': 'easycards_vip_monthly', 'subscriptionPeriod': 'ONE_MONTH',
+            'familySharable': False, 'groupLevel': 1, 'reviewNote': 'Monthly VIP: no ads, unlimited tokens, exclusive backgrounds. Purchase button in the VIP screen of the app.'},
+            {'group': {'data': {'type': 'subscriptionGroups', 'id': gid}}})['data']
+    sid = sub['id']; print('ABONNEMENT', sid, sub['attributes'].get('state'))
+    sl = get(f'/v1/subscriptions/{sid}/subscriptionLocalizations')['data']
+    if not sl: print('SUB LOC', bool(post('subscriptionLocalizations', {'name': 'EasyCards VIP', 'locale': 'fr-FR', 'description': 'Jetons illimites, decors exclusifs et zero pub'}, {'subscription': {'data': {'type': 'subscriptions', 'id': sid}}})))
+    # prix : 0,99 EUR en France, equivalents ailleurs
+    pp = get(f'/v1/subscriptions/{sid}/pricePoints?filter[territory]=FRA&limit=200')
+    fra = None
+    for p in pp['data']:
+        if p['attributes']['customerPrice'] in ('0.99', '1.0', '1.00', '1'):
+            fra = p; break
+    if not fra: print('PRIX FRA introuvable', [p['attributes']['customerPrice'] for p in pp['data'][:20]]); return
+    print('PRIX FRA', fra['attributes'])
+    have = get(f'/v1/subscriptions/{sid}/prices?limit=200')
+    if have and have['data']: print('Prix deja poses :', len(have['data'])); return
+    pts = [fra]
+    eq = get(f"/v1/subscriptionPricePoints/{fra['id']}/equalizations?limit=200")
+    pts += eq['data'] if eq else []
+    ok = 0
+    for p in pts:
+        r = post('subscriptionPrices', {'preserveCurrentPrice': False}, {'subscription': {'data': {'type': 'subscriptions', 'id': sid}},
+             'subscriptionPricePoint': {'data': {'type': 'subscriptionPricePoints', 'id': p['id']}}})
+        ok += bool(r)
+    print('PRIX POSES', ok, '/', len(pts))
+    r = post('subscriptionAvailabilities', {'availableInNewTerritories': True}, {'subscription': {'data': {'type': 'subscriptions', 'id': sid}},
+         'availableTerritories': {'data': [{'type': 'territories', 'id': t['id']} for t in get('/v1/territories?limit=200')['data']]}})
+    print('DISPONIBILITE', bool(r))
+
 if __name__ == '__main__':
-    {'status': status, 'apply': apply}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
+    {'status': status, 'apply': apply, 'vip': vip}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
