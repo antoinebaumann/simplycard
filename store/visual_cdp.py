@@ -21,7 +21,7 @@ for i in range(20):
     time.sleep(2)
 if not page:
     print('page introuvable'); shot('99_pas_de_page'); sys.exit(1)
-print('page', page.get('url')); ws = websocket.create_connection(page['webSocketDebuggerUrl'], timeout=30)
+print('page', page.get('url')); ws = websocket.create_connection(page['webSocketDebuggerUrl'], timeout=30, suppress_origin=True)
 N = [0]
 def ev(js):
     N[0] += 1

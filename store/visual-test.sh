@@ -4,7 +4,7 @@ mkdir -p out
 adb install -r universal.apk
 adb shell settings put global window_animation_scale 0
 adb shell am set-debug-app --persistent com.android.chrome || true
-adb shell 'echo "_ --disable-fre --no-default-browser-check --no-first-run --enable-remote-debugging" > /data/local/tmp/chrome-command-line' || true
+adb shell 'echo "_ --disable-fre --no-default-browser-check --no-first-run --enable-remote-debugging --remote-allow-origins=*" > /data/local/tmp/chrome-command-line' || true
 echo "lancement"; adb shell monkey -p fr.cartes.simples -c android.intent.category.LAUNCHER 1
 sleep 15
 # passe les ecrans d'accueil de Chrome s'ils apparaissent
