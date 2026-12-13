@@ -25,7 +25,7 @@
   "fallbackType": "customtabs",
   "features": { "playBilling": { "enabled": true } },
   "alphaDependencies": { "enabled": false },
-  "enableSiteSettingsShortcut": false,
+  "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
   "fullScopeUrl": "https://antoinebaumann.github.io/simplycard/",
