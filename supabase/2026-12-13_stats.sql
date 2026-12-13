@@ -69,3 +69,5 @@ begin
 end $$;
 revoke all on function public.ec_report(text) from public;
 grant execute on function public.ec_report(text) to anon, authenticated;
+-- Le journal des achats est alimente par la fonction verify-purchase (role service_role)
+grant select, insert on public.ec_purchases to service_role;
