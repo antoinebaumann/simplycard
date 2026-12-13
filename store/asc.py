@@ -113,5 +113,98 @@ def vip():
          'availableTerritories': {'data': [{'type': 'territories', 'id': t['id']} for t in get('/v1/territories?limit=200')['data']]}})
     print('DISPONIBILITE', bool(r))
 
+import hashlib, glob
+def upload(typ, rel_name, rel_type, rel_id, path):
+    data = open(path, 'rb').read()
+    r = post(typ, {'fileName': os.path.basename(path), 'fileSize': len(data)}, {rel_name: {'data': {'type': rel_type, 'id': rel_id}}})
+    if not r: return False
+    rid = r['data']['id']
+    for op in r['data']['attributes']['uploadOperations']:
+        h = {x['name']: x['value'] for x in op.get('requestHeaders', [])}
+        chunk = data[op['offset']:op['offset'] + op['length']]
+        q = requests.request(op['method'], op['url'], headers=h, data=chunk, timeout=120)
+        if q.status_code >= 300: print('UPLOAD ECHEC', q.status_code, q.text[:300]); return False
+    ok = patch(typ, rid, {'uploaded': True, 'sourceFileChecksum': hashlib.md5(data).hexdigest()})
+    print('UPLOAD', os.path.basename(path), 'OK' if ok is not None else 'ECHEC'); return ok is not None
+
+def shots():
+    D = os.path.dirname(__file__)
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    v = [x for x in get(f'/v1/apps/{aid}/appStoreVersions')['data'] if x['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')][0]
+    locs = get(f"/v1/appStoreVersions/{v['id']}/appStoreVersionLocalizations")['data']
+    M = json.load(open(os.path.join(D, 'meta.json')))
+    for loc in locs:
+        if M.get('description'): patch('appStoreVersionLocalizations', loc['id'], {'description': M['description']})
+        sets = get(f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")['data']
+        for st in sets:
+            for sc in get(f"/v1/appScreenshotSets/{st['id']}/appScreenshots")['data']:
+                req('DELETE', f"/v1/appScreenshots/{sc['id']}")
+        st = next((x for x in sets if x['attributes']['screenshotDisplayType'] == 'APP_IPHONE_67'), None)
+        if not st: st = post('appScreenshotSets', {'screenshotDisplayType': 'APP_IPHONE_67'}, {'appStoreVersionLocalization': {'data': {'type': 'appStoreVersionLocalizations', 'id': loc['id']}}})['data']
+        for f in sorted(glob.glob(os.path.join(D, 'shots', 'ios', '*.png'))):
+            upload('appScreenshots', 'appScreenshotSet', 'appScreenshotSets', st['id'], f)
+    # abonnement : texte exact + capture de revue
+    gid = get(f'/v1/apps/{aid}/subscriptionGroups')['data'][0]['id']
+    sub = [x for x in get(f'/v1/subscriptionGroups/{gid}/subscriptions')['data'] if x['attributes']['productId'] == 'easycards_vip_monthly'][0]
+    for sl in get(f"/v1/subscriptions/{sub['id']}/subscriptionLocalizations")['data']:
+        patch('subscriptionLocalizations', sl['id'], {'description': '3 parties gratuites par jour, +50 % de récompenses'})
+    old = get(f"/v1/subscriptions/{sub['id']}/appStoreReviewScreenshot")
+    if old and old.get('data'): req('DELETE', f"/v1/subscriptionAppStoreReviewScreenshots/{old['data']['id']}")
+    upload('subscriptionAppStoreReviewScreenshots', 'subscription', 'subscriptions', sub['id'], os.path.join(D, 'shots', 'vip_review.png'))
+    print('ETAT ABONNEMENT', get(f"/v1/subscriptions/{sub['id']}")['data']['attributes'].get('state'))
+
+def prep():
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    v = [x for x in get(f'/v1/apps/{aid}/appStoreVersions')['data'] if x['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')][0]
+    print('VERSION', v['attributes']['versionString'], v['attributes']['appStoreState'])
+    bs = get(f'/v1/builds?filter[app]={aid}&filter[version]=21&include=preReleaseVersion')
+    b = bs['data'][0]; print('BUILD', b['attributes']['version'], b['attributes']['processingState'], b['attributes'].get('usesNonExemptEncryption'), [x['attributes'] for x in bs.get('included', [])])
+    if b['attributes'].get('usesNonExemptEncryption') is None: patch('builds', b['id'], {'usesNonExemptEncryption': False})
+    patch('appStoreVersions', v['id'], {'releaseType': 'MANUAL'}, {'build': {'data': {'type': 'builds', 'id': b['id']}}})
+    show('VERSION APRES', get(f"/v1/appStoreVersions/{v['id']}?include=build")['data']['attributes'])
+
+def parties():
+    """Achat consommable « 10 parties » (easycards_parties_10), 1,99 EUR en France."""
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    PID = 'easycards_parties_10'
+    lst = get(f'/v1/apps/{aid}/inAppPurchasesV2?limit=200') or {'data': []}
+    iap = next((x for x in lst['data'] if x['attributes']['productId'] == PID), None)
+    if not iap:
+        r = req('POST', '/v2/inAppPurchases', json={'data': {'type': 'inAppPurchases', 'attributes': {
+            'name': '10 parties', 'productId': PID, 'inAppPurchaseType': 'CONSUMABLE', 'familySharable': False,
+            'reviewNote': 'Consumable: adds 10 extra games to the player balance. Button "10 parties" in the VIP / free games screen.'},
+            'relationships': {'app': {'data': {'type': 'apps', 'id': aid}}}}})
+        if not r: return
+        iap = r['data']
+    iid = iap['id']; print('IAP', iid, iap['attributes'].get('state'))
+    locs = get(f'/v2/inAppPurchases/{iid}/inAppPurchaseLocalizations') or {'data': []}
+    if not locs['data']:
+        print('LOC', bool(post('inAppPurchaseLocalizations', {'name': '10 parties', 'locale': 'fr-FR',
+            'description': '10 parties en plus de vos parties gratuites'}, {'inAppPurchaseV2': {'data': {'type': 'inAppPurchases', 'id': iid}}})))
+    sched = get(f'/v2/inAppPurchases/{iid}/iapPriceSchedule')
+    if not (sched and sched.get('data')):
+        pp = get(f'/v2/inAppPurchases/{iid}/pricePoints?filter[territory]=FRA&limit=200')
+        fra = next((p for p in pp['data'] if p['attributes']['customerPrice'] in ('1.99', '2.0', '2.00', '2')), None)
+        if not fra: print('PRIX FRA introuvable', [p['attributes']['customerPrice'] for p in pp['data'][:40]]); return
+        print('PRIX FRA', fra['attributes'])
+        r = req('POST', '/v1/inAppPurchasePriceSchedules', json={'data': {'type': 'inAppPurchasePriceSchedules', 'relationships': {
+            'inAppPurchase': {'data': {'type': 'inAppPurchases', 'id': iid}},
+            'baseTerritory': {'data': {'type': 'territories', 'id': 'FRA'}},
+            'manualPrices': {'data': [{'type': 'inAppPurchasePrices', 'id': '${p1}'}]}}},
+            'included': [{'type': 'inAppPurchasePrices', 'id': '${p1}', 'attributes': {'startDate': None},
+                'relationships': {'inAppPurchasePricePoint': {'data': {'type': 'inAppPurchasePricePoints', 'id': fra['id']}}}}]})
+        print('PRIX', bool(r))
+    av = get(f'/v2/inAppPurchases/{iid}/inAppPurchaseAvailability')
+    if not (av and av.get('data')):
+        r = post('inAppPurchaseAvailabilities', {'availableInNewTerritories': True}, {'inAppPurchase': {'data': {'type': 'inAppPurchases', 'id': iid}},
+             'availableTerritories': {'data': [{'type': 'territories', 'id': t['id']} for t in get('/v1/territories?limit=200')['data']]}})
+        print('DISPONIBILITE', bool(r))
+    shot = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots', 'parties_review.png')
+    if not os.path.exists(shot): shot = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots', 'vip_review.png')
+    rs = get(f'/v2/inAppPurchases/{iid}/appStoreReviewScreenshot')
+    if not (rs and rs.get('data')):
+        upload('inAppPurchaseAppStoreReviewScreenshots', 'inAppPurchaseV2', 'inAppPurchases', iid, shot)
+    print('ETAT IAP', get(f'/v2/inAppPurchases/{iid}')['data']['attributes'].get('state'))
+
 if __name__ == '__main__':
-    {'status': status, 'apply': apply, 'vip': vip}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
+    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep, 'parties': parties}[sys.argv[1] if len(sys.argv) > 1 else 'status']()

@@ -41,15 +41,16 @@ async function googleToken(): Promise<string> {
   return j.access_token;
 }
 
+const isConsumable = (p: string) => p.startsWith("easycards_tokens_") || p === "easycards_parties_10";
 async function verifyAndroid(productId: string, token: string) {
   const at = await googleToken();
   const base = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PKG}/purchases`;
   const auth = { Authorization: "Bearer " + at };
-  if (productId.startsWith("easycards_tokens_")) {
-    // Pack de jetons (achat unique consommable)
+  if (isConsumable(productId)) {
+    // Achat consommable (10 parties, packs de jetons)
     const r = await fetch(`${base}/products/${productId}/tokens/${encodeURIComponent(token)}`, { headers: auth });
     const p = await r.json();
-    const ok = r.ok && p.purchaseState === 0;
+    const ok = r.ok && p.purchaseState === 0 && p.consumptionState !== 1; // jamais 2 fois le même achat
     if (ok && p.acknowledgementState === 0) {
       await fetch(`${base}/products/${productId}/tokens/${encodeURIComponent(token)}:acknowledge`, { method: "POST", headers: auth });
     }
@@ -89,7 +90,7 @@ async function verifyIos(productId: string, transactionId: string) {
     const t = JSON.parse(atob(signedTransactionInfo.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
     if (t.bundleId !== BUNDLE || t.productId !== productId || t.revocationDate) return { active: false, expiry: 0 };
     const expiry = t.expiresDate || 0;
-    return { active: productId.startsWith("easycards_tokens_") ? true : expiry > Date.now(), expiry };
+    return { active: isConsumable(productId) ? true : expiry > Date.now(), expiry };
   }
   return { active: false, expiry: 0 };
 }
@@ -100,7 +101,7 @@ Deno.serve(async (req) => {
   try {
     const b = await req.json();
     const pid = String(b.productId || "");
-    if (!/^easycards_(vip_monthly|tokens_(small|medium|large))$/.test(pid)) return json({ error: "produit" }, 400);
+    if (!/^easycards_(vip_monthly|parties_10|tokens_(small|medium|large))$/.test(pid)) return json({ error: "produit" }, 400);
     if (b.platform === "android" && b.token) return json(await verifyAndroid(pid, String(b.token)));
     if (b.platform === "ios" && b.transactionId) return json(await verifyIos(pid, String(b.transactionId)));
     return json({ error: "parametres" }, 400);
