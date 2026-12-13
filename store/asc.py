@@ -153,5 +153,15 @@ def shots():
     upload('subscriptionAppStoreReviewScreenshots', 'subscription', 'subscriptions', sub['id'], os.path.join(D, 'shots', 'vip_review.png'))
     print('ETAT ABONNEMENT', get(f"/v1/subscriptions/{sub['id']}")['data']['attributes'].get('state'))
 
+def prep():
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    v = [x for x in get(f'/v1/apps/{aid}/appStoreVersions')['data'] if x['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')][0]
+    print('VERSION', v['attributes']['versionString'], v['attributes']['appStoreState'])
+    bs = get(f'/v1/builds?filter[app]={aid}&filter[version]=21&include=preReleaseVersion')
+    b = bs['data'][0]; print('BUILD', b['attributes']['version'], b['attributes']['processingState'], b['attributes'].get('usesNonExemptEncryption'), [x['attributes'] for x in bs.get('included', [])])
+    if b['attributes'].get('usesNonExemptEncryption') is None: patch('builds', b['id'], {'usesNonExemptEncryption': False})
+    patch('appStoreVersions', v['id'], {'releaseType': 'MANUAL'}, {'build': {'data': {'type': 'builds', 'id': b['id']}}})
+    show('VERSION APRES', get(f"/v1/appStoreVersions/{v['id']}?include=build")['data']['attributes'])
+
 if __name__ == '__main__':
-    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
+    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
