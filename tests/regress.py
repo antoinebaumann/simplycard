@@ -253,6 +253,68 @@ async def main():
         check('Android : Play Billing actif avec notifications (sinon le build echoue)', tw.get('features', {}).get('playBilling', {}).get('enabled') and tw.get('enableNotifications') is True)
         sw = open(os.path.join(os.path.dirname(__file__), '..', 'sw.js'), encoding='utf8').read()
         check('mise a jour hors ligne : social.js en cache', 'social.js' in sw)
+        check('Android : enableSiteSettingsShortcut jamais a false (sinon plantage au lancement)', tw.get('enableSiteSettingsShortcut') is not False)
+        # 19. niveau Chat (plus fort que l'expert), defi du jour, pack 10 parties
+        pg = await page(b)
+        check('niveau Chat propose a l\'accueil', await pg.locator('[data-lv="4"]').count() == 1)
+        r = await pg.evaluate("""(()=>{ let ok=true, tm=0; const T=(f)=>{const t=Date.now(); const c=f(); tm=Math.max(tm,Date.now()-t); return c;};
+          const V=()=>[0,1,2,3].map(()=>new Set());
+          for (let g=0; g<4; g++){
+            let d=newDeck(), H=[0,1,2,3].map(k=>d.slice(k*8,k*8+8));
+            let c=T(()=>catBelote(H,[],"H",1,[],0,V(),82)); ok=ok&&legal(H[1],[],"H",1).includes(c);
+            const tr=[{p:0,c:H[0][0]}]; H[0]=H[0].slice(1); c=T(()=>catBelote(H,tr,"SA",1,[],1,V(),110)); ok=ok&&legal(H[1],tr,"SA",1).includes(c);
+            d=newDeck32(); H=[0,1,2,3].map(k=>d.slice(k*8,k*8+8));
+            c=T(()=>catWhist(H,[],"S",1,[],[2,2,2,2],[0,0,0,0],V(),4)); ok=ok&&H[1].includes(c);
+            c=T(()=>catBarbu(H,[],["plis","coeurs","dames","rois","barbu","dernier","tout"][g],null,1,[],7,V(),4)); ok=ok&&H[1].includes(c);
+            d=newDeckTarot(); H=[0,1,2,3].map(k=>d.slice(k*18,k*18+18));
+            c=T(()=>catTarot(H,[],1,0,[],4,{voids:V(),partner:-1,tp:0,bouts:0,extra:7})); ok=ok&&tLegal(H[1],[]).includes(c);
+          }
+          return {ok, tm}; })()""")
+        check('IA Chat : cartes legales en belote, contree, whist, barbu, tarot', r['ok'], r)
+        check('IA Chat : reflexion rapide (< 1,5 s par carte)', r['tm'] < 1500, r)
+        r = await pg.evaluate('window.SC_chessBest(4)')
+        check('IA Chat aux echecs : coup trouve en moins de 3 s', r['ok'] and r['ms'] < 3000, r)
+        # le defi du jour : 1 essai, partie offerte, victoire = 3 parties gratuites, niveau rendu ensuite
+        await pg.click('[data-lv="1"]'); await pg.click('[data-m="belote"]')
+        check('bouton defi du jour bats le chat', await pg.locator('#ec_cat').count() == 1 and 'bats le chat' in (await pg.inner_text('#ec_cat')).lower())
+        before = await pg.evaluate('[window.SC_CORE.P.tokens, window.EC_freeLeft()]')
+        await pg.click('#ec_cat'); await pg.wait_for_timeout(300)
+        await pg.click('#xlvl [data-i="0"]'); await pg.wait_for_timeout(1500)
+        st = await pg.evaluate('(()=>{const G=window.SC_CORE.G();return [G.lvl,G.catRun,window.SC_CORE.P.tokens,window.EC_freeLeft()]})()')
+        check('defi : partie au niveau Chat, offerte (ni jeton ni partie gratuite)', st == [4, True, before[0], before[1]], (st, before))
+        fb = await pg.evaluate('window.SC_CORE.P.freeBonus||0')
+        await pg.evaluate('window.SC_END(true,true)'); await pg.wait_for_timeout(300)
+        st = await pg.evaluate('(()=>{const G=window.SC_CORE.G(),P=window.SC_CORE.P;return [G.lvl,G.catRun,(P.freeBonus||0)]})()')
+        check('defi gagne : +3 parties gratuites et niveau d\'origine rendu', st == [1, False, fb + 3], st)
+        await pg.reload(); await pg.wait_for_timeout(1500)
+        check('defi : une seule tentative par jour', 'battu' in (await pg.inner_text('#ec_cat')).lower())
+        await pg.evaluate('window.SC_END(true,true)')
+        check('pas de 2e cadeau sans defi', await pg.evaluate('window.SC_CORE.P.freeBonus||0') == fb + 3)
+        # pack 10 parties : credit seulement via EC_addParties (appele par payments.js apres verification)
+        n0 = await pg.evaluate('window.EC_freeLeft()')
+        check('pack 10 parties : +10 parties', await pg.evaluate('window.EC_addParties(10)') and await pg.evaluate('window.EC_freeLeft()') == n0 + 10)
+        check('pack : montant absurde refuse', not await pg.evaluate('window.EC_addParties(5000)'))
+        await pg.click('#ec_vp'); await pg.wait_for_timeout(300)
+        check('ecran VIP : bouton 10 parties a 1,99', '1,99' in await pg.inner_text('#vp_p10'))
+        await pg.click('#vp_p10'); await pg.wait_for_timeout(500)
+        check('pack : jamais credite sans paiement', await pg.evaluate('window.EC_freeLeft()') == n0 + 10)
+        await pg.click('#sc_x')
+        check('defi et pack sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
+        # abandon du defi : le niveau choisi revient
+        pg = await page(b)
+        await pg.click('[data-lv="2"]'); await pg.click('[data-m="belote"]'); await pg.click('#ec_cat'); await pg.wait_for_timeout(300); await pg.click('#xlvl [data-i="0"]'); await pg.wait_for_timeout(1000)
+        await pg.click('#menuBtn'); await pg.wait_for_timeout(300); await pg.click('#m_quit'); await pg.wait_for_timeout(1800)
+        st = await pg.evaluate('(()=>{const G=window.SC_CORE.G();return [G.lvl,!!G.catRun,JSON.parse(localStorage.getItem("atout")).lvl]})()')
+        check('defi abandonne : niveau Expert rendu, pas de cadeau', st == [2, False, 2], st)
+        await pg.close()
+        # vraies parties au niveau Chat, sans erreur
+        for mode in ['belote', 'whist', 'tarot']:
+            pg = await page(b)
+            await pg.click('[data-lv="4"]'); await start(pg, mode); await autoplay(pg, 25)
+            check(f'partie {mode} au niveau Chat sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
+        import subprocess
+        pt = subprocess.run(['node', os.path.join(os.path.dirname(__file__), 'payments_test.js')], capture_output=True, text=True)
+        check('paiements : achat 10 parties, rattrapage, pas de double credit', pt.returncode == 0, (pt.stdout + pt.stderr)[-300:])
         # 18. tables en ligne (serveur local) : retour d'un joueur, partie fantome, meme code
         await net_tests(b)
         await b.close()

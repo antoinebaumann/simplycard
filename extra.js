@@ -555,6 +555,7 @@ ${spots}</svg>`;
     for (const m of order(ms.slice())) { const u = make(S, m); const sc = -negamax(S, depth - 1, -1e9, -bs, 1) + (lvl <= 0 ? Math.random() * 60 : lvl === 1 ? Math.random() * 15 : 0); unmake(S, u); if (sc > bs) { bs = sc; best = m; } }
     return best;
   }
+  window.SC_chessBest = (lvl) => { const S = chNew(); const t = Date.now(); const m = bestMove(S, lvl); return { ok: !!m, ms: Date.now() - t }; };
   function startChess() {
     const run = ++RUN; const A = shell("Échecs");
     const S = chNew(); let sel = -1, targets = [], last = null, over = false, msg = "Tu joues les blancs. À toi !", capW = [], capB = [];
