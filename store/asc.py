@@ -147,7 +147,7 @@ def shots():
     gid = get(f'/v1/apps/{aid}/subscriptionGroups')['data'][0]['id']
     sub = [x for x in get(f'/v1/subscriptionGroups/{gid}/subscriptions')['data'] if x['attributes']['productId'] == 'easycards_vip_monthly'][0]
     for sl in get(f"/v1/subscriptions/{sub['id']}/subscriptionLocalizations")['data']:
-        patch('subscriptionLocalizations', sl['id'], {'description': '3 parties gratuites par jour, +50 % de récompenses'})
+        patch('subscriptionLocalizations', sl['id'], {'description': '5 parties gratuites par jour, +50 % de récompenses'})
     old = get(f"/v1/subscriptions/{sub['id']}/appStoreReviewScreenshot")
     if old and old.get('data'): req('DELETE', f"/v1/subscriptionAppStoreReviewScreenshots/{old['data']['id']}")
     upload('subscriptionAppStoreReviewScreenshots', 'subscription', 'subscriptions', sub['id'], os.path.join(D, 'shots', 'vip_review.png'))
