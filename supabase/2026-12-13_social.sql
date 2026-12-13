@@ -279,3 +279,5 @@ grant execute on function public.heartbeat(), public.friend_request(text), publi
   to authenticated;
 -- nettoyage : messages de plus de 60 jours
 delete from public.messages where created_at < now() - interval '60 days';
+-- lecture publique du forum et des alliances (le projet n'accorde pas les droits automatiquement)
+grant select on public.forum_topics, public.forum_posts, public.alliances to anon, authenticated;

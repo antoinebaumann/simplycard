@@ -13,7 +13,21 @@
   const ERRTXT = (e) => /function|schema cache|404|PGRST/i.test(String(e && e.message || e)) ? "Cette fonction arrive avec la prochaine mise à jour du serveur. Réessaie un peu plus tard 🙂" : "Connexion impossible : vérifie ton internet et réessaie.";
 
   /* ---------------- VIP ---------------- */
-  window.EC_isVIP = () => { try { const P = C().P; return DEV() || !!P.vipSrv; } catch (e) { return false; } };
+  window.EC_isVIP = () => { try { const P = C().P; return DEV() || !!P.vipSrv || (!!P.vipPay && (!P.vipPayExp || P.vipPayExp > Date.now())); } catch (e) { return false; } };
+  /* appelé par payments.js (Google Play Billing / StoreKit) après vérification */
+  window.EC_setVIP = (on, exp) => { try { const P = C().P; P.vipPay = !!on; P.vipPayExp = on ? (+exp || 0) : 0; C().save(); refreshHome(); } catch (e) {} };
+  async function buyVIP() {
+    let r; try { r = await window.EC_buyVIP(); } catch (e) { r = "erreur"; }
+    if (r === "ok") { toast("Bienvenue dans le VIP ⭐ Merci !"); if (ov.classList.contains("on")) vipUI(); }
+    else if (r === "annule") {}
+    else if (r === "erreur") toast("Le paiement n'a pas abouti, réessaie dans un instant");
+    else if (r !== undefined) toast("Bientôt disponible : l'abonnement VIP arrive très vite ⭐");
+  }
+  async function restoreVIP() {
+    let r; try { r = await window.EC_restorePurchases(); } catch (e) { r = "erreur"; }
+    toast(r === "ok" ? "Ton VIP est restauré ⭐" : r === "aucun" ? "Aucun achat à restaurer" : r === "indisponible" ? "Les achats se font depuis l'appli Android ou iPhone" : r === "erreur" ? "Restauration impossible, réessaie" : "Aucun achat à restaurer");
+    if (r === "ok" && ov.classList.contains("on")) vipUI();
+  }
   if (!window.EC_buyVIP) window.EC_buyVIP = () => toast("Bientôt disponible : l'abonnement VIP arrive très vite ⭐");
   if (!window.EC_restorePurchases) window.EC_restorePurchases = () => toast("Aucun achat à restaurer pour le moment");
 
@@ -128,8 +142,8 @@
       <p style="text-align:center;font-size:22px;font-weight:800;color:#ffe08a;margin:8px 0 0">1 € / mois</p><p class="note" style="text-align:center">Sans engagement, résiliable à tout moment depuis ton store.</p>
       ${vip ? `<p style="text-align:center">✅ Ton VIP est actif. Merci !</p>` : `<button class="b m" id="vp_buy">Devenir VIP</button>`}
       <button class="b" id="vp_rest">Restaurer mes achats</button>`, back ? () => back() : null);
-    on("#vp_buy", () => { try { window.EC_buyVIP(); } catch (e) { toast("Bientôt disponible"); } });
-    on("#vp_rest", () => { try { window.EC_restorePurchases(); } catch (e) {} });
+    on("#vp_buy", buyVIP);
+    on("#vp_rest", restoreVIP);
   }
   window.EC_vipUI = vipUI;
 

@@ -245,7 +245,7 @@ async def main():
         check('blackjack sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
         # 17. iPhone : les decors et les nouveaux fichiers sont bien dans l'appli
         sh = open(os.path.join(os.path.dirname(__file__), '..', 'ios-build.sh'), encoding='utf8').read()
-        check('iPhone : decors et social.js copies dans l\'appli', 'cp -R bg www/bg' in sh and 'social.js' in sh and 'privacy.html' in sh)
+        check('iPhone : decors et social.js copies dans l\'appli', 'cp -R bg www/bg' in sh and 'social.js' in sh and 'payments.js' in sh and 'privacy.html' in sh)
         sw = open(os.path.join(os.path.dirname(__file__), '..', 'sw.js'), encoding='utf8').read()
         check('mise a jour hors ligne : social.js en cache', 'social.js' in sw)
         # 18. tables en ligne (serveur local) : retour d'un joueur, partie fantome, meme code
