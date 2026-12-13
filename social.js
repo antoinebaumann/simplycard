@@ -38,10 +38,11 @@
   function dayFix(P) { if (P.freeDay !== today()) { P.freeDay = today(); P.freeUsed = 0; P.freeUsedN = 0; } }
   window.EC_FREE = FREE;
   window.EC_freeDay = (k) => { const P = C() && C().P; if (!P) return 0; dayFix(P); return Math.max(0, FREE(k) - (P[UKEY(k)] || 0)); };
-  window.EC_freeLeft = (k) => { const P = C() && C().P; if (!P) return 0; return window.EC_freeDay(k) + (P.freeBonus || 0); };
+  window.EC_freeLeft = (k) => { const P = C() && C().P; if (!P) return 0; return window.EC_freeDay(k) + (P.freeBonus || 0) + (k === "net" ? P.netBonus || 0 : 0); };
   window.EC_freeGame = (k) => {
     const P = C() && C().P; if (!P) return false; dayFix(P); const u = UKEY(k);
     if ((P[u] || 0) < FREE(k)) { P[u] = (P[u] || 0) + 1; C().save(); const n = window.EC_freeLeft(k); toast(`🎁 Partie gratuite${k === "net" ? " en ligne" : ""} (${n} restante${n > 1 ? "s" : ""} aujourd'hui)`); return true; }
+    if (k === "net" && (P.netBonus || 0) > 0) { P.netBonus--; C().save(); toast(`🎁 Partie en ligne offerte par le parrainage (${P.netBonus} restante${P.netBonus > 1 ? "s" : ""})`); return true; }
     if ((P.freeBonus || 0) > 0) { P.freeBonus--; C().save(); toast(`🎟️ Partie bonus utilisée (${P.freeBonus} restante${P.freeBonus > 1 ? "s" : ""})`); return true; }
     return false;
   };
@@ -143,6 +144,7 @@
 #xsoc .photos img,#xsoc .photos .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}
 #xsoc .warn{color:#ffb4a8;font-size:13px;min-height:16px;margin-top:4px}
 #xsoc ul{margin:6px 0;padding-left:18px;line-height:1.55}
+.ec-crown.ec-ref{right:auto;left:10px}
 .ec-crown{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;font-size:24px;line-height:44px;padding:0;
  background:radial-gradient(circle at 35% 30%,#fff8dc,#e8c66a 45%,#8a5d16 100%);box-shadow:0 4px 12px rgba(0,0,0,.5),inset 0 -3px 4px rgba(0,0,0,.3),inset 0 2px 2px rgba(255,255,255,.7);z-index:3;animation:ecshine 2.4s ease-in-out infinite}
 @keyframes ecshine{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,.5),inset 0 -3px 4px rgba(0,0,0,.3),inset 0 2px 2px rgba(255,255,255,.7)}50%{box-shadow:0 0 18px rgba(255,212,92,.9),inset 0 -3px 4px rgba(0,0,0,.3),inset 0 2px 2px rgba(255,255,255,.7)}}
@@ -196,12 +198,51 @@
     const P = Cc.P; dayFix(P);
     show(`<h2>👑 Mes récompenses</h2>
       <div class="it"><img src="icon-192.png" style="width:46px;height:46px;border-radius:12px"><div style="flex:1"><b>${esc(L.name)}</b><div style="height:8px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px"><b style="display:block;height:100%;width:${Math.round(L.x / L.need * 100)}%;background:linear-gradient(90deg,#f2b52a,#ffd45c)"></b></div><div class="note">${L.x} / ${L.need} XP · +40 XP par victoire, −20 par défaite (un niveau gagné reste acquis). Les premiers niveaux vont vite, puis ça se mérite !</div></div></div>
-      <h3>🎁 Aujourd'hui</h3><ul><li>Contre l'ordinateur : ${window.EC_freeDay("solo")} partie${window.EC_freeDay("solo") > 1 ? "s" : ""} gratuite${window.EC_freeDay("solo") > 1 ? "s" : ""} restante${window.EC_freeDay("solo") > 1 ? "s" : ""} (${FREE("solo")} par jour${vip ? " avec le VIP" : ""})</li><li>En ligne : ${window.EC_freeDay("net")} partie${window.EC_freeDay("net") > 1 ? "s" : ""} gratuite${window.EC_freeDay("net") > 1 ? "s" : ""} restante${window.EC_freeDay("net") > 1 ? "s" : ""} (${FREE("net")} par jour${vip ? " avec le VIP" : ""})</li>${P.freeBonus ? `<li>🎟️ ${P.freeBonus} partie${P.freeBonus > 1 ? "s" : ""} en réserve (packs, défi, alliance)</li>` : ""}<li class="note">Reviens chaque jour : les parties gratuites ne se cumulent pas d'un jour à l'autre.</li><li>30 jetons offerts chaque jour</li><li>Victoire : 20 jetons (18 en équipe)${vip ? " <b>+50 % VIP</b>" : ""}</li><li>🚀 1 chance sur 10 que le chat t'offre 10 jetons de plus</li></ul>
+      <h3>🎁 Aujourd'hui</h3><ul><li>Contre l'ordinateur : ${window.EC_freeDay("solo")} partie${window.EC_freeDay("solo") > 1 ? "s" : ""} gratuite${window.EC_freeDay("solo") > 1 ? "s" : ""} restante${window.EC_freeDay("solo") > 1 ? "s" : ""} (${FREE("solo")} par jour${vip ? " avec le VIP" : ""})</li><li>En ligne : ${window.EC_freeDay("net")} partie${window.EC_freeDay("net") > 1 ? "s" : ""} gratuite${window.EC_freeDay("net") > 1 ? "s" : ""} restante${window.EC_freeDay("net") > 1 ? "s" : ""} (${FREE("net")} par jour${vip ? " avec le VIP" : ""})</li>${P.freeBonus ? `<li>🎟️ ${P.freeBonus} partie${P.freeBonus > 1 ? "s" : ""} en réserve (packs, défi, alliance)</li>` : ""}${P.netBonus ? `<li>🎁 ${P.netBonus} partie${P.netBonus > 1 ? "s" : ""} en ligne offerte${P.netBonus > 1 ? "s" : ""} par le parrainage</li>` : ""}<li class="note">Reviens chaque jour : les parties gratuites ne se cumulent pas d'un jour à l'autre.</li><li>30 jetons offerts chaque jour</li><li>Victoire : 20 jetons (18 en équipe)${vip ? " <b>+50 % VIP</b>" : ""}</li><li>🚀 1 chance sur 10 que le chat t'offre 10 jetons de plus</li></ul>
       ${window.SC_perksHTML ? window.SC_perksHTML().replace("<h2>", "<h3>").replace("</h2>", "</h3>") : ""}
       <h3>⭐ VIP ${vip ? "(actif)" : ""}</h3><p class="note">10 parties gratuites par jour contre l'ordinateur (au lieu de 4) et 5 en ligne (au lieu de 2), +50 % de récompenses, tous les décors, écrire à tous les joueurs, voir toutes leurs photos et un logo doré.</p><button class="b m" id="rw_vip">${vip ? "Mon VIP" : "Découvrir le VIP · 1,99 €/mois"}</button>`);
     on("#rw_vip", () => vipUI(rewardsUI));
   }
   window.EC_rewardsUI = rewardsUI;
+
+  /* ---------------- parrainage : 5 parties en ligne offertes au parrain ET au filleul (serveur : supabase/2026-12-13_parrainage_ligues.sql) ---------------- */
+  const REF_GIFT = 5;
+  try { const q = new URLSearchParams(location.search).get("ref"); if (q && /^[\p{L}\p{N} _.'-]{2,12}$/u.test(q)) LS("ec_ref", q); } catch (e) {}
+  const SITE = "https://antoinebaumann.github.io/simplycard/";
+  function refGive(n, why) { const P = C().P; P.netBonus = (P.netBonus || 0) + n; C().save(); try { refreshHome(); } catch (e) {} pop(`<h2>🎁 Parrainage</h2><p>${why}</p><p class="big" style="font-size:20px">+${n} parties en ligne offertes</p>`, [["Super !", null]]); }
+  async function refClaim(code, quiet) {
+    const P = C().P; code = String(code || "").trim();
+    if (!code) return;
+    if (P.name && code.toLowerCase() === P.name.toLowerCase()) { if (!quiet) toast("C'est ton propre code 😄"); return; }
+    let r; try { r = await rpc("referral_claim", { p_name: code }); } catch (e) { if (!quiet) toast(ERRTXT(e)); return; }
+    if (r === "ok") { P.refBy = code; LS("ec_ref", null); refGive(REF_GIFT, `Bienvenue ! Tu as été parrainé par <b>${esc(code)}</b>. Vous gagnez tous les deux ${REF_GIFT} parties contre de vrais joueurs.`); return; }
+    if (r === "deja" || r === "ancien" || r === "soi" || r === "boucle") LS("ec_ref", null);
+    if (!quiet) toast({ deja: "Tu as déjà un parrain 🙂", inconnu: "Aucun joueur avec ce pseudo", soi: "C'est ton propre code 😄", ancien: "Le parrainage est réservé aux nouveaux joueurs", boucle: "Ce joueur est déjà ton filleul", plein: "Ce parrain a atteint le maximum de filleuls" }[r] || "Parrainage impossible pour le moment");
+  }
+  let refLast = 0;
+  async function refPoll() {
+    if (Date.now() - refLast < 3e5) return; refLast = Date.now();
+    try { const n = await rpc("referral_rewards"); if (n > 0) refGive(REF_GIFT * n, n > 1 ? `${n} amis ont rejoint EasyCards grâce à toi !` : "Un ami a rejoint EasyCards grâce à toi !"); } catch (e) {}
+    const pend = LS("ec_ref"); if (pend && !C().P.refBy) refClaim(pend, true);
+  }
+  async function refUI() {
+    const P = C().P; const code = P.name || "";
+    const link = SITE + "?ref=" + encodeURIComponent(code);
+    show(`<h2>🎁 Parrainage</h2><p>Invite un ami sur EasyCards : vous gagnez <b>chacun ${REF_GIFT} parties en ligne</b> contre de vrais joueurs 🎉</p>
+      ${code ? `<div class="it" style="justify-content:center;text-align:center"><div><div class="note">Ton code de parrainage</div><b style="font-size:22px;color:#ffe08a">${esc(code)}</b></div></div>
+      <button class="b m" id="rf_share">📤 Envoyer mon invitation</button>` : `<p class="note">Choisis d'abord ton pseudo dans ton profil : ce sera ton code de parrainage.</p>`}
+      <p class="note" id="rf_st"></p>
+      ${P.refBy ? `<p>✅ Tu as été parrainé par <b>${esc(P.refBy)}</b>.</p>` : `<h3>Un ami t'a invité ?</h3><input type="text" id="rf_code" maxlength="12" placeholder="Pseudo de ton parrain" value="${esc(LS("ec_ref") || "")}" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;padding:10px;font:500 15px Sora,system-ui"><button class="b" id="rf_ok">Valider le code</button>`}
+      <p class="note">Réservé aux nouveaux joueurs, une seule fois par compte. Les parties offertes servent aux tables en ligne et ne se perdent pas d'un jour à l'autre.</p>`);
+    on("#rf_share", async () => {
+      const txt = `Viens jouer aux cartes avec moi sur EasyCards (belote, tarot, président…) ! Mets mon code ${code} : on gagne chacun ${REF_GIFT} parties en ligne 🃏`;
+      try { if (navigator.share) { await navigator.share({ title: "EasyCards", text: txt, url: link }); return; } } catch (e) { return; }
+      try { await navigator.clipboard.writeText(txt + " " + link); toast("Invitation copiée, colle-la dans un message 📋"); } catch (e) { toast(link); }
+    });
+    on("#rf_ok", () => { const v = document.getElementById("rf_code"); refClaim(v && v.value, false).then(() => { if (C().P.refBy) refUI(); }); });
+    try { const st = await rpc("referral_stats"); const el = document.getElementById("rf_st"); if (el && st) el.textContent = st.filleuls ? `👥 ${st.filleuls} filleul${st.filleuls > 1 ? "s" : ""} grâce à toi` : ""; } catch (e) {}
+  }
+  window.EC_refUI = refUI; window.EC_refPoll = refPoll;
 
   /* ---------------- VIP ---------------- */
   function vipUI(back) {
@@ -376,6 +417,7 @@
     polling = true;
     try {
       const h = await rpc("heartbeat");
+      refPoll();
       if (h) {
         const P = C().P; const was = !!P.vipSrv; P.vipSrv = !!h.vip; if (was !== P.vipSrv) C().save();
         unread = h.unread || 0; refreshHome();
@@ -427,6 +469,7 @@
     if (!box || !go || !pf || box.querySelector(".ec-crown")) return;
     box.style.position = "relative";
     const cr = document.createElement("button"); cr.className = "ec-crown"; cr.id = "ec_crown"; cr.setAttribute("aria-label", "Mes récompenses"); cr.textContent = "👑"; cr.onclick = rewardsUI; box.prepend(cr);
+    const rb = document.createElement("button"); rb.className = "ec-crown ec-ref"; rb.id = "ec_ref"; rb.setAttribute("aria-label", "Parrainage"); rb.textContent = "🎁"; rb.onclick = refUI; box.prepend(rb);
     const fr = document.createElement("p"); fr.className = "ec-free"; fr.id = "ec_freeL"; go.after(fr);
     const ct = document.createElement("button"); ct.className = "btn ec-cat"; ct.id = "ec_cat"; ct.onclick = catUI; fr.after(ct);
     const g = document.createElement("div"); g.className = "ec-soc";

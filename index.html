@@ -2019,14 +2019,15 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       const ok = playable && playable.includes(c);
       return cardHTML2(c, (ok ? "ok " : "") + (G2.t && c.s === G2.t || wr && isWild5(c, wr) ? "trump" : ""), `${fan}left:${start + idx * step}px;bottom:${bottom}px;z-index:${row * 20 + idx}`).replace('<div class="card', '<div data-i="' + i + '" class="card');
     }).join("") + (!cardsArg && n > 1 ? `<button id="sortB" class="btn" style="position:fixed;right:max(6px,calc(50vw - 254px));top:58%;padding:10px 8px;font-size:12px;z-index:5;white-space:normal;width:62px;line-height:1.2;text-align:center">\u21C5 ${({ auto: "Tri auto", suit: "Par couleur", value: "Par valeur", manual: "Mon ordre" })[(() => { try { return localStorage.getItem("ec_sort_" + G2.mode) || "auto"; } catch (e) { return "auto"; } })()]}</button>` : "");
-    if (!cardsArg && n > 0) {
+    const mine = !cardsArg || G2.hands && cardsArg === G2.hands[0];
+    if (mine && n > 0) {
       /* ma petite photo + mon nom (encadré aux couleurs de ma ligue dans ce jeu), en bas au centre */
       const me = document.createElement("div"); me.id = "mePl";
       const nm = P.name || "Moi";
       me.innerHTML = (P.avatar ? `<img src="${esc2(P.avatar)}" alt="">` : `<span class="mav">${esc2(nm.slice(0, 1).toUpperCase())}</span>`) + (window.EC_lgHTML ? window.EC_lgHTML(G2.mode, nm) : `<span class="lgn">${esc2(nm)}</span>`);
       h.appendChild(me);
     }
-    if (!cardsArg && n > 0 && NET.role !== "spectator") {
+    if (mine && n > 0 && NET.role !== "spectator") {
       const ab = document.createElement("button");
       ab.id = "autoB"; ab.className = "btn" + (G2.autoPlay ? " on" : "");
       ab.setAttribute("aria-pressed", G2.autoPlay ? "true" : "false");
@@ -2192,7 +2193,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         finish(c);
       };
       G2._autoWake = null;
-      setTimeout(autoTick, 650);
+      setTimeout(autoTick, Math.max(30, 650 * (G2.speed || 1)));
     });
   }, toast2 = function(t) {
     say2(0, t, 1800);
@@ -2400,10 +2401,12 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       let sel = [], jv = null;
       const max = top ? top.n : 4;
       const fin = (v) => {
+        G2._autoWake = null;
         $("#hand").onclick = null;
         panel2("");
         res(v);
       };
+      G2._autoWake = () => { let b = null; try { b = botPres(h, top, 2, G2.hands.filter((x) => x && x.length).length, sq); } catch (e) {} if (b || top) fin(b); };
       const state = () => {
         const ns = sel.filter((c) => !isJk(c));
         const rank = ns.length ? ns[0].r : jv;
@@ -2926,6 +2929,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     if (G2.hands) renderHand2(null);
   }, home2 = function() {
     G2.autoPlay = false;
+    G2.lastMargin = null;
     if (G2.catRun) {
       G2.catRun = false;
       G2.lvl = G2.catPrev != null ? G2.catPrev : 2;
@@ -3252,7 +3256,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         setTurn2(p);
         const opts = round === 1 ? [ret.s] : SUITS.filter((s2) => s2 !== ret.s);
         let s;
-        if (p === 0) s = await humanBelote2(round, ret);
+        if (p === 0 && !G2.autoPlay) s = await humanBelote2(round, ret);
         else if (isRemote2(p)) s = await askRemote2(p, "belote", { round, ret: cs(ret) }, () => botTakeBelote(G2.hands[p], ret, round, opts, G2.lvl), (v) => v === null || opts.includes(v));
         else {
           await sleep(650);
@@ -3289,7 +3293,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         setTurn2(p);
         let a;
         coVol2(au, p);
-        if (p === 0) a = await humanContree2(au);
+        if (p === 0 && !G2.autoPlay) a = await humanContree2(au);
         else if (isRemote2(p)) a = await askRemote2(p, "contree", { au: { cur: au.cur, coinche: au.coinche } }, () => botBidContree(G2.hands[p], p, au, G2.lvl), (v) => validBid2(v, au, p));
         else {
           await sleepVol2(750);
@@ -3523,7 +3527,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
           let b = null;
           if (cur.v >= n) {
             await sleep(300);
-          } else if (p === 0) b = await humanWhistAuc2(cur, n);
+          } else if (p === 0 && !G2.autoPlay) b = await humanWhistAuc2(cur, n);
           else if (isRemote2(p)) b = await askRemote2(p, "wauc", { cur, n }, () => botWhistAuc(G2.hands[p], cur, n, 2), (v) => v === null || !!v && Number.isInteger(v.v) && v.v > cur.v && v.v <= n && SUITS.includes(v.s));
           else {
             await sleep(700);
@@ -3579,7 +3583,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       let b;
       const isD = p === dl && kind !== "auc", bl = kind === "blind";
       const fb = () => bl ? botBlindBid(n, isD, sum) : botWhistBid(G2.hands[p], G2.t, n, isD, sum, 2);
-      if (p === 0) b = await humanWhistBid2(n, sum, isD, bl);
+      if (p === 0 && !G2.autoPlay) b = await humanWhistBid2(n, sum, isD, bl);
       else if (isRemote2(p)) b = await askRemote2(p, "wbid", { n, sum, isD, bl }, fb, (v) => Number.isInteger(v) && v >= 0 && v <= n && !(isD && sum + v === n));
       else {
         await sleep(650);
@@ -3851,7 +3855,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       const p = (dl + k) % N;
       setTurn2(p);
       let b;
-      if (p === 0) b = await humanTarotBid2(bid);
+      if (p === 0 && !G2.autoPlay) b = await humanTarotBid2(bid);
       else if (isRemote2(p)) b = await askRemote2(p, "tbid", { cur: bid }, () => botTarotBid(G2.hands[p], bid, 2), (v) => Number.isInteger(v) && (v === 0 || v > bid && v <= 4));
       else {
         await sleep(750);
@@ -3878,7 +3882,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     if (N === 5) {
       setTurn2(tk);
       const fbK = () => botTarotCall(G2.hands[tk]);
-      if (tk === 0) call = await humanTarotCall2();
+      if (tk === 0 && !G2.autoPlay) call = await humanTarotCall2();
       else if (isRemote2(tk)) call = await askRemote2(tk, "tking", {}, fbK, (v) => TSU.includes(v));
       else {
         await sleep(900);
@@ -3903,7 +3907,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       const T = `\xC9carte ${CH} cartes (ni roi, ni atout, ni excuse)`;
       let ec;
       setTurn2(tk);
-      if (tk === 0) ec = await humanPick2(CH, A, T);
+      if (tk === 0 && !G2.autoPlay) ec = await humanPick2(CH, A, T);
       else if (isRemote2(tk)) ec = await askPick(tk, CH, A, T, () => botTarotEcart(G2.hands[tk], CH));
       else {
         await sleep(1e3);
@@ -4020,7 +4024,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       const toNm = isRemote2(from) && to === 0 && NET && NET.seats && NET.seats[0] ? NET.seats[0].name : NAMES[to];
       const T = `Choisis ${n} carte${n > 1 ? "s" : ""} \xE0 donner \xE0 ${toNm}`;
       setTurn2(from);
-      if (from === 0) cards = await humanPick2(n, h, T);
+      if (from === 0 && !G2.autoPlay) cards = await humanPick2(n, h, T);
       else if (isRemote2(from)) cards = await askPick(from, n, h, T, () => sortPres(h).slice(0, n));
       else {
         await sleep(700);
@@ -4086,7 +4090,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         setTurn2(cur);
         const isSq = sq;
         let mv;
-        if (cur === 0) mv = await humanPres2(top, isSq);
+        if (cur === 0 && !G2.autoPlay) mv = await humanPres2(top, isSq);
         else if (isRemote2(cur)) {
           const v = await askRemote2(
             cur,
@@ -4254,7 +4258,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       setTurn2(p);
       const top = disc.length ? disc[disc.length - 1] : null;
       let ch;
-      if (p === 0) ch = await humanDraw52(top);
+      if (p === 0 && !G2.autoPlay) ch = await humanDraw52(top);
       else if (isRemote2(p)) ch = await askRemote2(p, "draw5", { top: top ? cs(top) : null }, () => bot5Draw(G2.hands[p], top, wr, 2), (v) => v === "pile" || v === "disc" && !!top);
       else {
         await sleep(700);
@@ -4296,7 +4300,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       render52();
       renderHand2(null);
       renderBacks2();
-      if (out < 0 && (p === 0 ? await humanFinish5(H, wr) : minDead5(H, wr) === 0)) {
+      if (out < 0 && (p === 0 && !G2.autoPlay ? await humanFinish5(H, wr) : minDead5(H, wr) === 0)) {
         out = p;
         G2.x = Object.assign({}, G2.x, { out });
         say2(p, "Je sors ! \u{1F451}", 2e3);
@@ -4383,6 +4387,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         window.EC_ON.tourReport(NET.tour, ids);
       }
       const before2 = level2().i;
+      { const sc = (k) => lowW ? -G2.bscores[k] : G2.bscores[k], all = SE().map(sc), rg = Math.max(1, Math.max(...all) - Math.min(...all));
+        G2.lastMargin = (sc(0) - sc(win2 ? rk[1] : rk[0])) / rg; }
       const RW2 = window.SC_END ? window.SC_END(win2, false) : { xp: 0, tok: 0 };
       const L2 = level2();
       modal2(`<h2>${win2 ? "Victoire ! \u{1F3C6}" : "Partie termin\xE9e"}</h2><table class="res">${rk.map((k, i) => `<tr><td>${["\u{1F947}", "\u{1F948}", "\u{1F949}", "4e", "5e"][i]} ${esc2(NAMES[k])}</td><td>${G2.bscores[k]}</td></tr>`).join("")}</table><p>${RW2.xp >= 0 ? "+" : ""}${RW2.xp} XP${RW2.tok ? ` \xB7 +${RW2.tok} jetons \u{1FA99}` : ""}${L2.i > before2 ? ` \xB7 Nouveau niveau : <b>${L2.name}</b> !` : ""}</p><button class="btn main" id="m_again" style="width:100%">Rejouer</button>`);
@@ -4400,6 +4406,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     renderContract2();
     renderLive2();
     const before = level2().i;
+    G2.lastMargin = (G2.scores[0] - G2.scores[1]) / Math.max(1, G2.target || 0, G2.scores[0], G2.scores[1]);
     const RW = window.SC_END ? window.SC_END(win, true) : { xp: 0, tok: 0 };
     const L = level2();
     als2("end", null, 0.9);

@@ -839,11 +839,19 @@ ${spots}</svg>`;
   const LGI = ["🐣", "🥉", "🥈", "🥇", "💎", "🌍"];
   const LGMODES = ["belote", "contree", "whist", "barbu", "tarot", "president", "cinqrois", "huit", "echecs"];
   const lgIdx = (pts) => Math.min(5, Math.floor((pts || 0) / 10));
-  /* points gagnés / perdus selon l'adversaire : victoire 1 (facile) · 2 (moyen, fun) · 3 (expert, en ligne) · 4 (Chat) ; défaite −3 (facile, moyen, fun) ou −1 (expert, en ligne, Chat) */
-  function lgDelta(win, lvl, online) {
-    if (online) return win ? 3 : -1;
-    if (win) return lvl >= 4 ? 4 : lvl === 2 ? 3 : lvl === 0 ? 1 : 2;
-    return lvl === 2 || lvl >= 4 ? -1 : -3;
+  /* points gagnés / perdus selon l'écart de score en fin de partie (G.lastMargin, de −1 à +1) :
+     victoire juste = +1 … belle victoire = +4 ; défaite de peu = −1 … lourde défaite = −3.
+     Seuils calibrés sur des parties simulées (quartiles des victoires, tiers des défaites) : LG_TH[jeu] = [[victoire], [défaite]] */
+  /* 13/12 : 196 parties simulées (28 par jeu, IA experte). Jeux en équipe : écart / objectif. Jeux individuels : écart avec le 2e (victoire) ou le 1er (défaite) / étendue des scores ; dernier = −3. */
+  const LG_TH = { belote: [[0.15, 0.37, 0.52], [0.2, 0.43]], contree: [[0.32, 0.45, 0.68], [0.38, 0.57]], _: [[0.12, 0.33, 0.53], [0.47, 0.999]] };
+  function lgDelta(win, lvl, online, margin, mode) {
+    if (margin == null || !isFinite(margin)) {
+      if (online) return win ? 2 : -2;
+      if (win) return lvl >= 4 ? 4 : lvl === 2 ? 3 : lvl === 0 ? 1 : 2;
+      return lvl === 2 || lvl >= 4 ? -1 : -3;
+    }
+    const th = LG_TH[mode] || LG_TH._, a = Math.abs(margin);
+    return win ? 1 + th[0].filter((t) => a >= t).length : -(1 + th[1].filter((t) => a >= t).length);
   }
   function lgInfo(mode) {
     const core = C(); const P = core ? core.P : {}; const pts = ((P.lg || {})[mode]) || 0, i = lgIdx(pts);
@@ -855,9 +863,10 @@ ${spots}</svg>`;
     if (!LGMODES.includes(mode)) return null;
     const P = core.P; P.lg = P.lg || {};
     const before = P.lg[mode] || 0, i0 = lgIdx(before);
-    const d = lgDelta(!!win, G.lvl, !!(N && N.role !== "solo"));
+    const d = lgDelta(!!win, G.lvl, !!(N && N.role !== "solo"), G.lastMargin, mode); G.lastMargin = null;
     const after = Math.max(i0 * 10, before + d); /* une ligue atteinte reste acquise */
     P.lg[mode] = after;
+    setTimeout(() => { try { const o = window.EC_ON; if (o && o.rpc) Promise.resolve(o.rpc("league_set", { p_game: mode, p_pts: after })).catch(() => {}); } catch (e) {} }, 2500);
     const r = lgInfo(mode); r.d = after - before; r.up = lgIdx(after) > i0; return r;
   }
   window.EC_lgInfo = lgInfo; window.EC_LGN = LGN; window.EC_LGMODES = LGMODES; window.EC_lgDelta = lgDelta;
@@ -997,10 +1006,11 @@ ${spots}</svg>`;
     const L = league(p.rating), nx = LEAGUES[LEAGUES.indexOf(L) + 1];
     const pct = nx ? Math.max(3, Math.round((p.rating - L[1]) / (nx[1] - L[1]) * 100)) : 100;
     let html = `<h2>🏆 Ligues & tournoi</h2>
-    <h3 style="margin-top:4px">🎖️ Mes ligues, jeu par jeu</h3><div class="lgs">${(window.EC_LGMODES || []).map((m) => { const I = window.EC_lgInfo(m); return `<div class="lgr"><span class="gm">${({ belote: "Belote", contree: "Contrée", whist: "Whist", barbu: "Barbu", tarot: "Tarot", president: "Président", cinqrois: "Rami Royal", huit: "Huit", echecs: "Échecs" })[m]}</span><span class="${I.cls}">${I.icon} ${I.name}</span><span class="st">${I.i < 5 ? `<i style="width:${I.step * 10}%"></i>` : `<em>${I.world} pts</em>`}</span></div>`; }).join("")}</div>
+    <h3 style="margin-top:4px">🎖️ Mes ligues, jeu par jeu</h3><div class="lgs">${(window.EC_LGMODES || []).map((m) => { const I = window.EC_lgInfo(m); return `<div class="lgr"><span class="gm">${({ belote: "Belote", contree: "Contrée", whist: "Whist", barbu: "Barbu", tarot: "Tarot", president: "Président", cinqrois: "Rami Royal", huit: "Huit", echecs: "Échecs" })[m]}</span><span class="${I.cls}">${I.icon} ${I.name}</span><span class="st">${I.i < 5 ? `<i style="width:${I.step * 10}%"></i>` : `<em data-w="${m}">${I.world} pts</em>`}</span></div>`; }).join("")}</div>
     <p class="note">10 étapes par ligue : Newbie → Bronze → Argent → Or → Diamant → classement mondial 🌍. Une ligue atteinte reste acquise.</p>
     <div class="tabs" style="margin-top:10px"><button class="b ${tab === "lig" ? "on" : ""}" data-t="lig">Classement</button><button class="b ${tab === "tour" ? "on" : ""}" data-t="tour">Tournoi</button><button class="b ${tab === "how" ? "on" : ""}" data-t="how">Règles</button></div><div id="on_body"><p class="note">Chargement…</p></div>`;
     show(html);
+    ov.querySelectorAll("[data-w]").forEach(async (el) => { try { const w = await rpc("league_world", { p_game: el.dataset.w }); if (w && w.rank) el.textContent = `🌍 ${w.rank}${w.rank === 1 ? "er" : "e"} / ${w.total}`; } catch (e) {} });
     ov.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => rankUI(b.dataset.t));
     const body = ov.querySelector("#on_body");
     try {
@@ -1013,7 +1023,7 @@ ${spots}</svg>`;
         body.innerHTML = `<h3>🌍 Classement mondial · tu es ${rank}${rank === 1 ? "er" : "e"} sur ${all}</h3><table>${rows.map((x, i) => `<tr class="${x.id === p.id ? "me" : ""}"><td>${i + 1}</td><td>${avHTML(x)} ${esc(x.name)}</td><td>${league(x.rating)[3]}</td><td style="text-align:right"><b>${x.rating}</b></td></tr>`).join("")}</table>`;
       } else if (tab === "how") {
         body.innerHTML = `<h3>Comment monter ?</h3><p class="note" style="font-size:13px;opacity:.9">Chaque jeu a ses propres ligues : 🐣 Newbie → 🥉 Bronze → 🥈 Argent → 🥇 Or → 💎 Diamant, puis 🌍 classement mondial. Il faut 10 points pour franchir une ligue.</p>
-        <table><tr><td>Victoire</td><td>+1 (facile) · +2 (moyen, fun) · +3 (expert, en ligne) · +4 (Chat 😼)</td></tr><tr><td>Défaite</td><td>−3 (facile, moyen, fun) · −1 (expert, en ligne, Chat)</td></tr></table>
+        <table><tr><td>Victoire</td><td>+1 si c'est tout juste … +4 pour une belle victoire (grand écart de points)</td></tr><tr><td>Défaite</td><td>−1 si tu perds de peu … −3 pour une lourde défaite (ou dernière place)</td></tr></table>
         <p class="note" style="font-size:13px;opacity:.9;margin-top:8px">Une ligue atteinte reste acquise. À la table, ton nom prend la couleur de ta ligue dans ce jeu (bronze, argent, or, diamant) et un laurier d'or l'entoure au classement mondial. La cote mondiale ci-contre (Elo) monte et descend à chaque partie.</p>`;
       } else {
         const r = await get(`tournaments?select=*&order=starts_at.desc&limit=2`);
@@ -1110,6 +1120,7 @@ ${spots}</svg>`;
     const bots = P.aiNames || ["Sarah", "Camille", "Lucas", "Emma"];
     show(`<h2>👤 Mon profil</h2>
     <div style="text-align:center">${P.avatar ? `<img src="${esc(P.avatar)}" style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid #f3d27a">` : `<div style="width:88px;height:88px;border-radius:50%;margin:auto;background:#2b4a70;display:flex;align-items:center;justify-content:center;font-size:40px">🐱</div>`}</div>
+    <button class="b m" id="pf_ref" style="margin-top:10px">🎁 Parrainer un ami · 5 parties en ligne offertes</button>
     <h3>Pseudo</h3><input type="text" id="pf_n" maxlength="12" value="${esc(P.name || "")}" placeholder="Ton pseudo"><p class="note" id="pf_w" style="color:#ffb4a8"></p>
     <h3>🎨 Décor ${n < 5 ? "🔒 niveau 5" : ""}</h3>
     <div class="dec">${(window.EC_DECORS || []).map((d) => { const ok = n >= d[2] || !!(window.EC_isVIP && window.EC_isVIP()); const on = C.theme() === d[0] || (d[0] === "night" && C.theme() === "night"); return `<button class="dc ${on ? "on" : ""} ${ok ? "" : "lk"}" data-dc="${d[0]}" ${ok ? "" : "disabled"}>${d[0] === "night" ? '<span class="nt">🌍</span>' : `<img src="bg/t_${d[0]}.jpg" alt="" loading="lazy">`}<span>${ok ? d[1] : "🔒 Niv. " + d[2]}</span></button>`; }).join("")}</div>
@@ -1123,6 +1134,7 @@ ${spots}</svg>`;
     if (f) { ov.querySelector("#pf_pick").onclick = () => f.click(); f.onchange = () => { const file = f.files[0]; if (!file) return; const img = new Image(); img.onload = () => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const g = cv.getContext("2d"); const s = Math.min(img.width, img.height); g.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 128, 128); P.avatar = cv.toDataURL("image/jpeg", 0.72); C.save(); URL.revokeObjectURL(img.src); profileUI("keep"); }; img.src = URL.createObjectURL(file); }; }
     ov.querySelectorAll("[data-dc]").forEach((b) => b.onclick = () => { C.setTheme(b.dataset.dc); profileUI("keep"); });
     const d = ov.querySelector("#pf_del"); if (d) d.onclick = () => { P.avatar = null; C.save(); profileUI("keep"); };
+    const rf = ov.querySelector("#pf_ref"); if (rf) rf.onclick = () => { close(); if (window.EC_refUI) window.EC_refUI(); };
     ov.querySelector("#pf_ok").onclick = async () => {
       const nm = ov.querySelector("#pf_n").value.trim().slice(0, 12);
       if (nm && !/^[\p{L}\p{N} _.'-]{2,12}$/u.test(nm)) { ov.querySelector("#pf_w").textContent = "2 à 12 caractères : lettres, chiffres, espace, - _ . '"; return; }

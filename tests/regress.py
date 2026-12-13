@@ -234,7 +234,7 @@ async def main():
         await pg.close()
         # 14. accueil : couronne des recompenses + amis / forum / alliance / VIP
         pg = await page(b)
-        check('couronne en haut a droite', await pg.locator('#modal .ec-crown').count() == 1)
+        check('couronne en haut a droite', await pg.locator('#modal .ec-crown:not(.ec-ref)').count() == 1)
         await pg.click('#ec_crown'); await pg.wait_for_timeout(300)
         check('recompenses visibles', 'récompenses' in (await pg.inner_text('#xsoc')).lower()); await pg.click('#sc_x')
         check('boutons amis, forum, alliance, VIP', await pg.locator('#ec_fr, #ec_fo, #ec_al, #ec_vp').count() == 4)
@@ -286,7 +286,9 @@ async def main():
         # 22. lot du 13/12 soir : ligues par jeu, mode automatique, photo en bas, plus de video, packs
         pg = await page(b)
         r = await pg.evaluate('''(()=>{const D=window.EC_lgDelta;return [D(true,0,false),D(true,1,false),D(true,3,false),D(true,2,false),D(true,4,false),D(true,1,true),D(false,0,false),D(false,1,false),D(false,2,false),D(false,4,false),D(false,0,true)]})()''')
-        check('ligues : victoire 1 a 4 points, defaite -3 ou -1 selon l\'adversaire', r == [1, 2, 2, 3, 4, 3, -3, -3, -1, -1, -1], r)
+        check('ligues : victoire 1 a 4 points, defaite -3 ou -1 selon l\'adversaire', r == [1, 2, 2, 3, 4, 2, -3, -3, -1, -1, -2], r)
+        r = await pg.evaluate('''(()=>{const D=window.EC_lgDelta;return [D(true,2,false,0.05,"belote"),D(true,2,false,0.6,"belote"),D(false,2,false,-0.1,"belote"),D(false,2,false,-0.5,"belote"),D(true,2,false,0.2,"barbu"),D(true,2,false,0.9,"tarot"),D(false,2,false,-0.3,"whist"),D(false,2,false,-0.7,"president"),D(false,2,false,-1,"cinqrois")]})()''')
+        check('ligues selon l\'ecart : victoire juste +1, belle victoire +4, defaite de peu -1, lourde -3', r == [1, 4, -1, -3, 2, 4, -1, -2, -3], r)
         r = await pg.evaluate('''(()=>{const C=window.SC_CORE,G=C.G();G.mode="barbu";G.lvl=4;const P=C.P;P.lg={barbu:8};
           const a=window.SC_END(true,false).lg; const i1=window.EC_lgInfo("barbu");
           G.lvl=0; window.SC_END(false,false); const i2=window.EC_lgInfo("barbu");
@@ -304,7 +306,7 @@ async def main():
         check('bouton jeu automatique a gauche', 'auto' in r['auto'].lower() and r['left'], r)
         await pg.click('#autoB'); await pg.wait_for_timeout(200)
         check('jeu automatique active', await pg.evaluate('window.SC_CORE.G().autoPlay === true') and 'activ' in (await pg.inner_text('#autoB')))
-        n0 = None
+        seen = [await pg.evaluate('(window.SC_CORE.G().hands||[[]])[0].length')]
         for i in range(80):
             await pg.wait_for_timeout(250)
             loc = pg.locator('#panel button.main:visible:not([disabled]), #panel button:visible:not([disabled])')
@@ -312,9 +314,10 @@ async def main():
                 try: await loc.first.click(timeout=800)
                 except Exception: pass
             n = await pg.evaluate('(window.SC_CORE.G().hands||[[]])[0].length')
-            if n == 8: n0 = 8
-            if n0 and n <= n0 - 2: break
-        check('jeu automatique : les cartes se jouent toutes seules', n0 and n <= n0 - 2, (n0, n))
+            seen.append(n)
+            drop = any(seen[i] >= 6 and seen[i] - seen[j] >= 2 for i in range(len(seen)) for j in range(i + 1, len(seen)))
+            if drop: break
+        check('jeu automatique : les cartes se jouent toutes seules', drop, seen[-12:])
         await pg.click('#autoB'); await pg.wait_for_timeout(300)
         check('jeu automatique : un clic repasse en manuel', await pg.evaluate('!window.SC_CORE.G().autoPlay'))
         check('mode automatique sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
@@ -326,6 +329,22 @@ async def main():
         t = await pg.inner_text('#modal')
         check('plus de jetons : pas de bouton video, packs 5 / 10 / 20', await pg.locator('#m_vid').count() == 0 and 'vid' not in t.lower() and await pg.locator('#m_p5, #m_p10, #m_p20').count() == 3, t[:200])
         await pg.close()
+        # 23. parrainage : bouton en haut a gauche, code = pseudo, 5 parties en ligne au parrain et au filleul
+        pg = await page(b)
+        check('bouton parrainage en haut a gauche de l\'accueil', await pg.evaluate('(()=>{const e=document.querySelector("#ec_ref");if(!e)return false;const q=e.getBoundingClientRect(),m=document.querySelector("#modal .box").getBoundingClientRect();return q.left-m.left<60 && q.top-m.top<60})()'))
+        await pg.evaluate('(()=>{window.__rpc=[];window.EC_ON.rpc=async(f,b)=>{window.__rpc.push(f);if(f==="referral_claim")return b.p_name==="Antoine"?"ok":"inconnu";if(f==="referral_rewards")return 1;if(f==="referral_stats")return {filleuls:2};return null}})()')
+        await pg.click('#ec_ref'); await pg.wait_for_timeout(400)
+        t = await pg.inner_text('#xsoc')
+        check('ecran parrainage : mon code et le bouton d\'invitation', 'Testeur' in t and await pg.locator('#rf_share').count() == 1 and '5 parties en ligne' in t, t[:200])
+        await pg.fill('#rf_code', 'Antoine'); await pg.click('#rf_ok'); await pg.wait_for_timeout(500)
+        r = await pg.evaluate('[window.SC_CORE.P.netBonus, window.SC_CORE.P.refBy, window.EC_freeLeft("net"), window.EC_freeLeft("solo")]')
+        check('filleul : +5 parties en ligne (pas contre l\'ordinateur)', r[0] == 5 and r[1] == 'Antoine' and r[2] == 7 and r[3] == 4, r)
+        await pg.evaluate('(()=>{document.querySelectorAll("#xpop,.ec-pop").forEach(e=>e.remove())})()')
+        await pg.evaluate('window.EC_refPoll()'); await pg.wait_for_timeout(400)
+        check('parrain : +5 parties en ligne quand un filleul arrive', await pg.evaluate('window.SC_CORE.P.netBonus') == 10)
+        r = await pg.evaluate('[window.EC_freeGame("net"),window.EC_freeGame("net"),window.EC_freeGame("net"),window.SC_CORE.P.netBonus]')
+        check('parties de parrainage utilisees apres les 2 gratuites du jour', r == [True, True, True, 9], r)
+        check('parrainage sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
         # 20. retours Android du 13/12 soir : fond noir, encadres bleus, aucun flou (decor double), version visible
         pg = await page(b)
         r = await pg.evaluate(r"""(()=>{const bf=[...document.querySelectorAll("*")].filter(e=>{const v=getComputedStyle(e).backdropFilter;return v&&v!=="none"}).length;
