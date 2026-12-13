@@ -290,5 +290,45 @@ def grille():
     have = get(f'/v1/subscriptions/{sid}/prices?include=subscriptionPricePoint&filter[territory]=FRA&limit=50')
     print('PRIX VIP FRA APRES', [(x['attributes'].get('customerPrice'), x['attributes'].get('proceeds')) for x in (have or {}).get('included', []) if x['type'] == 'subscriptionPricePoints'])
 
+def testflight():
+    """Groupe TestFlight externe avec lien public, build le plus recent, envoi en revue beta."""
+    M = json.load(open(os.path.join(os.path.dirname(__file__), 'meta.json')))
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    # infos beta de l'appli
+    loc = get(f'/v1/apps/{aid}/betaAppLocalizations')
+    if not (loc and loc['data']):
+        print('BETA LOC', bool(post('betaAppLocalizations', {'locale': 'fr-FR', 'feedbackEmail': M['review']['contactEmail'],
+            'description': 'EasyCards : belote, tarot, whist, barbu, president... Testez les parties contre l ordinateur et entre amis.',
+            'privacyPolicyUrl': M['privacyPolicyUrl']}, {'app': {'data': {'type': 'apps', 'id': aid}}})))
+    rd = get(f'/v1/apps/{aid}/betaAppReviewDetail')
+    if rd and rd.get('data'):
+        r = M['review']
+        patch('betaAppReviewDetails', rd['data']['id'], {'contactFirstName': r['contactFirstName'], 'contactLastName': r['contactLastName'],
+            'contactEmail': r['contactEmail'], 'contactPhone': r['contactPhone'], 'demoAccountRequired': False, 'notes': r.get('notes', '')})
+    # build le plus recent traite
+    b = get(f'/v1/builds?filter[app]={aid}&sort=-uploadedDate&limit=5')['data']
+    b = next(x for x in b if x['attributes'].get('processingState') == 'VALID')
+    bid = b['id']; print('BUILD', b['attributes']['version'], bid)
+    if b['attributes'].get('usesNonExemptEncryption') is None: patch('builds', bid, {'usesNonExemptEncryption': False})
+    bl = get(f'/v1/builds/{bid}/betaBuildLocalizations')
+    if not (bl and bl['data']):
+        print('WHATS NEW', bool(post('betaBuildLocalizations', {'locale': 'fr-FR', 'whatsNew': 'Packs de parties, ligues par jeu, parrainage, jeu automatique. Dites-nous ce qui cloche !'},
+            {'build': {'data': {'type': 'builds', 'id': bid}}})))
+    gs = get(f'/v1/apps/{aid}/betaGroups')['data']
+    g = next((x for x in gs if x['attributes']['name'] == 'Testeurs EasyCards'), None)
+    if not g:
+        g = post('betaGroups', {'name': 'Testeurs EasyCards', 'publicLinkEnabled': True, 'publicLinkLimitEnabled': False, 'feedbackEnabled': True},
+                 {'app': {'data': {'type': 'apps', 'id': aid}}})['data']
+    elif not g['attributes'].get('publicLinkEnabled'):
+        patch('betaGroups', g['id'], {'publicLinkEnabled': True, 'publicLinkLimitEnabled': False})
+    gid = g['id']
+    print('AJOUT BUILD AU GROUPE', req('POST', f'/v1/betaGroups/{gid}/relationships/builds', json={'data': [{'type': 'builds', 'id': bid}]}) is not None)
+    st = get(f'/v1/builds/{bid}/buildBetaDetail')
+    print('ETAT BETA', st and st['data']['attributes'])
+    sub = post('betaAppReviewSubmissions', {}, {'build': {'data': {'type': 'builds', 'id': bid}}})
+    print('ENVOI REVUE BETA', bool(sub), sub and sub['data']['attributes'])
+    g = get(f'/v1/betaGroups/{gid}')['data']['attributes']
+    print('LIEN PUBLIC', g.get('publicLink'), 'actif', g.get('publicLinkEnabled'))
+
 if __name__ == '__main__':
-    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep, 'parties': parties, 'grille': grille}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
+    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep, 'parties': parties, 'grille': grille, 'testflight': testflight}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
