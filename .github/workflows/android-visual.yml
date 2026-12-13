@@ -1,0 +1,44 @@
+name: Verification visuelle Android (emulateur)
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: 'release Android (ex. android-6)', required: true, default: 'android-6' }
+permissions:
+  contents: write
+jobs:
+  visuel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: pip install websocket-client && (sudo apt-get install -y ffmpeg >/dev/null 2>&1 || true)
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: APK depuis l'AAB de la release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release download "${{ inputs.tag }}" --pattern '*.aab' --dir rel --repo "${{ github.repository }}"
+          curl -sL -o bt.jar https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar
+          keytool -genkeypair -keystore dbg.jks -alias a -storepass android -keypass android -dname CN=t -keyalg RSA -validity 100 >/dev/null
+          java -jar bt.jar build-apks --bundle=$(ls rel/*.aab | head -1) --output=app.apks --mode=universal --ks=dbg.jks --ks-key-alias=a --ks-pass=pass:android --key-pass=pass:android
+          unzip -o app.apks universal.apk
+      - name: Pilotage sur emulateur
+        timeout-minutes: 22
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash store/visual-test.sh
+      - name: Publier les captures
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view verif-visuelle --repo "${{ github.repository }}" >/dev/null 2>&1 || gh release create verif-visuelle --repo "${{ github.repository }}" --prerelease --title "Verification visuelle (captures emulateur)" --notes "Captures automatiques, pas une version de l'appli."
+          for f in out/*; do gh release upload verif-visuelle "$f" --clobber --repo "${{ github.repository }}" || true; done
