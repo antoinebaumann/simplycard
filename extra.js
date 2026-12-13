@@ -522,8 +522,11 @@ ${spots}</svg>`;
     for (const m of order(pseudo(S).filter((x) => x.cap))) { const me = S.turn; const u = make(S, m); if (inCheck(S, me)) { unmake(S, u); continue; } const sc = -quiesce(S, -bt, -a, d - 1); unmake(S, u); if (sc >= bt) return bt; if (sc > a) a = sc; }
     return a;
   }
+  let DEADLINE = 0, ABORT = false;
   function negamax(S, d, a, bt, ply) {
     NODES++;
+    if (DEADLINE && (NODES & 1023) === 0 && Date.now() > DEADLINE) ABORT = true;
+    if (ABORT) return 0;
     if (d <= 0) return quiesce(S, a, bt, 4);
     const ms = legalMoves(S);
     if (!ms.length) return inCheck(S, S.turn) ? -100000 + ply : 0;
@@ -533,11 +536,26 @@ ${spots}</svg>`;
   function bestMove(S, lvl) {
     const ms = legalMoves(S); if (!ms.length) return null;
     if (lvl <= 0 && Math.random() < 0.35) return rand(ms);
+    if (lvl >= 4) {
+      /* niveau Chat : recherche de plus en plus profonde tant que le temps le permet */
+      let best = null; const T0 = Date.now();
+      for (let d = 3; d <= 6; d++) {
+        const ms2 = best ? [best].concat(ms.filter((m) => m !== best)) : order(ms.slice());
+        let b2 = null, s2 = -1e9; NODES = 0; ABORT = false; DEADLINE = d > 3 ? T0 + 1600 : 0;
+        for (const m of ms2) { const u = make(S, m); const sc = -negamax(S, d - 1, -1e9, -s2, 1); unmake(S, u); if (ABORT) break; if (sc > s2) { s2 = sc; b2 = m; } }
+        DEADLINE = 0;
+        if (ABORT) { ABORT = false; break; }
+        best = b2 || best;
+        if (Date.now() - T0 > 400) break;
+      }
+      return best;
+    }
     const depth = lvl >= 2 ? 3 : lvl === 1 ? 2 : 1;
     let best = null, bs = -1e9; NODES = 0;
     for (const m of order(ms.slice())) { const u = make(S, m); const sc = -negamax(S, depth - 1, -1e9, -bs, 1) + (lvl <= 0 ? Math.random() * 60 : lvl === 1 ? Math.random() * 15 : 0); unmake(S, u); if (sc > bs) { bs = sc; best = m; } }
     return best;
   }
+  window.SC_chessBest = (lvl) => { const S = chNew(); const t = Date.now(); const m = bestMove(S, lvl); return { ok: !!m, ms: Date.now() - t }; };
   function startChess() {
     const run = ++RUN; const A = shell("Échecs");
     const S = chNew(); let sel = -1, targets = [], last = null, over = false, msg = "Tu joues les blancs. À toi !", capW = [], capB = [];
@@ -870,7 +888,7 @@ ${spots}</svg>`;
       const C = core(); const G = C.G(), N = C.net ? C.net() : null;
       await sync(false);
       const online = !!(N && N.role !== "solo");
-      me = await rpc("report_result", { p_win: !!win, p_online: online, p_opp: me ? me.rating : 1000, p_lvl: G.lvl === 3 ? 1 : G.lvl });
+      me = await rpc("report_result", { p_win: !!win, p_online: online, p_opp: me ? me.rating : 1000, p_lvl: G.lvl === 3 ? 1 : Math.min(2, G.lvl) });
       LS("ec_me", me);
     } catch (e) {}
   }
