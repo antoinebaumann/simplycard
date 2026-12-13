@@ -38,9 +38,51 @@
   window.EC_freeGame = () => {
     const P = C() && C().P; if (!P) return false; dayFix(P);
     if ((P.freeUsed || 0) < FREE()) { P.freeUsed = (P.freeUsed || 0) + 1; C().save(); toast(`🎁 Partie gratuite (${Math.max(0, FREE() - P.freeUsed) + (P.freeBonus || 0)} restante${window.EC_freeLeft() > 1 ? "s" : ""} aujourd'hui)`); return true; }
-    if ((P.freeBonus || 0) > 0) { P.freeBonus--; C().save(); toast("🎁 Partie offerte par ton alliance !"); return true; }
+    if ((P.freeBonus || 0) > 0) { P.freeBonus--; C().save(); toast(`🎟️ Partie bonus utilisée (${P.freeBonus} restante${P.freeBonus > 1 ? "s" : ""})`); return true; }
     return false;
   };
+
+  /* ---------------- pack 10 parties à 2 € (achat consommable easycards_parties_10) ---------------- */
+  /* payments.js appelle window.EC_addParties(10) UNIQUEMENT après un achat vérifié par le serveur */
+  window.EC_addParties = (n) => {
+    const P = C() && C().P; n = Math.floor(+n || 0); if (!P || n <= 0 || n > 100) return false;
+    P.freeBonus = (P.freeBonus || 0) + n; P.packs = (P.packs || 0) + 1; C().save();
+    toast(`🎟️ +${n} parties ajoutées, merci !`); try { refreshHome(); } catch (e) {}
+    return true;
+  };
+  async function buyPack() {
+    if (!window.EC_buyParties10) { toast("Bientôt disponible : le pack 10 parties arrive très vite 🎟️"); return; }
+    let r; try { r = await window.EC_buyParties10(); } catch (e) { r = "erreur"; }
+    if (r === "ok") return;
+    toast(r === "annule" ? "Achat annulé" : r === "indisponible" ? "Les achats se font depuis l'appli Android ou iPhone" : "Achat impossible pour le moment, réessaie");
+  }
+  window.EC_buyPack = buyPack;
+
+  /* ---------------- défi du jour : bats le chat (niveau Chat, 1 essai par jour, victoire = 3 parties) ---------------- */
+  const CAT_GIFT = 3;
+  const catDone = () => { const P = C() && C().P; return !!P && P.catDay === today(); };
+  function catUI() {
+    const P = C().P;
+    if (catDone()) { pop(`<h2>Défi du chat 😼</h2><p>${P.catWin === today() ? "Tu as battu le chat aujourd'hui, bravo ! 🏆" : "Le chat a gagné aujourd'hui. Il t'attend demain pour la revanche !"}</p>`, [["OK"]]); return; }
+    const M = document.getElementById("modal"); const ms = M && M.querySelector("[data-m].sel"); const mode = ms ? ms.dataset.m : "";
+    if (!ms || mode === "blackjack") { toast("Choisis d'abord un jeu (pas le blackjack), puis relève le défi 😼"); return; }
+    const nm = ((ms.querySelector("span") || ms).textContent || "").trim();
+    pop(`<h2>Bats le chat ! 😼</h2><p>Une partie de <b>${esc(nm)}</b> contre le chat au niveau maximal : il est plus fort que l'expert.</p><p class="big" style="font-size:20px">🎁 Gagne ${CAT_GIFT} parties gratuites</p><p style="font-size:13px;opacity:.85">Une seule tentative par jour. La partie du défi est offerte.</p>`,
+      [["Relever le défi", () => { P.catDay = today(); C().save(); window.EC_catPending = true; const go = document.getElementById("m_go"); if (go) go.click(); }], ["Plus tard"]]);
+  }
+  window.EC_catUI = catUI;
+  function catEnd(win) {
+    let G; try { G = C().G(); } catch (e) { return; }
+    if (!G || !G.catRun) return;
+    G.catRun = false; G.lvl = G.catPrev != null ? G.catPrev : 2;
+    try { const N = C().net(); if (N && N.role !== "solo") return; } catch (e) {}
+    const P = C().P;
+    if (win) {
+      P.freeBonus = (P.freeBonus || 0) + CAT_GIFT; P.catWin = today(); P.catWins = (P.catWins || 0) + 1; C().save();
+      setTimeout(() => pop(`<h2>Tu as battu le chat ! 🏆</h2><p class="big" style="font-size:20px">+${CAT_GIFT} parties gratuites 🎁</p><p>Le chat n'en revient pas. Reviens demain pour un nouveau défi !</p>`, [["Super !"]]), 5200);
+    } else setTimeout(() => pop(`<h2>Le chat a gagné 😼</h2><p>Il est coriace… Reviens demain pour ta revanche !</p>`, [["D'accord"]]), 5200);
+  }
+  window.EC_catEnd = catEnd;
 
   /* ---------------- joueurs masqués ---------------- */
   const blocked = () => LS("ec_blocked") || [];
@@ -93,6 +135,7 @@
 .ec-soc .btn b{font-size:20px}
 .ec-badge{position:absolute;top:2px;right:4px;min-width:18px;height:18px;border-radius:9px;background:#e0414b;color:#fff;font:800 11px/18px Sora;padding:0 4px;display:none}
 .ec-badge.on{display:block}
+.ec-cat{width:100%;margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(135deg,#3b2a6e,#7a3fb0);color:#fff;border:1px solid #f3d27a}.ec-cat small{font-size:12px;opacity:.9;color:#ffe08a}.ec-cat.done{background:rgba(255,255,255,.08);border-color:transparent;opacity:.8}
 .ec-free{text-align:center;font-size:13px;font-weight:600;margin:6px 0 0;color:#ffe08a}
 #ectoast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);z-index:100001;background:#163a66;color:#fff;border:1.5px solid #e8c66a;border-radius:14px;padding:9px 14px;font:600 14px Sora,system-ui;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:90vw;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
 #ectoast.on{opacity:1}
@@ -141,10 +184,12 @@
       <ul><li>🎁 <b>3 parties gratuites</b> par jour au lieu de 2</li><li>💬 Écrire à tous les joueurs, même sans être amis</li><li>📸 Voir les 5 photos de chaque joueur</li><li>🪙 <b>+50 %</b> sur toutes tes récompenses (ex. 30 jetons au lieu de 20)</li><li>🎨 Tous les décors, sans attendre les niveaux</li><li>👑 Ton logo en or avec le badge VIP</li></ul>
       <p style="text-align:center;font-size:22px;font-weight:800;color:#ffe08a;margin:8px 0 0" id="vp_price">0,99 € / mois</p><p class="note" style="text-align:center" id="vp_terms">Abonnement mensuel à renouvellement automatique, résiliable à tout moment dans les réglages de ton store (Google Play ou App Store). Le paiement est débité sur ton compte du store à la confirmation de l'achat.</p>
       ${vip ? `<p style="text-align:center">✅ Ton VIP est actif. Merci !</p>` : `<button class="b m" id="vp_buy">Devenir VIP</button>`}
+      <div id="vp_pack" style="margin-top:12px;padding:10px;border-radius:14px;background:rgba(255,255,255,.07);text-align:center"><b>🎟️ Pack 10 parties</b><p class="note" style="margin:4px 0 8px">10 parties à utiliser quand tu veux, sans abonnement. Achat unique de <b>1,99 €</b>.</p><button class="b m" id="vp_p10">10 parties · 1,99 €</button></div>
       <button class="b" id="vp_rest">Restaurer mes achats</button>
       <p style="text-align:center;font-size:13px;margin:12px 0 0"><a id="vp_eula" href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener" style="color:#ffe08a">Conditions d'utilisation</a> · <a id="vp_priv" href="privacy.html" target="_blank" rel="noopener" style="color:#ffe08a">Confidentialité</a></p>`, back ? () => back() : null);
     on("#vp_buy", buyVIP);
     on("#vp_rest", restoreVIP);
+    on("#vp_p10", buyPack);
   }
   window.EC_vipUI = vipUI;
 
@@ -346,6 +391,7 @@
   /* ---------------- accueil : couronne + boutons ---------------- */
   function refreshHome() {
     const bd = document.getElementById("ec_unread"); if (bd) { bd.textContent = unread; bd.classList.toggle("on", unread > 0); }
+    const ct = document.getElementById("ec_cat"); if (ct) { const P = C().P; ct.innerHTML = catDone() ? (P.catWin === today() ? "😼 Chat battu aujourd'hui 🏆" : "😼 Défi du chat : revanche demain") : `😼 <b>Défi du jour : bats le chat</b><small>Gagne ${CAT_GIFT} parties gratuites</small>`; ct.classList.toggle("done", catDone()); }
     const fr = document.getElementById("ec_freeL"); if (fr) { const n = window.EC_freeLeft(); fr.textContent = DEV() ? "♾️ Accès complet" : n ? `🎁 ${n} partie${n > 1 ? "s" : ""} gratuite${n > 1 ? "s" : ""} aujourd'hui` : ""; }
     const lg = document.querySelector("header .logo"); if (lg) lg.classList.toggle("ecvip", window.EC_isVIP());
   }
@@ -356,6 +402,7 @@
     box.style.position = "relative";
     const cr = document.createElement("button"); cr.className = "ec-crown"; cr.id = "ec_crown"; cr.setAttribute("aria-label", "Mes récompenses"); cr.textContent = "👑"; cr.onclick = rewardsUI; box.prepend(cr);
     const fr = document.createElement("p"); fr.className = "ec-free"; fr.id = "ec_freeL"; go.after(fr);
+    const ct = document.createElement("button"); ct.className = "btn ec-cat"; ct.id = "ec_cat"; ct.onclick = catUI; fr.after(ct);
     const g = document.createElement("div"); g.className = "ec-soc";
     g.innerHTML = `<button class="btn" id="ec_fr"><b>👥</b>Amis<span class="ec-badge" id="ec_unread"></span></button><button class="btn" id="ec_fo"><b>💬</b>Forum${lvl() < 3 ? " 🔒" : ""}</button><button class="btn" id="ec_al"><b>🛡️</b>Alliance</button><button class="btn" id="ec_vp"><b>⭐</b>VIP</button>`;
     pf.parentElement.after(g);
@@ -400,7 +447,7 @@
   const wrapEnd = () => {
     if (!window.SC_END || window.SC_END._ec2 || !window.SC_END._ec) return setTimeout(wrapEnd, 500);
     const old = window.SC_END;
-    window.SC_END = function () { const r = old.apply(this, arguments); try { const N = C().net(); if (N && N.role !== "solo" && !N.tour) setTimeout(rateUI, 2900); } catch (e) {} return r; };
+    window.SC_END = function () { const r = old.apply(this, arguments); try { catEnd(arguments[0]); } catch (e) {} try { const N = C().net(); if (N && N.role !== "solo" && !N.tour) setTimeout(rateUI, 2900); } catch (e) {} return r; };
     window.SC_END._ec = 1; window.SC_END._ec2 = 1;
   };
   setTimeout(wrapEnd, 2600);
