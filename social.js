@@ -129,7 +129,7 @@
       <div class="it"><img src="icon-192.png" style="width:46px;height:46px;border-radius:12px"><div style="flex:1"><b>${esc(L.name)}</b><div style="height:8px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px"><b style="display:block;height:100%;width:${Math.round(L.x / L.need * 100)}%;background:linear-gradient(90deg,#f2b52a,#ffd45c)"></b></div><div class="note">${L.x} / ${L.need} XP · +60 XP par victoire, −20 par défaite (un niveau gagné reste acquis). Les premiers niveaux vont vite, puis ça se mérite !</div></div></div>
       <h3>🎁 Aujourd'hui</h3><ul><li>${window.EC_freeLeft()} partie${window.EC_freeLeft() > 1 ? "s" : ""} gratuite${window.EC_freeLeft() > 1 ? "s" : ""} restante${window.EC_freeLeft() > 1 ? "s" : ""} (${FREE()} par jour${vip ? " avec le VIP" : ""}${P.freeBonus ? `, dont ${P.freeBonus} offerte${P.freeBonus > 1 ? "s" : ""} par ton alliance` : ""})</li><li>30 jetons offerts chaque jour</li><li>Victoire : 20 jetons (18 en équipe)${vip ? " <b>+50 % VIP</b>" : ""}</li><li>🚀 1 chance sur 10 que le chat t'offre 10 jetons de plus</li></ul>
       ${window.SC_perksHTML ? window.SC_perksHTML().replace("<h2>", "<h3>").replace("</h2>", "</h3>") : ""}
-      <h3>⭐ VIP ${vip ? "(actif)" : ""}</h3><p class="note">3 parties gratuites par jour au lieu de 2, +50 % de récompenses, tous les décors, écrire à tous les joueurs, voir toutes leurs photos et un logo doré.</p><button class="b m" id="rw_vip">${vip ? "Mon VIP" : "Découvrir le VIP · 1 €/mois"}</button>`);
+      <h3>⭐ VIP ${vip ? "(actif)" : ""}</h3><p class="note">3 parties gratuites par jour au lieu de 2, +50 % de récompenses, tous les décors, écrire à tous les joueurs, voir toutes leurs photos et un logo doré.</p><button class="b m" id="rw_vip">${vip ? "Mon VIP" : "Découvrir le VIP · 0,99 €/mois"}</button>`);
     on("#rw_vip", () => vipUI(rewardsUI));
   }
   window.EC_rewardsUI = rewardsUI;
@@ -139,9 +139,10 @@
     const vip = window.EC_isVIP();
     show(`<h2>⭐ EasyCards VIP</h2><div style="text-align:center"><span class="av vip" style="width:84px;height:84px;font-size:38px;display:inline-flex">🐱</span><div style="margin-top:6px"><span class="vb" style="font-size:14px;padding:3px 10px">VIP</span></div></div>
       <ul><li>🎁 <b>3 parties gratuites</b> par jour au lieu de 2</li><li>💬 Écrire à tous les joueurs, même sans être amis</li><li>📸 Voir les 5 photos de chaque joueur</li><li>🪙 <b>+50 %</b> sur toutes tes récompenses (ex. 30 jetons au lieu de 20)</li><li>🎨 Tous les décors, sans attendre les niveaux</li><li>👑 Ton logo en or avec le badge VIP</li></ul>
-      <p style="text-align:center;font-size:22px;font-weight:800;color:#ffe08a;margin:8px 0 0">1 € / mois</p><p class="note" style="text-align:center">Sans engagement, résiliable à tout moment depuis ton store.</p>
+      <p style="text-align:center;font-size:22px;font-weight:800;color:#ffe08a;margin:8px 0 0" id="vp_price">0,99 € / mois</p><p class="note" style="text-align:center" id="vp_terms">Abonnement mensuel à renouvellement automatique, résiliable à tout moment dans les réglages de ton store (Google Play ou App Store). Le paiement est débité sur ton compte du store à la confirmation de l'achat.</p>
       ${vip ? `<p style="text-align:center">✅ Ton VIP est actif. Merci !</p>` : `<button class="b m" id="vp_buy">Devenir VIP</button>`}
-      <button class="b" id="vp_rest">Restaurer mes achats</button>`, back ? () => back() : null);
+      <button class="b" id="vp_rest">Restaurer mes achats</button>
+      <p style="text-align:center;font-size:13px;margin:12px 0 0"><a id="vp_eula" href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener" style="color:#ffe08a">Conditions d'utilisation</a> · <a id="vp_priv" href="privacy.html" target="_blank" rel="noopener" style="color:#ffe08a">Confidentialité</a></p>`, back ? () => back() : null);
     on("#vp_buy", buyVIP);
     on("#vp_rest", restoreVIP);
   }
@@ -412,7 +413,7 @@
     const vip = window.EC_isVIP();
     const sec = document.createElement("div"); sec.id = "ec_ph";
     sec.innerHTML = `<h3 class="${lvl() < 3 ? "lock" : ""}">📸 Mes photos (5 max) ${lvl() < 3 ? "🔒 niveau 3" : ""}</h3>${lvl() >= 3 ? `<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${[0, 1, 2, 3, 4].map((i) => ph[i] ? `<div style="position:relative"><img src="${esc(ph[i])}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px"><button data-del="${i}" style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#e0414b;color:#fff;font-size:12px">✕</button></div>` : `<button data-add="${i}" style="aspect-ratio:1;border-radius:10px;border:1px dashed rgba(255,255,255,.4);background:rgba(255,255,255,.06);color:#fff;font-size:22px">＋</button>`).join("")}</div><input type="file" id="ec_phf" accept="image/*" style="display:none"><p class="note">Tout le monde voit ta 1re photo, les VIP voient les 5.</p>` : `<p class="note">Atteins le niveau 3 pour ajouter tes photos.</p>`}
-      <h3>⭐ VIP</h3><p class="note">${vip ? "✅ Ton VIP est actif : logo doré, +50 % de récompenses, tous les décors…" : "Logo doré, +50 % de récompenses, 3 parties gratuites par jour… pour 1 €/mois."}</p><button class="b ${vip ? "" : "m"}" id="ec_pvip">${vip ? "Mon VIP" : "Découvrir le VIP"}</button><p class="note" id="ec_stars"></p>`;
+      <h3>⭐ VIP</h3><p class="note">${vip ? "✅ Ton VIP est actif : logo doré, +50 % de récompenses, tous les décors…" : "Logo doré, +50 % de récompenses, 3 parties gratuites par jour… pour 0,99 €/mois."}</p><button class="b ${vip ? "" : "m"}" id="ec_pvip">${vip ? "Mon VIP" : "Découvrir le VIP"}</button><p class="note" id="ec_stars"></p>`;
     ok.before(sec);
     if (vip) { const im = X.querySelector(".bx img[style*='border-radius:50%']"); if (im) im.classList.add("ecvip"); }
     sec.querySelector("#ec_pvip").onclick = () => vipUI();

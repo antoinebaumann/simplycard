@@ -11,7 +11,7 @@
   "navigationDividerColor": "#0a1838",
   "navigationDividerColorDark": "#0a1838",
   "backgroundColor": "#0a1838",
-  "enableNotifications": false,
+  "enableNotifications": true,
   "startUrl": "/simplycard/index.html",
   "iconUrl": "https://antoinebaumann.github.io/simplycard/icon-512.png",
   "maskableIconUrl": "https://antoinebaumann.github.io/simplycard/icon-512-maskable.png",

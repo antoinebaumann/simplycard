@@ -225,7 +225,10 @@ async def main():
         check('forum verrouille avant le niveau 3', 'niveau 3' in await pg.inner_text('#xsoc')); await pg.click('#sc_x')
         await pg.click('#ec_vp'); await pg.wait_for_timeout(300); await pg.click('#vp_buy'); await pg.wait_for_timeout(300)
         check('VIP jamais active sans paiement', not await pg.evaluate('window.EC_isVIP()') and 'Bientôt' in await pg.inner_text('#ectoast'))
-        check('bouton restaurer mes achats', await pg.locator('#vp_rest').count() == 1); await pg.click('#sc_x')
+        check('bouton restaurer mes achats', await pg.locator('#vp_rest').count() == 1)
+        vt = await pg.inner_text('#xsoc')
+        check('ecran VIP conforme Apple : prix 0,99, renouvellement automatique, conditions + confidentialite', '0,99 €' in vt and 'renouvellement automatique' in vt and await pg.locator('#vp_eula[href*="stdeula"]').count() == 1 and await pg.locator('#vp_priv[href="privacy.html"]').count() == 1, vt[:200])
+        await pg.click('#sc_x')
         # 15. 2 parties gratuites par jour, puis 10 jetons
         t0 = await pg.evaluate('window.SC_CORE.P.tokens')
         r = await pg.evaluate('[window.EC_freeLeft(), window.EC_freeGame(), window.EC_freeGame(), window.EC_freeGame(), window.EC_freeLeft()]')
@@ -246,6 +249,8 @@ async def main():
         # 17. iPhone : les decors et les nouveaux fichiers sont bien dans l'appli
         sh = open(os.path.join(os.path.dirname(__file__), '..', 'ios-build.sh'), encoding='utf8').read()
         check('iPhone : decors et social.js copies dans l\'appli', 'cp -R bg www/bg' in sh and 'social.js' in sh and 'payments.js' in sh and 'privacy.html' in sh)
+        tw = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'twa-manifest.json'), encoding='utf8'))
+        check('Android : Play Billing actif avec notifications (sinon le build echoue)', tw.get('features', {}).get('playBilling', {}).get('enabled') and tw.get('enableNotifications') is True)
         sw = open(os.path.join(os.path.dirname(__file__), '..', 'sw.js'), encoding='utf8').read()
         check('mise a jour hors ligne : social.js en cache', 'social.js' in sw)
         # 18. tables en ligne (serveur local) : retour d'un joueur, partie fantome, meme code
