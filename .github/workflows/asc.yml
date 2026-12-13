@@ -1,0 +1,20 @@
+name: App Store Connect (fiche et achats)
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['store/**', '.github/workflows/asc.yml']
+  workflow_dispatch:
+jobs:
+  asc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pyjwt cryptography requests
+      - name: App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python store/asc.py "$(cat store/ACTION 2>/dev/null || echo status)"
