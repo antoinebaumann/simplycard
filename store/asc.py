@@ -202,6 +202,10 @@ def parties():
     shot = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots', 'parties_review.png')
     if not os.path.exists(shot): shot = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots', 'vip_review.png')
     rs = get(f'/v2/inAppPurchases/{iid}/appStoreReviewScreenshot')
+    if rs and rs.get('data') and rs['data']['attributes'].get('fileName') != os.path.basename(shot):
+        req('DELETE', f"/v1/inAppPurchaseAppStoreReviewScreenshots/{rs['data']['id']}")
+        print('ANCIENNE CAPTURE SUPPRIMEE', rs['data']['attributes'].get('fileName'))
+        rs = None
     if not (rs and rs.get('data')):
         upload('inAppPurchaseAppStoreReviewScreenshots', 'inAppPurchaseV2', 'inAppPurchases', iid, shot)
     print('ETAT IAP', get(f'/v2/inAppPurchases/{iid}')['data']['attributes'].get('state'))
