@@ -16,7 +16,7 @@
     return dgsP;
   }
   function verifyAndroid(token) {
-    return fetch(VERIFY, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    return fetch(VERIFY, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2' },
       body: JSON.stringify({ platform: 'android', productId: VIP, token: token }) })
       .then(function (r) { return r.ok ? r.json() : { active: false }; })
       .catch(function () { return { active: false, offline: true }; });
