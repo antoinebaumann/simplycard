@@ -178,7 +178,11 @@ async def main():
         if os.environ.get('EC_DEVCODE'):
             for i in range(7): await pg.click("#modal img[src='icon-192.png']")
         else:  # le code n'est jamais dans le depot public : on simule l'acces deja deverrouille
-            await pg.evaluate('localStorage.setItem("ec_dev","1")'); await pg.wait_for_timeout(1500); await pg.reload(); await pg.wait_for_timeout(1200)
+            await pg.close(); pg = await b.new_page(viewport={'width': 390, 'height': 844}); pg._errs = []
+            pg.on('pageerror', lambda e: pg._errs.append(str(e)))
+            await pg.route('https://stocrptwvdqndbtknfae.supabase.co/**', lambda r: r.fulfill(status=503, body='{}'))
+            await pg.add_init_script('try{localStorage.setItem("ec_dev","1");if(!localStorage.getItem("atout_p"))localStorage.setItem("atout_p",JSON.stringify({name:"Testeur",tokens:500,xp:0,games:0,wins:0,bonus:"",lvlMax:0,eco:2}))}catch(e){}')
+            await pg.goto(URL); await pg.wait_for_timeout(1500)
         await pg.wait_for_timeout(600)
         t = await pg.text_content('#tokN')
         check('acces complet : jetons illimites', t.strip() == '\u221e', t)
@@ -285,7 +289,11 @@ async def main():
         check('rangee de 6 icones (ligues, profil, amis, forum, alliance, VIP)', r['row6'] == 6, r)
         await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.xp=1200;P.lvlMax=5;window.SC_CORE.save();window.SC_CORE.home()})()'); await pg.wait_for_timeout(300)
         check('echecs debloques au niveau 5', await pg.locator('#modal [data-m="echecs"]').count() == 1)
-        await pg.evaluate('localStorage.setItem("atout",JSON.stringify({mode:"blackjack",lvl:3,speed:1}))'); await pg.wait_for_timeout(1500); await pg.reload(); await pg.wait_for_timeout(1200)
+        await pg.close(); pg = await b.new_page(viewport={'width': 390, 'height': 844}); pg._errs = []
+        pg.on('pageerror', lambda e: pg._errs.append(str(e)))
+        await pg.route('https://stocrptwvdqndbtknfae.supabase.co/**', lambda r: r.fulfill(status=503, body='{}'))
+        await pg.add_init_script('try{localStorage.setItem("atout",JSON.stringify({mode:"blackjack",lvl:3,speed:1}));localStorage.setItem("atout_p",JSON.stringify({name:"Testeur",tokens:500,xp:1200,lvlMax:5,games:0,wins:0,bonus:"",eco:2}))}catch(e){}')
+        await pg.goto(URL); await pg.wait_for_timeout(1500)
         r = await pg.evaluate('(()=>{const G=window.SC_CORE.G();return [G.mode,G.lvl,G.als]})()')
         check('ancien reglage blackjack -> belote, ancien niveau Fun -> mode fun', r == ['belote', 1, True], r)
         check('accueil sans erreur (14/12)', not pg._errs, pg._errs[:2]); await pg.close()
