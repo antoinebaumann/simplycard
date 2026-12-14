@@ -370,7 +370,7 @@ def vipan():
         print('DISPONIBILITE', bool(post('subscriptionAvailabilities', {'availableInNewTerritories': True}, {'subscription': {'data': {'type': 'subscriptions', 'id': sid}},
              'availableTerritories': {'data': [{'type': 'territories', 'id': t['id']} for t in get('/v1/territories?limit=200')['data']]}})))
     rs = get(f'/v1/subscriptions/{sid}/appStoreReviewScreenshot')
-    if not (rs and rs.get('data')): upload('subscriptionAppStoreReviewScreenshots', 'subscription', 'subscriptions', sid, os.path.join(D, 'shots', 'vip_review.png'))
+    if not (rs and rs.get('data')): upload('subscriptionAppStoreReviewScreenshots', 'subscription', 'subscriptions', sid, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots', 'vip_review.png'))
     print('ETAT', get(f'/v1/subscriptions/{sid}')['data']['attributes'].get('state'))
 
 if __name__ == '__main__':
