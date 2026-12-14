@@ -340,6 +340,10 @@ def etat():
         print('BUILD', b['attributes']['version'], b['attributes'].get('processingState'), bd.get('externalBuildState'), rs and rs.get('data') and rs['data']['attributes'].get('betaReviewState'))
     gid = get('/v1/subscriptionGroups?filter[app]=' + aid) if False else None
 
+def _terr(p):
+    try: return p['relationships']['territory']['data']['id']
+    except Exception: return None
+
 def vipan():
     """VIP annuel easycards_vip_yearly, 19,99 EUR/an, meme groupe que le mensuel."""
     aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
@@ -355,13 +359,16 @@ def vipan():
     sid = sub['id']; print('VIP ANNUEL', sid, sub['attributes'].get('state'))
     sl = get(f'/v1/subscriptions/{sid}/subscriptionLocalizations')['data']
     if not sl: print('LOC', bool(post('subscriptionLocalizations', {'name': 'EasyCards VIP annuel', 'locale': 'fr-FR', 'description': '5 parties en ligne par jour, +50 % de jetons'}, {'subscription': {'data': {'type': 'subscriptions', 'id': sid}}})))
-    have = get(f'/v1/subscriptions/{sid}/prices?limit=5')
-    if not (have and have['data']):
+    have = get(f'/v1/subscriptions/{sid}/prices?limit=200&include=territory') or {}
+    done = {x['relationships']['territory']['data']['id'] for x in have.get('data', []) if x.get('relationships', {}).get('territory', {}).get('data')}
+    print('PRIX DEJA', len(done))
+    if len(done) < 170:
         fra = _fra_point(f'/v1/subscriptions/{sid}/pricePoints?filter[territory]=FRA&limit=200', '19.99')
         if not fra: print('PRIX 19.99 introuvable'); return
-        pts = [fra] + ((get(f"/v1/subscriptionPricePoints/{fra['id']}/equalizations?limit=200") or {}).get('data') or [])
+        pts = [fra] + ((get(f"/v1/subscriptionPricePoints/{fra['id']}/equalizations?limit=200&include=territory") or {}).get('data') or [])
         ok = 0
         for p in pts:
+            if p['id'] and _terr(p) in done: continue
             ok += bool(post('subscriptionPrices', {'preserveCurrentPrice': False}, {'subscription': {'data': {'type': 'subscriptions', 'id': sid}},
                  'subscriptionPricePoint': {'data': {'type': 'subscriptionPricePoints', 'id': p['id']}}}))
         print('PRIX POSES', ok, '/', len(pts), fra['attributes'])
