@@ -330,5 +330,15 @@ def testflight():
     g = get(f'/v1/betaGroups/{gid}')['data']['attributes']
     print('LIEN PUBLIC', g.get('publicLink'), 'actif', g.get('publicLinkEnabled'))
 
+def etat():
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    for v in get(f'/v1/apps/{aid}/appStoreVersions')['data']:
+        print('VERSION', v['attributes']['versionString'], v['attributes']['appStoreState'])
+    for b in get(f'/v1/builds?filter[app]={aid}&sort=-uploadedDate&limit=3&include=buildBetaDetail,betaAppReviewSubmission')['data']:
+        bd = get(f"/v1/builds/{b['id']}/buildBetaDetail")['data']['attributes']
+        rs = get(f"/v1/builds/{b['id']}/betaAppReviewSubmission")
+        print('BUILD', b['attributes']['version'], b['attributes'].get('processingState'), bd.get('externalBuildState'), rs and rs.get('data') and rs['data']['attributes'].get('betaReviewState'))
+    gid = get('/v1/subscriptionGroups?filter[app]=' + aid) if False else None
+
 if __name__ == '__main__':
-    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep, 'parties': parties, 'grille': grille, 'testflight': testflight}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
+    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep, 'parties': parties, 'grille': grille, 'testflight': testflight, 'etat': etat}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
