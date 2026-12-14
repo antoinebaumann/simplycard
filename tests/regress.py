@@ -178,9 +178,9 @@ async def main():
         if os.environ.get('EC_DEVCODE'):
             for i in range(7): await pg.click("#modal img[src='icon-192.png']")
         else:  # le code n'est jamais dans le depot public : on simule l'acces deja deverrouille
-            await pg.evaluate('localStorage.setItem("ec_dev","1")'); await pg.reload(); await pg.wait_for_timeout(1200)
+            await pg.evaluate('localStorage.setItem("ec_dev","1")'); await pg.wait_for_timeout(1500); await pg.reload(); await pg.wait_for_timeout(1200)
         await pg.wait_for_timeout(600)
-        t = await pg.inner_text('#tokN')
+        t = await pg.text_content('#tokN')
         check('acces complet : jetons illimites', t.strip() == '\u221e', t)
         await pg.evaluate('window.SC_CORE.setTheme("galaxie")'); await pg.wait_for_timeout(600)
         bg = await pg.evaluate('getComputedStyle(document.getElementById("deco")).backgroundImage + "|" + getComputedStyle(document.getElementById("deco")).display')
@@ -285,7 +285,7 @@ async def main():
         check('rangee de 6 icones (ligues, profil, amis, forum, alliance, VIP)', r['row6'] == 6, r)
         await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.xp=1200;P.lvlMax=5;window.SC_CORE.save();window.SC_CORE.home()})()'); await pg.wait_for_timeout(300)
         check('echecs debloques au niveau 5', await pg.locator('#modal [data-m="echecs"]').count() == 1)
-        await pg.evaluate('localStorage.setItem("atout",JSON.stringify({mode:"blackjack",lvl:3,speed:1}))'); await pg.reload(); await pg.wait_for_timeout(1200)
+        await pg.evaluate('localStorage.setItem("atout",JSON.stringify({mode:"blackjack",lvl:3,speed:1}))'); await pg.wait_for_timeout(1500); await pg.reload(); await pg.wait_for_timeout(1200)
         r = await pg.evaluate('(()=>{const G=window.SC_CORE.G();return [G.mode,G.lvl,G.als]})()')
         check('ancien reglage blackjack -> belote, ancien niveau Fun -> mode fun', r == ['belote', 1, True], r)
         check('accueil sans erreur (14/12)', not pg._errs, pg._errs[:2]); await pg.close()
@@ -430,6 +430,8 @@ async def main():
           const box=getComputedStyle(document.querySelector("#modal .box")).backgroundImage, btn=getComputedStyle(document.querySelector("#m_rules")).backgroundImage;
           return {bf, body:getComputedStyle(document.body).backgroundColor, boxNoir:/rgba\(6, (7, 10|9, 14)/.test(box), btnBleu:/rgba\(26, 62, 112/.test(btn), ver:(document.querySelector("#ec_ver")||{}).textContent||""}})()""")
         check('fond de l\'appli noir', r['body'] == 'rgb(0, 0, 0)' and r['boxNoir'], r)
+        r2 = await pg.evaluate('''(()=>{const b=getComputedStyle(document.querySelector(".box.home")).backgroundImage;return [getComputedStyle(document.querySelector("#table")).visibility,/rgba\\(6, 9, 14, 0\\.[0-2]/.test(b),getComputedStyle(document.querySelector(".box.home .gtiles .btn")).backgroundImage.includes("rgba(24, 46, 50")]})()''')
+        check('accueil 14/12 : foret visible (table cachee, panneau transparent, tuiles vitrees sans marron)', r2 == ['hidden', True, True], r2)
         check('petits encadres (regles, ligues...) restes bleus', r['btnBleu'], r)
         check('aucun flou d\'arriere-plan (le decor ne se dedouble plus)', r['bf'] == 0, r)
         check('numero de version visible a l\'accueil', 'Version 20' in r['ver'], r)
@@ -475,6 +477,7 @@ async def main():
         st = await pg.evaluate('(()=>{const G=window.SC_CORE.G(),P=window.SC_CORE.P;return [G.lvl,G.catRun,(P.freeBonus||0)]})()')
         check('defi gagne : +1 partie gratuite et niveau d\'origine rendu', st == [1, False, fb + 1], st)
         savedP = await pg.evaluate('(()=>{const P=JSON.parse(localStorage.getItem("atout_p")||"{}");return [P.catDay,P.catWin,P.freeBonus]})()')
+        await pg.wait_for_timeout(1500)  # laisse Chrome ecrire le stockage avant de recharger (sinon test instable)
         await pg.reload(); await pg.wait_for_function("window.SC_CORE && document.querySelector(\"#ec_cat\")", timeout=15000)
         dbg = await pg.evaluate('(()=>{const P=window.SC_CORE.P;return [P.catDay,P.catWin,P.freeBonus,new Date().toISOString(),location.href.slice(-30),JSON.parse(localStorage.getItem("atout_p")||"{}").catDay]})()')
         check('defi : une seule tentative par jour', 'battu' in (await pg.inner_text('#ec_cat')).lower(), [await pg.inner_text('#ec_cat'), dbg, savedP])
