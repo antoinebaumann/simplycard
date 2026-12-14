@@ -274,6 +274,84 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
       if (!pick) pick = legal[0];
       return { c: pick, suit: pick.r === "8" ? bestSuit(hand.filter((x) => x !== pick)) : pick.s };
     }
+    /* ---- niveau Chat : il imagine des dizaines de fins de manche avant chaque coup (Monte-Carlo) ---- */
+    function simPolicy(S, p) {
+      const hand = S.hands[p], tp = S.top;
+      const okS = (c) => S.pend > 0 ? (c.r === "2" || c.r === "4") : (c.r === "8" || c.s === S.suit || c.r === tp.r);
+      const legal = hand.filter(okS); if (!legal.length) return null;
+      const nx = ((p + S.dir) % N + N) % N, nl = S.hands[nx].length;
+      const non8 = legal.filter((c) => c.r !== "8"), att = non8.filter((c) => c.r === "2" || c.r === "4" || c.r === "J");
+      let pick = null;
+      if (att.length && (nl <= 3 || S.pend > 0)) pick = att[0];
+      if (!pick && non8.length) { const cnt = (x) => hand.filter((y) => y.s === x).length; pick = non8.slice().sort((a, b) => cnt(b.s) - cnt(a.s) || PTS8(b) - PTS8(a))[0]; }
+      if (!pick) pick = legal[0];
+      return { c: pick, suit: pick.r === "8" ? bestSuit(hand.filter((x) => x !== pick)) : pick.s };
+    }
+    function simRun(S, me, first) {
+      for (let step = 0; step < 300; step++) {
+        const p = S.turn;
+        let mv = step === 0 ? first : simPolicy(S, p);
+        if (!mv) {
+          if (S.pend > 0) { for (let k = 0; k < S.pend; k++) { const c = S.draw.pop(); if (c) S.hands[p].push(c); } S.pend = 0; S.turn = ((p + S.dir) % N + N) % N; continue; }
+          const c = S.draw.pop(); if (c) S.hands[p].push(c);
+          const okS = (x) => x.r === "8" || x.s === S.suit || x.r === S.top.r;
+          if (c && okS(c)) { S.hands[p].pop(); mv = { c, suit: c.r === "8" ? bestSuit(S.hands[p]) : c.s }; }
+          else { S.turn = ((p + S.dir) % N + N) % N; if (!S.draw.length && !c) break; continue; }
+        } else S.hands[p].splice(S.hands[p].indexOf(mv.c), 1);
+        S.top = mv.c; S.suit = mv.suit; let sk = 1;
+        if (mv.c.r === "A") S.dir *= -1;
+        if (mv.c.r === "J") sk = 2;
+        if (mv.c.r === "2" || mv.c.r === "4") S.pend += +mv.c.r;
+        if (!S.hands[p].length) break;
+        S.turn = ((p + S.dir * sk) % N + N) % N;
+      }
+      const pen = S.hands.map((h) => h.reduce((a, c) => a + PTS8(c), 0));
+      let o = 0; for (let q = 0; q < N; q++) if (q !== me) o += pen[q];
+      return o / (N - 1) - pen[me] + (S.hands[me].length ? 0 : 40);
+    }
+    function catHuit(p) {
+      const hand = H.hands[p]; const legal = hand.filter(ok); if (!legal.length) return null;
+      const cand = []; for (const c of legal) { if (c.r === "8") { for (const su of SUITS) cand.push({ c, suit: su }); } else cand.push({ c, suit: c.s }); }
+      if (cand.length === 1) return cand[0];
+      const key = (c) => c.s + c.r, mine = new Set(hand.map(key)), seen = new Set(H.pile.map(key));
+      const full = []; for (const su of SUITS) for (const r of RANKS) full.push({ s: su, r });
+      const unknown = full.filter((c) => !mine.has(key(c)) && !seen.has(key(c)));
+      const tot = cand.map(() => 0), t0 = Date.now(); let n = 0;
+      while (n < 400 && (n < 8 || Date.now() - t0 < 260)) {
+        const U = unknown.slice(); for (let i = U.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [U[i], U[j]] = [U[j], U[i]]; }
+        const base = { hands: H.hands.map((h, q) => q === p ? null : U.splice(0, h.length)), draw: null };
+        base.draw = U;
+        for (let i = 0; i < cand.length; i++) {
+          const S = { hands: base.hands.map((h, q) => q === p ? hand.slice() : h.slice()), draw: base.draw.slice(), top: H.pile[H.pile.length - 1], suit: H.suit, dir: H.dir, pend: H.pend, turn: p };
+          const mv = { c: S.hands[p].find((x) => x.s === cand[i].c.s && x.r === cand[i].c.r), suit: cand[i].suit };
+          tot[i] += simRun(S, p, mv);
+        }
+        n++;
+      }
+      let b = 0; for (let i = 1; i < cand.length; i++) if (tot[i] > tot[b]) b = i;
+      return { c: hand.find((x) => x.s === cand[b].c.s && x.r === cand[b].c.r), suit: cand[b].suit };
+    }
+    /* banc d'essai (tests) : moyenne des points de penalite du joueur 1, Chat contre Expert */
+    window.SC_huitBench = (games, useCat) => {
+      const save = H.hands; let sum = 0;
+      for (let g = 0; g < games; g++) {
+        const d = deck(); H.hands = [0, 1, 2, 3].map(() => d.splice(0, 7));
+        let t0; do { t0 = d.shift(); if (["8", "2", "4", "J", "A"].includes(t0.r)) d.push(t0); else break; } while (true);
+        H.pile = [t0]; H.draw = d; H.suit = t0.s; H.dir = 1; H.pend = 0; H.turn = g % 4;
+        for (let step = 0; step < 400; step++) {
+          const p = H.turn; let mv = p === 1 && useCat ? catHuit(p) : simPolicy({ hands: H.hands, top: top(), suit: H.suit, dir: H.dir, pend: H.pend }, p);
+          if (!mv && H.pend > 0) { for (let k = 0; k < H.pend; k++) drawOne(p); H.pend = 0; H.turn = nxt(p); continue; }
+          if (!mv) { const c = drawOne(p); if (c && ok(c)) { H.hands[p].pop(); mv = { c, suit: c.r === "8" ? bestSuit(H.hands[p]) : c.s }; } else { H.turn = nxt(p); continue; } }
+          else H.hands[p].splice(H.hands[p].indexOf(mv.c), 1);
+          H.pile.push(mv.c); H.suit = mv.suit; let sk = 1;
+          if (mv.c.r === "A") H.dir *= -1; if (mv.c.r === "J") sk = 2; if (mv.c.r === "2" || mv.c.r === "4") H.pend += +mv.c.r;
+          if (!H.hands[p].length) break;
+          H.turn = nxt(p, sk);
+        }
+        sum += H.hands[1].reduce((a, c) => a + PTS8(c), 0);
+      }
+      H.hands = save; return sum / games;
+    };
     async function loop() {
       while (run === RUN) {
         const p = H.turn; render(p === 0 && true);
@@ -285,7 +363,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
           mv = await new Promise((r) => resolveHuman = r);
         } else {
           await wait(700);
-          mv = botChoose(p);
+          if (LVL >= 4) { try { mv = catHuit(p); } catch (e) { mv = botChoose(p); } } else mv = botChoose(p);
           if (!mv && H.pend > 0) { const n = H.pend; for (let k = 0; k < n; k++) drawOne(p); H.pend = 0; H.bub = `${NAMES[p]} pioche ${n} cartes 😵`; mv = { penalty: true }; }
           if (!mv) { const c = drawOne(p); H.bub = `${NAMES[p]} pioche.`; if (c && ok(c) && LVL > 0) { H.hands[p].pop(); mv = { c, suit: c.r === "8" ? bestSuit(H.hands[p]) : c.s }; } }
           else H.hands[p].splice(H.hands[p].indexOf(mv.c), 1);

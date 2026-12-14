@@ -321,7 +321,7 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
   <div id="modal"></div>
 </div>
 <script>window.EC_DECORS=[["foret","For\u00eat enchant\u00e9e",1],["night","Nuit \u00e9toil\u00e9e",1],["noel","No\u00ebl (offert pour les f\u00eates)",Date.now()<Date.UTC(2027,0,7)?1:11],["couchant","Coucher de soleil",5],["plage","Plage de jour",6],["prairie","Prairie printani\u00e8re",7],["montagne","Montagnes et lac",8],["automne","Automne",10],["western","Western",12],["ville","Ville de nuit",13],["espace","Espace \u00e9toil\u00e9",14],["galaxie","La galaxie",15]];</script>
-<script>(function(){var V="2026.12.14d",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>(function(){var V="2026.12.14e",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -1553,6 +1553,81 @@ function botPres(hand, top, lvl, others, sq) {
   }
   return null;
 }
+/* President, niveau Chat : il imagine des dizaines de fins de manche avant chaque coup (Monte-Carlo) */
+function presCands(hand, top, sq) {
+  const jk = hand.filter(isJk), nat = hand.filter((c) => !isJk(c)), by = {};
+  for (const c of nat) (by[c.r] = by[c.r] || []).push(c);
+  const out = [];
+  const mk = (r, k) => { const t = (by[r] || []).slice(0, k), need = k - t.length; return need > jk.length || need < 0 ? null : { cards: t.concat(jk.slice(0, need)), rank: r }; };
+  if (!top) {
+    for (const r of Object.keys(by)) for (let k = 1; k <= Math.min(4, by[r].length + jk.length); k++) { const m = mk(r, k); if (m && (k <= by[r].length || k === by[r].length + 1)) out.push(m); }
+    if (!nat.length && jk.length) out.push({ cards: jk.slice(0, Math.min(4, jk.length)), rank: "2" });
+    return out;
+  }
+  const n = top.n;
+  for (const r of PRK) {
+    if (sq ? r !== top.rank : POI[r] < POI[top.rank]) continue;
+    const have = (by[r] || []).length;
+    if (have + jk.length < n || (have === 0 && r !== "2" && jk.length < n)) continue;
+    const m = mk(r, n); if (m) out.push(m);
+  }
+  if (!sq && jk.length >= n && !out.some((m) => m.rank === "2")) out.push({ cards: jk.slice(0, n), rank: "2" });
+  out.push(null);
+  return out;
+}
+function presSim(hands, st, me, first) {
+  const H = hands, order = st.order.slice();
+  const active = () => [0, 1, 2, 3].filter((p) => !order.includes(p));
+  const nextA = (p) => { let q = (p + 1) % 4; while (order.includes(q)) q = (q + 1) % 4; return q; };
+  let leader = st.leader, firstUse = true, guard = 0;
+  let trickSt = { top: st.top, cur: st.cur, last: st.last, passes: st.passes, run: st.run, sq: st.sq };
+  while (active().length > 1 && guard++ < 200) {
+    let { top, cur, last, passes, run, sq } = trickSt || { top: null, cur: leader, last: null, passes: 0, run: 0, sq: false };
+    trickSt = null;
+    for (let g2 = 0; g2 < 200; g2++) {
+      if (order.includes(cur)) { cur = (cur + 1) % 4; continue; }
+      const mv = firstUse && cur === me ? first : botPres(H[cur], top, 2, active().length, sq);
+      firstUse = false;
+      if (mv && mv.cards && mv.cards.length) {
+        const eq = !!top && mv.rank === top.rank;
+        for (const c of mv.cards) H[cur].splice(H[cur].indexOf(c), 1);
+        run = eq ? run + mv.cards.length : mv.cards.length;
+        top = { p: cur, rank: mv.rank, n: mv.cards.length }; last = cur; passes = 0; sq = eq;
+        if (!H[cur].length) { order.push(cur); if (cur === me) return [10, 5, 2, 0][order.length - 1]; }
+        if (active().length <= 1) break;
+        if (mv.rank === "2" || run >= 4) { leader = order.includes(cur) ? nextA(cur) : cur; break; }
+      } else { passes++; if (sq) sq = false; }
+      const need = active().length - (order.includes(last) ? 0 : 1);
+      if (top && passes >= need) { leader = order.includes(last) ? nextA(last) : last; break; }
+      cur = (cur + 1) % 4;
+    }
+  }
+  order.push(...active());
+  const pos = order.indexOf(me);
+  return [10, 5, 2, 0][pos] - H[me].length * 0.05;
+}
+function catPres(hands, me, st, played) {
+  const C = presCands(hands[me], st.top, st.sq);
+  if (C.length <= 1) return C[0] || null;
+  const key = (c) => c.s + "|" + c.r;
+  const deck = []; for (const su of SUITS) for (const r of PRK) deck.push({ s: su, r }); deck.push({ s: "W", r: "J" }, { s: "W", r: "J" });
+  const known = hands[me].concat(played); const cnt = {};
+  for (const c of known) cnt[key(c)] = (cnt[key(c)] || 0) + 1;
+  const pool = []; for (const c of deck) { const k = key(c); if (cnt[k]) cnt[k]--; else pool.push(c); }
+  const tot = C.map(() => 0), t0 = Date.now(); let n = 0;
+  while (n < 300 && (n < 8 || Date.now() - t0 < 280)) {
+    const P = shuf(pool.slice(), Math.random); const W = [];
+    for (let q = 0; q < 4; q++) W[q] = q === me ? null : P.splice(0, hands[q].length);
+    for (let i = 0; i < C.length; i++) {
+      const Hh = W.map((h, q) => q === me ? hands[me].slice() : h.slice());
+      const mv = C[i] ? { cards: C[i].cards.map((c) => Hh[me][hands[me].indexOf(c)]), rank: C[i].rank } : null;
+      tot[i] += presSim(Hh, st, me, mv);
+    }
+    n++;
+  }
+  let b = 0; for (let i = 1; i < C.length; i++) if (tot[i] > tot[b]) b = i;
+  return C[b];
+}
 const PRES_TITLES = ["Pr\xE9sident \u{1F451}", "Vice-pr\xE9sident", "Vice-trou", "Trou du cul \u{1F4A9}"];
 const PRES_PTS = [10, 5, 2, 0];
 const PRES_GOAL = 100;
@@ -1666,6 +1741,39 @@ function bot5Discard(hand, wr, lvl, banned) {
     }
   }
   return best;
+}
+/* Rami royal, niveau Chat : il imagine toutes les cartes qu'il pourrait piocher ensuite (tirees parmi les cartes encore cachees)
+   et garde la pioche et la carte jetee qui le rapprochent le plus de la sortie (mesure : -9 % de points contre l'Expert) */
+function rami5Pool(my, disc) {
+  const key = (c) => c.s + "|" + c.r, cnt = {};
+  for (const c of my.concat(disc)) cnt[key(c)] = (cnt[key(c)] || 0) + 1;
+  const pool = [];
+  for (let k = 0; k < 2; k++) for (const su of S5) for (const r of R5) { const c = { s: su, r }, kk = key(c); if (cnt[kk]) cnt[kk]--; else pool.push(c); }
+  for (let k = 0; k < 6; k++) { const c = { s: "W", r: "J" }, kk = key(c); if (cnt[kk]) cnt[kk]--; else pool.push(c); }
+  return shuf(pool, Math.random).slice(0, 24);
+}
+function catRami(hands, me, st, phase, taken) {
+  const wr = st.wr, my = hands[me], disc = st.disc;
+  const best = (h) => { let m = 1e9; for (const y of h) { const v = minDead5(h.filter((z) => z !== y), wr); if (v < m) m = v; } return m; };
+  if (phase === "draw") {
+    const top = disc[disc.length - 1];
+    if (!top) return "pile";
+    if (isWild5(top, wr)) return "disc";
+    const smp = rami5Pool(my, disc), vd = best(my.concat([top]));
+    let tp = 0; for (const x of smp) tp += best(my.concat([x]));
+    return vd < tp / smp.length - 0.5 ? "disc" : "pile";
+  }
+  const smp = rami5Pool(my, disc);
+  let bc = null, bv = 1e9;
+  for (const c of my) {
+    if (c === taken) continue;
+    const rest = my.filter((x) => x !== c), now = minDead5(rest, wr);
+    if (now === 0) return c;
+    let tot = 0; for (const x of smp) tot += best(rest.concat([x]));
+    const v = tot / smp.length * 0.7 + now * 0.3 + (isWild5(c, wr) ? 30 : 0);
+    if (v < bv) { bv = v; bc = c; }
+  }
+  return bc;
 }
 function bot5Draw(hand, top, wr, lvl) {
   if (!top) return "pile";
@@ -3169,6 +3277,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     for (let k = 0; k < 5; k++) NAMES[k] = BOTN[k];
     applyNames2();
     paintBg2();
+    G2.gen = (G2.gen || 0) + 1; /* 14/12 : revenir a l accueil arrete proprement la partie en cours */
     G2.hands = null;
     G2.x = null;
     renderShow2();
@@ -4343,7 +4452,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       await presGive(prev[2], prev[1], 1, true);
       await presGive(prev[1], prev[2], 1, false);
     }
-    const order = [];
+    const order = [], presPlayed = [];
     const active = () => [0, 1, 2, 3].filter((p) => !order.includes(p));
     const nextA = (p) => {
       let q = (p + 1) % 4;
@@ -4383,11 +4492,12 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
           mv = v ? { cards: codesToCards2(v.c, G2.hands[cur]), rank: v.r } : null;
         } else {
           await sleep(800);
-          mv = botPres(G2.hands[cur], top, lv, active().length, isSq);
+          mv = G2.lvl >= CAT_LV ? catTry(() => { const r = catPres(G2.hands, cur, { top, sq: isSq, cur, last, passes, run, leader, order }, presPlayed); return r === null ? { cards: [] } : r; }, () => botPres(G2.hands[cur], top, 2, active().length, isSq)) : botPres(G2.hands[cur], top, lv, active().length, isSq);
         }
         if (mv && mv.cards && mv.cards.length) {
           const eq = !!top && mv.rank === top.rank;
           for (const c of mv.cards) G2.hands[cur].splice(G2.hands[cur].indexOf(c), 1);
+          presPlayed.push(...mv.cards);
           run = eq ? run + mv.cards.length : mv.cards.length;
           top = { p: cur, rank: mv.rank, n: mv.cards.length };
           last = cur;
@@ -4540,7 +4650,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       else if (isRemote2(p)) ch = await askRemote2(p, "draw5", { top: top ? cs(top) : null }, () => bot5Draw(G2.hands[p], top, wr, 2), (v) => v === "pile" || v === "disc" && !!top);
       else {
         await sleep(700);
-        ch = bot5Draw(G2.hands[p], top, wr, lv);
+        ch = G2.lvl >= CAT_LV ? catTry(() => catRami(G2.hands, p, { wr, disc, out, fin }, "draw"), () => bot5Draw(G2.hands[p], top, wr, 2)) : bot5Draw(G2.hands[p], top, wr, lv);
       }
       let taken = null;
       if (ch === "disc" && top) {
@@ -4570,7 +4680,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       else if (isRemote2(p)) c = await askCard(p, L, () => bot5Discard(H, wr, 2, taken));
       else {
         await sleep(650);
-        c = bot5Discard(H, wr, lv, taken);
+        c = G2.lvl >= CAT_LV ? catTry(() => catRami(G2.hands, p, { wr, disc, out, fin }, "discard", taken), () => bot5Discard(H, wr, 2, taken)) : bot5Discard(H, wr, lv, taken);
       }
       H.splice(H.indexOf(c), 1);
       disc.push(c);
@@ -5408,8 +5518,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}</script>
-<script src="extra.js?v=2026.12.14d"></script>
-<script src="social.js?v=2026.12.14d"></script>
-<script src="payments.js?v=2026.12.14d"></script>
+<script src="extra.js?v=2026.12.14e"></script>
+<script src="social.js?v=2026.12.14e"></script>
+<script src="payments.js?v=2026.12.14e"></script>
 </body>
 </html>
