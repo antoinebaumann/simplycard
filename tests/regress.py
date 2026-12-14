@@ -346,6 +346,36 @@ async def main():
             if await pg.locator('#m_again').count(): break
         r = await pg.evaluate('window.SC_CORE.G().scores')
         check('manille : partie complete jusqu\'a 101', max(r) >= 101 and not pg._errs, (r, pg._errs[:2])); await pg.close()
+        # 16d. retours d'Antoine du 14/12 soir
+        pg = await page(b)
+        r = await pg.evaluate("""(()=>{const J=window.SC_JOKES,seen=new Set();for(let i=0;i<J.length;i++)seen.add(window.EC_nextJoke());return [J.length,seen.size,J.some(j=>/Picon|Hopla|bredele|schmeckt/i.test(j))]})()""")
+        check('mode fun : plus de 100 blagues, jamais deux fois la meme avant d\'avoir tout vu, aucune en alsacien', r[0] >= 100 and r[1] == r[0] and not r[2], r)
+        check('mode fun : bouton ? qui explique', await pg.locator('#m_funI').count() == 1)
+        await pg.click('#m_funI'); await pg.wait_for_timeout(150)
+        check('mode fun : explication l\'ordinateur fait des blagues', 'blagues' in (await pg.inner_text('#funTip')).lower())
+        check('mode alsacien cache avant le niveau 5', await pg.locator('#alsRow').count() == 0)
+        r = await pg.evaluate("""(()=>{const t=[...document.querySelectorAll('.box.home .gtiles .btn span')].map(e=>e.textContent);return [t.includes('Rami royal'),t.includes('8 américain'),!!document.querySelector('#ec_medal'),getComputedStyle(document.querySelector('#hand'),'::before').backgroundImage]})()""")
+        check('accueil : Rami royal et 8 americain en entier, medaille du top 5 sous le cadeau', r[0] and r[1] and r[2], r)
+        check('plus de tapis vert sous la main', '47, 125, 69' not in r[3] and '27, 90, 48' not in r[3], r[3])
+        await pg.click('#ec_medal'); await pg.wait_for_timeout(600)
+        check('medaille : classement du jour (top 5)', 'top 5' in (await pg.inner_text('#xsoc')).lower())
+        await pg.evaluate('(()=>{const o=document.querySelector("#xsoc");o.classList.remove("on");o.innerHTML=""})()')
+        await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.xp=Math.max(P.xp||0,1200);P.lvlMax=Math.max(P.lvlMax||0,5);window.SC_CORE.save();window.SC_CORE.home()})()'); await pg.wait_for_timeout(300)
+        check('mode alsacien propose au niveau 5', await pg.locator('#alsRow').count() == 1)
+        await pg.click('#alsRow [data-as="1"]')
+        r = await pg.evaluate('(()=>{const G=window.SC_CORE.G();return [G.alsa,G.als,JSON.parse(localStorage.getItem("atout")).alsa]})()')
+        check('mode alsacien separe du mode fun et enregistre', r[0] is True and r[2] == 1, r)
+        r = await pg.evaluate("""(()=>{let ok=true;for(let g=0;g<4;g++){const d=newDeck32();const H=[0,1,2,3].map(k=>d.slice(k*8,k*8+8));const V=[0,1,2,3].map(()=>new Set());const c=catManille(H,[],"H",1,[],V);ok=ok&&mLegal(H[1],[],"H",1).includes(c);}return ok})()""")
+        check('IA Chat a la manille : coups legaux', r)
+        await pg.evaluate("""(()=>{window.__dl=null;window.EC_dailyEnd=(d,s)=>{window.__dl={s,k:window.SC_CORE.G().dailyK}};const C=window.SC_CORE;C.dailyStart("contree","2026-12-14");const G=C.G();G.speed=0.03;G.autoPlay=true;window.__iv=setInterval(()=>{const G=C.G();if(G._autoWake){const w=G._autoWake;G._autoWake=null;w();}},300)})()""")
+        dl = None
+        for i in range(120):
+            await pg.wait_for_timeout(1000)
+            dl = await pg.evaluate('window.__dl')
+            if dl: break
+            await pg.evaluate('(()=>{const b=[...document.querySelectorAll("#panel button")].find(x=>/^(Passer|Je passe)$/.test(x.textContent.trim())&&x.offsetParent);if(b)b.click();const n=document.querySelector("#m_next");if(n)n.click()})()')
+        check('donne du jour : une partie de 4 donnes identiques pour tous, puis le score', dl and dl['k'] == 4, dl)
+        check('retours du 14/12 soir sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
         # 17. iPhone : les decors et les nouveaux fichiers sont bien dans l'appli
         sh = open(os.path.join(os.path.dirname(__file__), '..', 'ios-build.sh'), encoding='utf8').read()
         check('iPhone : decors et social.js copies dans l\'appli', 'cp -R bg www/bg' in sh and 'social.js' in sh and 'payments.js' in sh and 'privacy.html' in sh)

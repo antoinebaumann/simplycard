@@ -144,7 +144,7 @@
 #xsoc .photos img,#xsoc .photos .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}
 #xsoc .warn{color:#ffb4a8;font-size:13px;min-height:16px;margin-top:4px}
 #xsoc ul{margin:6px 0;padding-left:18px;line-height:1.55}
-.ec-crown.ec-ref{right:auto;left:10px}
+.ec-crown.ec-ref{right:auto;left:10px}.ec-crown.ec-medal{top:62px}
 .ec-crown{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;font-size:24px;line-height:44px;padding:0;
  background:radial-gradient(circle at 35% 30%,#fff8dc,#e8c66a 45%,#8a5d16 100%);box-shadow:0 4px 12px rgba(0,0,0,.5),inset 0 -3px 4px rgba(0,0,0,.3),inset 0 2px 2px rgba(255,255,255,.7);z-index:3;animation:ecshine 2.4s ease-in-out infinite}
 @keyframes ecshine{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,.5),inset 0 -3px 4px rgba(0,0,0,.3),inset 0 2px 2px rgba(255,255,255,.7)}50%{box-shadow:0 0 18px rgba(255,212,92,.9),inset 0 -3px 4px rgba(0,0,0,.3),inset 0 2px 2px rgba(255,255,255,.7)}}
@@ -272,15 +272,26 @@
     const el = document.getElementById("ec_daily"); if (!el) return;
     const d = dailyInfo();
     el.innerHTML = d.played ? `🃏 <b>Donne du jour : ${d.score} pts</b><small>${d.after ? "Résultats disponibles 🏆" : "Classement en direct, résultats à 23h"}</small>`
-      : d.open ? `🃏 <b>Donne du jour : ${esc(d.name)}</b><small>Ouverte jusqu'à 23h · la même donne pour tout le monde</small>`
+      : d.open ? `🃏 <b>Donne du jour : ${esc(d.name)}</b><small>Ouverte jusqu'à 23h · les mêmes cartes pour tout le monde</small>`
       : d.before ? `🃏 <b>Donne du jour : ${esc(d.name)}</b><small>Ouvre ce soir à 19h</small>` : `🏆 <b>Donne du jour : les résultats</b><small>Prochaine donne demain à 19h</small>`;
     el.classList.toggle("live", d.open && !d.played);
   }
   async function dailyTop(day) { try { return await rpc("daily_top", { p_day: day }); } catch (e) { return null; } }
   const topHTML = (t) => t && t.top && t.top.length ? `<table class="dtop">${t.top.map((x, i) => `<tr class="${x.me ? "me" : ""}"><td>${["🥇", "🥈", "🥉"][i] || i + 1 + "e"}</td><td>${esc(x.name)}</td><td>${x.score}</td></tr>`).join("")}</table>${t.me && t.me.rank > t.top.length ? `<p class="note">Toi : ${t.me.rank}e sur ${t.n} (${t.me.score} pts)</p>` : `<p class="note">${t.n} joueur${t.n > 1 ? "s" : ""} aujourd'hui</p>`}` : `<p class="note">Pas encore de score aujourd'hui : sois le premier !</p>`;
+  /* 14/12 soir : medaille sous le cadeau = top 5 de la donne du jour */
+  async function medalUI() {
+    const d = dailyInfo();
+    show(`<h2>🏅 Donne du jour : le top 5</h2><p style="text-align:center;font-weight:700;color:#ffe08a;margin:2px 0 8px">${esc(d.name)}</p><div id="md_top"><p class="note">Chargement…</p></div>
+      <p class="note">${d.before ? "La donne du jour ouvre ce soir à 19h." : d.open ? "Classement en direct, résultats définitifs à 23h." : "Résultats définitifs. Prochaine donne demain à 19h."}</p>
+      ${d.open && !d.played ? `<button class="b m" id="md_go">Jouer la donne du jour</button>` : ""}`);
+    on("#md_go", () => { close(); dailyUI(); });
+    const t = await dailyTop(d.day); const el = document.getElementById("md_top");
+    if (el) el.innerHTML = topHTML(t && t.top ? Object.assign({}, t, { top: t.top.slice(0, 5) }) : t);
+  }
+  window.EC_medalUI = medalUI;
   async function dailyUI() {
     const d = dailyInfo();
-    const rules = d.mode === "solitaire" ? "Un solitaire, le même pour tous : 10 points par carte rangée, et un bonus de vitesse si tu le termines." : `Une seule donne de ${esc(d.name)}, la même pour tous, contre l'ordinateur expert. Ton score : les points que ${["belote", "contree", "manille"].includes(d.mode) ? "ton équipe marque" : "tu marques"} sur cette donne.`;
+    const rules = d.mode === "solitaire" ? "Un solitaire, le même pour tous : 10 points par carte rangée, et un bonus de vitesse si tu le termines." : `Une petite partie de 4 donnes de ${esc(d.name)} : tout le monde reçoit exactement les mêmes cartes, donne après donne, contre l'ordinateur expert. Ton score : les points que ${["belote", "contree", "manille"].includes(d.mode) ? "ton équipe marque" : "tu marques"} sur les 4 donnes. Le meilleur score du jour gagne !`;
     show(`<h2>🃏 Donne du jour</h2><p style="text-align:center;font-size:20px;font-weight:800;color:#ffe08a;margin:4px 0">${esc(d.name)}</p><p>${rules}</p><p class="note">Une seule tentative par jour, de 19h à 23h. Résultats à 23h. Demain, un autre jeu !</p>
       ${d.open && !d.played ? `<button class="b m" id="dl_go">Jouer la donne du jour</button>` : d.played ? `<p style="text-align:center">Ton score : <b style="color:#ffe08a;font-size:20px">${d.score}</b></p><button class="b" id="dl_share">📤 Partager mon score</button>` : ""}
       <h3>${d.after ? "🏆 Résultats du jour" : "Classement du jour"}</h3><div id="dl_top"><p class="note">Chargement…</p></div>`);
@@ -290,12 +301,12 @@
     else { const el = document.getElementById("dl_top"); if (el) el.innerHTML = `<p class="note">Rendez-vous à 19h !</p>`; }
   }
   async function shareDaily(d) {
-    const txt = `🃏 J'ai fait ${d.score} points à la Donne du jour EasyCards (${d.name}) ! La même donne pour tout le monde, jusqu'à 23h. Tu fais mieux ?`;
+    const txt = `🃏 J'ai fait ${d.score} points à la Donne du jour EasyCards (${d.name}) ! Les mêmes cartes pour tout le monde, jusqu'à 23h. Tu fais mieux ?`;
     try { if (navigator.share) { await navigator.share({ title: "EasyCards", text: txt, url: SITE }); return; } } catch (e) { return; }
     try { await navigator.clipboard.writeText(txt + " " + SITE); toast("Score copié, colle-le dans un message 📋"); } catch (e) { toast(txt); }
   }
   window.EC_dailyEnd = async (dly, score) => {
-    const d = dailyInfo(); const P = C().P; P.dailyDay = d.day; P.dailyScore = score; C().save();
+    score = Math.max(-3000, Math.min(3000, Math.round(+score || 0))); const d = dailyInfo(); const P = C().P; P.dailyDay = d.day; P.dailyScore = score; C().save();
     try { C().home(); } catch (e) {}
     let t = null; try { await O().sync(false); t = await rpc("daily_submit", { p_day: d.day, p_game: dly && dly.mode || d.mode, p_score: score }); } catch (e) {}
     pop(`<h2>Donne du jour 🃏</h2><p class="big" style="font-size:26px">${score} points</p>${t && t.me ? `<p>Tu es <b>${t.me.rank}${t.me.rank === 1 ? "er" : "e"}</b> sur ${t.n} pour l'instant${t.me.rank === 1 ? " 🏆" : ""}.</p>` : `<p class="note">Ton score sera classé dès que tu seras connecté.</p>`}<p class="note">Résultats à 23h. Demain, un autre jeu !</p>`,
@@ -530,6 +541,7 @@
     box.style.position = "relative";
     const cr = document.createElement("button"); cr.className = "ec-crown"; cr.id = "ec_crown"; cr.setAttribute("aria-label", "Mes récompenses"); cr.textContent = "👑"; cr.onclick = rewardsUI; box.prepend(cr);
     const rb = document.createElement("button"); rb.className = "ec-crown ec-ref"; rb.id = "ec_ref"; rb.setAttribute("aria-label", "Parrainage"); rb.textContent = "🎁"; rb.onclick = refUI; box.prepend(rb);
+    const md = document.createElement("button"); md.className = "ec-crown ec-ref ec-medal"; md.id = "ec_medal"; md.setAttribute("aria-label", "Classement de la donne du jour"); md.textContent = "🏅"; md.onclick = medalUI; box.prepend(md);
     const fr = document.createElement("p"); fr.className = "ec-free"; fr.id = "ec_freeL"; go.after(fr);
     const ct = document.createElement("button"); ct.className = "btn ec-cat"; ct.id = "ec_cat"; ct.onclick = catUI; fr.after(ct);
     const dy = document.createElement("button"); dy.className = "btn ec-cat ec-daily"; dy.id = "ec_daily"; dy.onclick = dailyUI; ct.before(dy); dailyBtn();

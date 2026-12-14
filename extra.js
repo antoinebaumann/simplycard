@@ -52,7 +52,88 @@
     "Je vais le raconter à mamie 👵",
     "Pause pipi après cette donne 🚻",
     "C'est l'heure de la vengeance… gentille 😇",
-    "Mon horoscope disait : pas de cœur aujourd'hui 🔮"
+    "Mon horoscope disait : pas de cœur aujourd'hui 🔮",
+    "Je ne perds jamais : soit je gagne, soit j'apprends 📚",
+    "Ma stratégie ? Improviser avec assurance 🎩",
+    "Je joue comme je danse : avec enthousiasme 💃",
+    "Si on comptait les sourires, j'aurais déjà gagné 😁",
+    "Je garde le meilleur pour la fin… comme le dessert 🍰",
+    "Mon as est timide, il sortira plus tard 🙈",
+    "Je viens de faire un calcul compliqué : 2 + 2 = belote 🧮",
+    "Cette carte, je l'ai choisie avec le cœur ❤️",
+    "Ne regardez pas mes cartes, elles sont en pyjama 🛌",
+    "J'ai l'œil du tigre… enfin, du chaton 🐯",
+    "Il paraît que les champions transpirent. Moi je ventile 🌬️",
+    "Le suspense est insoutenable ! (surtout pour moi) 😅",
+    "Je prends des notes pour la prochaine fois 📝",
+    "On m'a dit que j'avais un jeu de reine… de cœur 👑",
+    "Mes cartes sont comme mon jardin : un peu en friche 🌻",
+    "Je joue lentement, c'est pour faire durer le plaisir 🐌",
+    "Quelqu'un a commandé des pizzas ? Non ? Dommage 🍕",
+    "Mes adversaires sont redoutables… mais sympathiques 🤗",
+    "Cette main sent bon le muguet 🌼",
+    "Si je gagne, je paie le café ! Si je perds aussi… ☕",
+    "Je visualise la victoire… elle est un peu floue 👓",
+    "J'ai rangé mes cartes par ordre de couleur préférée 🌈",
+    "Le dix est mon chiffre porte-bonheur aujourd'hui 🔟",
+    "Je n'ai pas peur, j'ai juste froid aux cartes 🥶",
+    "Mes cartes et moi, c'est une longue histoire d'amour 💞",
+    "C'est le moment de sortir le grand jeu 🎺",
+    "Attention, carte surprise en approche 🎁",
+    "Je suis concentré comme un chat devant une souris 🐭",
+    "Je vais vous éblouir… dès que j'ai trouvé mes lunettes 🔍",
+    "Le hasard fait bien les choses… parfois 🎲",
+    "On joue pour le plaisir… et un peu pour gagner 😏",
+    "J'ai fait un rêve : je gagnais toutes les donnes 💭",
+    "Mes cartes sont fatiguées, elles ont veillé tard 🌙",
+    "Je ne dis rien, mais je n'en pense pas moins 🤐",
+    "Bravo à tous ! Surtout à moi 🏅",
+    "Ce pli, je le dédie à ma grand-mère 💐",
+    "Si quelqu'un a vu ma stratégie, qu'il me la rende 🔎",
+    "Je joue comme un pro… de la pétanque 🎯",
+    "J'ai la main verte, mais pas aux cartes 🌱",
+    "Je vous laisse gagner un peu, par politesse 🎩",
+    "Mes cartes chuchotent… je n'entends rien 👂",
+    "Encore un pli comme ça et je prends des vacances 🌴",
+    "C'est beau, on dirait un tableau de maître 🖼️",
+    "Je compte jusqu'à trois et je joue. Un… deux… 🐢",
+    "Ma carte préférée ? Celle que je n'ai pas 🤷",
+    "On dirait que le paquet a été mélangé par un tornado 🌪️",
+    "Je suis le roi de la feinte… ou du faux pas 🤭",
+    "Patience et longueur de temps… je cite La Fontaine 📖",
+    "Le premier qui rit a perdu ! Oups, c'est moi 😂",
+    "Cette partie est meilleure qu'un feuilleton 📺",
+    "J'ai mis toutes mes économies sur ce pli 🐷",
+    "Mon jeu est comme la météo : variable ⛅",
+    "Je ne bluffe jamais. Sauf maintenant 😇",
+    "Un jour, j'écrirai mes mémoires de joueur ✍️",
+    "Je joue une carte et je croise les doigts 🤞",
+    "Les cartes, c'est comme le vélo : ça ne s'oublie pas 🚲",
+    "Qui veut un bonbon pour se consoler ? 🍬",
+    "Mon partenaire est génial, je le dis souvent 👍",
+    "Ça, c'était prévu depuis le début. Si si 🙃",
+    "Je sens le vent tourner… ou c'est la fenêtre 🪟",
+    "Mes cartes sont en grève, elles réclament des vacances 📢",
+    "Allez, une petite chanson pour la route 🎶",
+    "La chance sourit aux audacieux… et aux distraits 😜",
+    "Je médite sur ce pli. Ommm 🧘",
+    "Plus je réfléchis, moins je sais 🤯",
+    "C'est le genre de main qu'on raconte aux petits-enfants 👴",
+    "Le valet m'a promis de bien se tenir 🤵",
+    "J'aurais dû rester couché… mais j'aurais raté ça 🛏️",
+    "Champion du monde de mon salon 🏆",
+    "Je ferais bien une pause goûter 🥐",
+    "Quelle partie ! J'en ai des frissons 🥰",
+    "Ma tactique secrète : sourire et espérer 😊",
+    "Les cartes ne mentent pas. Moi, un peu 😏",
+    "On reprend ? J'ai un bon pressentiment 🔮",
+    "C'était un piège ! Pour moi, apparemment 🪤",
+    "Je ne suis pas lent, je suis élégant 🦢",
+    "Si je gagne, je danse la macarena 🕺",
+    "Le cœur a ses raisons que la raison ignore ♥",
+    "Pique, nique, douille… c'est toi l'andouille 😄",
+    "J'ai dit à mes cartes de bien se tenir 🧐",
+    "Coup de maître ou coup de chance ? Les deux ! ✨"
   ];
   window.SC_JOKES = JOKES;
 
@@ -184,7 +265,11 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
       const non8 = legal.filter((c) => c.r !== "8");
       let pick;
       const attack = non8.filter((c) => c.r === "2" || c.r === "4" || c.r === "J");
-      if (attack.length && (nextLen <= 2 || LVL >= 2 || Math.random() < 0.4)) pick = attack[0];
+      /* niveau Chat : garde ses cartes d'attaque (2, 4, valet) pour quand le suivant est presque sorti */
+      const calm = non8.filter((c) => !attack.includes(c));
+      if (LVL >= 4) { if (attack.length && (nextLen <= 3 || !calm.length)) pick = attack[0]; }
+      else if (attack.length && (nextLen <= 2 || LVL >= 2 || Math.random() < 0.4)) pick = attack[0];
+      if (LVL >= 4 && !pick && calm.length) { const cnt = (s) => hand.filter((x) => x.s === s).length; calm.sort((a, b) => cnt(b.s) - cnt(a.s) || PTS8(b) - PTS8(a)); pick = calm[0]; }
       if (!pick && non8.length) { const cnt = (s) => hand.filter((x) => x.s === s).length; non8.sort((a, b) => cnt(b.s) - cnt(a.s) || PTS8(b) - PTS8(a)); pick = non8[0]; }
       if (!pick) pick = legal[0];
       return { c: pick, suit: pick.r === "8" ? bestSuit(hand.filter((x) => x !== pick)) : pick.s };
@@ -987,7 +1072,7 @@ ${spots}</svg>`;
   window.EC_lgHTML = (mode, name) => { const L = lgInfo(mode); return `<span class="${L.cls}" title="${L.name}">${String(name == null ? "" : name).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";")}</span>`; };
 
   /* ---------- bonus par niveau ---------- */
-  const PERKS = (() => { const p = [[3, "📸 Mettre une photo de profil"], [5, "♞ Les échecs"], [5, "💬 Écrire librement dans le chat des tables"], [10, "🤖 Choisir le nom des joueurs ordinateur"]]; (window.EC_DECORS || []).forEach((d) => { if (d[2] > 1) p.push([d[2], "🎨 Nouveau décor : " + d[1]]); }); return p.sort((a, b) => a[0] - b[0]); })();
+  const PERKS = (() => { const p = [[3, "📸 Mettre une photo de profil"], [5, "♞ Les échecs et le mode alsacien 🥨"], [5, "💬 Écrire librement dans le chat des tables"], [10, "🤖 Choisir le nom des joueurs ordinateur"]]; (window.EC_DECORS || []).forEach((d) => { if (d[2] > 1) p.push([d[2], "🎨 Nouveau décor : " + d[1]]); }); return p.sort((a, b) => a[0] - b[0]); })();
   window.SC_PERKS = PERKS;
   window.SC_perksHTML = function () {
     const core = C(); const L = core ? core.level() : { n: 1 }; if (core && core.dev && core.dev()) L.n = 99;
