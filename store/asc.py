@@ -340,5 +340,38 @@ def etat():
         print('BUILD', b['attributes']['version'], b['attributes'].get('processingState'), bd.get('externalBuildState'), rs and rs.get('data') and rs['data']['attributes'].get('betaReviewState'))
     gid = get('/v1/subscriptionGroups?filter[app]=' + aid) if False else None
 
+def vipan():
+    """VIP annuel easycards_vip_yearly, 19,99 EUR/an, meme groupe que le mensuel."""
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    gid = get(f'/v1/apps/{aid}/subscriptionGroups')['data'][0]['id']
+    subs = get(f'/v1/subscriptionGroups/{gid}/subscriptions')['data']
+    sub = next((x for x in subs if x['attributes']['productId'] == 'easycards_vip_yearly'), None)
+    if not sub:
+        r = post('subscriptions', {'name': 'VIP annuel', 'productId': 'easycards_vip_yearly', 'subscriptionPeriod': 'ONE_YEAR',
+            'familySharable': False, 'groupLevel': 1, 'reviewNote': 'Yearly VIP (same benefits as the monthly VIP): 5 free online games per day, +50% tokens, all backgrounds. Purchase button in the VIP screen (crown on the home screen).'},
+            {'group': {'data': {'type': 'subscriptionGroups', 'id': gid}}})
+        if not r: return
+        sub = r['data']
+    sid = sub['id']; print('VIP ANNUEL', sid, sub['attributes'].get('state'))
+    sl = get(f'/v1/subscriptions/{sid}/subscriptionLocalizations')['data']
+    if not sl: print('LOC', bool(post('subscriptionLocalizations', {'name': 'EasyCards VIP annuel', 'locale': 'fr-FR', 'description': '5 parties en ligne par jour, +50 % de jetons'}, {'subscription': {'data': {'type': 'subscriptions', 'id': sid}}})))
+    have = get(f'/v1/subscriptions/{sid}/prices?limit=5')
+    if not (have and have['data']):
+        fra = _fra_point(f'/v1/subscriptions/{sid}/pricePoints?filter[territory]=FRA&limit=200', '19.99')
+        if not fra: print('PRIX 19.99 introuvable'); return
+        pts = [fra] + ((get(f"/v1/subscriptionPricePoints/{fra['id']}/equalizations?limit=200") or {}).get('data') or [])
+        ok = 0
+        for p in pts:
+            ok += bool(post('subscriptionPrices', {'preserveCurrentPrice': False}, {'subscription': {'data': {'type': 'subscriptions', 'id': sid}},
+                 'subscriptionPricePoint': {'data': {'type': 'subscriptionPricePoints', 'id': p['id']}}}))
+        print('PRIX POSES', ok, '/', len(pts), fra['attributes'])
+    av = get(f'/v1/subscriptions/{sid}/subscriptionAvailability')
+    if not (av and av.get('data')):
+        print('DISPONIBILITE', bool(post('subscriptionAvailabilities', {'availableInNewTerritories': True}, {'subscription': {'data': {'type': 'subscriptions', 'id': sid}},
+             'availableTerritories': {'data': [{'type': 'territories', 'id': t['id']} for t in get('/v1/territories?limit=200')['data']]}})))
+    rs = get(f'/v1/subscriptions/{sid}/appStoreReviewScreenshot')
+    if not (rs and rs.get('data')): upload('subscriptionAppStoreReviewScreenshots', 'subscription', 'subscriptions', sid, os.path.join(D, 'shots', 'vip_review.png'))
+    print('ETAT', get(f'/v1/subscriptions/{sid}')['data']['attributes'].get('state'))
+
 if __name__ == '__main__':
-    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep, 'parties': parties, 'grille': grille, 'testflight': testflight, 'etat': etat}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
+    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep, 'parties': parties, 'grille': grille, 'testflight': testflight, 'etat': etat, 'vipan': vipan}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
