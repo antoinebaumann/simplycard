@@ -54,7 +54,7 @@ def apply():
     age.update({'messagingAndChat': True, 'userGeneratedContent': True})
     for k in ('alcoholTobaccoOrDrugUseOrReferences','contests','gunsOrOtherWeapons','horrorOrFearThemes','matureOrSuggestiveThemes','medicalOrTreatmentInformation','profanityOrCrudeHumor','sexualContentGraphicAndNudity','sexualContentOrNudity','violenceCartoonOrFantasy','violenceRealistic','violenceRealisticProlongedGraphicOrSadistic'):
         age[k] = 'NONE'
-    age['gamblingSimulated'] = 'FREQUENT_OR_INTENSE'
+    age['gamblingSimulated'] = 'NONE'
     age['contests'] = 'INFREQUENT_OR_MILD'
     if patch('ageRatingDeclarations', iid, age) is None:
         for k in list(age):
