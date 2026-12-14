@@ -16,8 +16,8 @@
   window.EC_isVIP = () => { try { const P = C().P; return DEV() || !!P.vipSrv || (!!P.vipPay && (!P.vipPayExp || P.vipPayExp > Date.now())); } catch (e) { return false; } };
   /* appelé par payments.js (Google Play Billing / StoreKit) après vérification */
   window.EC_setVIP = (on, exp) => { try { const P = C().P; P.vipPay = !!on; P.vipPayExp = on ? (+exp || 0) : 0; C().save(); refreshHome(); } catch (e) {} };
-  async function buyVIP() {
-    let r; try { r = await window.EC_buyVIP(); } catch (e) { r = "erreur"; }
+  async function buyVIP(plan) {
+    let r; try { r = await window.EC_buyVIP(plan === "year" ? "year" : undefined); } catch (e) { r = "erreur"; }
     if (r === "ok") { toast("Bienvenue dans le VIP ⭐ Merci !"); if (ov.classList.contains("on")) vipUI(); }
     else if (r === "annule") {}
     else if (r === "erreur") toast("Le paiement n'a pas abouti, réessaie dans un instant");
@@ -32,8 +32,8 @@
   if (!window.EC_restorePurchases) window.EC_restorePurchases = () => toast("Aucun achat à restaurer pour le moment");
 
   /* ---------------- parties gratuites du jour ---------------- */
-  /* en ligne : 2 par jour (VIP 5) ; contre l'ordinateur : le double, 4 (VIP 10). Non cumulables : il faut revenir chaque jour. */
-  const FREE = (k) => (k === "net" ? (window.EC_isVIP() ? 5 : 2) : (window.EC_isVIP() ? 10 : 4));
+  /* en ligne : 2 par jour (VIP 5), non cumulables. Contre l'ordinateur : gratuit et illimité depuis le 14/12. */
+  const FREE = (k) => (k === "net" ? (window.EC_isVIP() ? 5 : 2) : 999); /* 14/12 : contre l'ordinateur illimité */
   const UKEY = (k) => (k === "net" ? "freeUsedN" : "freeUsed");
   function dayFix(P) { if (P.freeDay !== today()) { P.freeDay = today(); P.freeUsed = 0; P.freeUsedN = 0; } }
   window.EC_FREE = FREE;
@@ -71,9 +71,9 @@
     const P = C().P;
     if (catDone()) { pop(`<h2>Défi du chat 😼</h2><p>${P.catWin === today() ? "Tu as battu le chat aujourd'hui, bravo ! 🏆" : "Le chat a gagné aujourd'hui. Il t'attend demain pour la revanche !"}</p>`, [["OK"]]); return; }
     const M = document.getElementById("modal"); const ms = M && M.querySelector("[data-m].sel"); const mode = ms ? ms.dataset.m : "";
-    if (!ms || mode === "blackjack") { toast("Choisis d'abord un jeu, puis relève le défi 😼"); return; }
+    if (!ms || mode === "blackjack" || mode === "solitaire") { toast(mode === "solitaire" ? "Au solitaire, le chat ne peut pas jouer contre toi : choisis un autre jeu 😼" : "Choisis d'abord un jeu, puis relève le défi 😼"); return; }
     const nm = ((ms.querySelector("span") || ms).textContent || "").trim();
-    pop(`<h2>Bats le chat ! 😼</h2><p>Une partie de <b>${esc(nm)}</b> contre <b>le Chat</b> en personne, assis à la table, au niveau maximal : il est plus fort que l'expert.</p><p class="big" style="font-size:20px">🎁 Gagne ${CAT_GIFT} partie gratuite</p><p style="font-size:13px;opacity:.85">Une seule tentative par jour. La partie du défi est offerte.</p>`,
+    pop(`<h2>Bats le chat ! 😼</h2><p>Une partie de <b>${esc(nm)}</b> contre <b>le Chat</b> en personne, assis à la table, au niveau maximal : il est plus fort que l'expert.</p><p class="big" style="font-size:20px">🎁 Gagne ${CAT_GIFT} partie gratuite en ligne</p><p style="font-size:13px;opacity:.85">Une seule tentative par jour. La partie du défi est offerte.</p>`,
       [["Relever le défi", () => { P.catDay = today(); C().save(); catIntro(() => { window.EC_catPending = true; const go = document.getElementById("m_go"); if (go) go.click(); }); }], ["Plus tard"]]);
   }
   /* petite scène d'intro : le chat aux lunettes sourit et lance « On verra bien » */
@@ -96,7 +96,7 @@
     const P = C().P;
     if (win) {
       P.freeBonus = (P.freeBonus || 0) + CAT_GIFT; P.catWin = today(); P.catWins = (P.catWins || 0) + 1; C().save();
-      setTimeout(() => pop(`<h2>Tu as battu le chat ! 🏆</h2><p class="big" style="font-size:20px">+${CAT_GIFT} partie gratuite 🎁</p><p>Le chat n'en revient pas. Reviens demain pour un nouveau défi !</p>`, [["Super !"]]), 5200);
+      setTimeout(() => pop(`<h2>Tu as battu le chat ! 🏆</h2><p class="big" style="font-size:20px">+${CAT_GIFT} partie gratuite en ligne 🎁</p><p>Le chat n'en revient pas. Reviens demain pour un nouveau défi !</p>`, [["Super !"]]), 5200);
     } else setTimeout(() => pop(`<h2>Le chat a gagné 😼</h2><p>Il est coriace… Reviens demain pour ta revanche !</p>`, [["D'accord"]]), 5200);
   }
   window.EC_catEnd = catEnd;
@@ -164,6 +164,8 @@
 @keyframes cig{0%,100%{opacity:0;transform:translateX(-30%)}50%{opacity:1;transform:translateX(60%)}}
 @keyframes cit{to{opacity:1;transform:translateX(-50%) scale(1)}}
 .ec-cat{width:100%;margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(135deg,#3b2a6e,#7a3fb0);color:#fff;border:1px solid #f3d27a}.ec-cat small{font-size:12px;opacity:.9;color:#ffe08a}.ec-cat.done{background:rgba(255,255,255,.08);border-color:transparent;opacity:.8}
+.ec-daily{background:linear-gradient(135deg,#7a4a12,#c98a1e)!important;border-color:transparent!important}.ec-daily.live{box-shadow:0 0 0 2px #ffe08a,0 0 16px rgba(255,214,92,.7)!important}
+#xsoc .dtop{width:100%;border-collapse:collapse;margin-top:6px}#xsoc .dtop td{padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.1)}#xsoc .dtop td:last-child{text-align:right;font-weight:800;color:#ffe08a}#xsoc .dtop tr.me td{background:rgba(243,210,122,.18)}
 .ec-free{text-align:center;font-size:13px;font-weight:600;margin:6px 0 0;color:#ffe08a}
 #ectoast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);z-index:100001;background:#163a66;color:#fff;border:1.5px solid #e8c66a;border-radius:14px;padding:9px 14px;font:600 14px Sora,system-ui;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:90vw;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
 #ectoast.on{opacity:1}
@@ -198,9 +200,9 @@
     const P = Cc.P; dayFix(P);
     show(`<h2>👑 Mes récompenses</h2>
       <div class="it"><img src="icon-192.png" style="width:46px;height:46px;border-radius:12px"><div style="flex:1"><b>${esc(L.name)}</b><div style="height:8px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px"><b style="display:block;height:100%;width:${Math.round(L.x / L.need * 100)}%;background:linear-gradient(90deg,#f2b52a,#ffd45c)"></b></div><div class="note">${L.x} / ${L.need} XP · +40 XP par victoire, −20 par défaite (un niveau gagné reste acquis). Les premiers niveaux vont vite, puis ça se mérite !</div></div></div>
-      <h3>🎁 Aujourd'hui</h3><ul><li>Contre l'ordinateur : ${window.EC_freeDay("solo")} partie${window.EC_freeDay("solo") > 1 ? "s" : ""} gratuite${window.EC_freeDay("solo") > 1 ? "s" : ""} restante${window.EC_freeDay("solo") > 1 ? "s" : ""} (${FREE("solo")} par jour${vip ? " avec le VIP" : ""})</li><li>En ligne : ${window.EC_freeDay("net")} partie${window.EC_freeDay("net") > 1 ? "s" : ""} gratuite${window.EC_freeDay("net") > 1 ? "s" : ""} restante${window.EC_freeDay("net") > 1 ? "s" : ""} (${FREE("net")} par jour${vip ? " avec le VIP" : ""})</li>${P.freeBonus ? `<li>🎟️ ${P.freeBonus} partie${P.freeBonus > 1 ? "s" : ""} en réserve (packs, défi, alliance)</li>` : ""}${P.netBonus ? `<li>🎁 ${P.netBonus} partie${P.netBonus > 1 ? "s" : ""} en ligne offerte${P.netBonus > 1 ? "s" : ""} par le parrainage</li>` : ""}<li class="note">Reviens chaque jour : les parties gratuites ne se cumulent pas d'un jour à l'autre.</li><li>30 jetons offerts chaque jour</li><li>Victoire : 20 jetons (18 en équipe)${vip ? " <b>+50 % VIP</b>" : ""}</li><li>🚀 1 chance sur 10 que le chat t'offre 10 jetons de plus</li></ul>
+      <h3>🎁 Aujourd'hui</h3><ul><li>Contre l'ordinateur : <b>gratuit et illimité ♾️</b> (pour s'entraîner : XP oui, jetons et ligues seulement en ligne)</li><li>En ligne : ${window.EC_freeDay("net")} partie${window.EC_freeDay("net") > 1 ? "s" : ""} gratuite${window.EC_freeDay("net") > 1 ? "s" : ""} restante${window.EC_freeDay("net") > 1 ? "s" : ""} (${FREE("net")} par jour${vip ? " avec le VIP" : ""})</li>${P.freeBonus ? `<li>🎟️ ${P.freeBonus} partie${P.freeBonus > 1 ? "s" : ""} en réserve (packs, défi, alliance)</li>` : ""}${P.netBonus ? `<li>🎁 ${P.netBonus} partie${P.netBonus > 1 ? "s" : ""} en ligne offerte${P.netBonus > 1 ? "s" : ""} par le parrainage</li>` : ""}<li class="note">Reviens chaque jour : les parties gratuites ne se cumulent pas d'un jour à l'autre.</li><li>30 jetons offerts chaque jour</li><li>Victoire en ligne : 20 jetons (18 en équipe)${vip ? " <b>+50 % VIP</b>" : ""}</li><li>🚀 1 chance sur 10 que le chat t'offre 10 jetons de plus</li></ul>
       ${window.SC_perksHTML ? window.SC_perksHTML().replace("<h2>", "<h3>").replace("</h2>", "</h3>") : ""}
-      <h3>⭐ VIP ${vip ? "(actif)" : ""}</h3><p class="note">10 parties gratuites par jour contre l'ordinateur (au lieu de 4) et 5 en ligne (au lieu de 2), +50 % de récompenses, tous les décors, écrire à tous les joueurs, voir toutes leurs photos et un logo doré.</p><button class="b m" id="rw_vip">${vip ? "Mon VIP" : "Découvrir le VIP · 1,99 €/mois"}</button>`);
+      <h3>⭐ VIP ${vip ? "(actif)" : ""}</h3><p class="note">5 parties gratuites par jour en ligne (au lieu de 2), +50 % de récompenses, tous les décors, écrire aux joueurs qui l'acceptent, et un logo doré. 1,99 €/mois ou 19,99 €/an.</p><button class="b m" id="rw_vip">${vip ? "Mon VIP" : "Découvrir le VIP · 1,99 €/mois"}</button>`);
     on("#rw_vip", () => vipUI(rewardsUI));
   }
   window.EC_rewardsUI = rewardsUI;
@@ -230,7 +232,8 @@
     const link = SITE + "?ref=" + encodeURIComponent(code);
     show(`<h2>🎁 Parrainage</h2><p>Invite un ami sur EasyCards : vous gagnez <b>chacun ${REF_GIFT} parties en ligne</b> contre de vrais joueurs 🎉</p>
       ${code ? `<div class="it" style="justify-content:center;text-align:center"><div><div class="note">Ton code de parrainage</div><b style="font-size:22px;color:#ffe08a">${esc(code)}</b></div></div>
-      <button class="b m" id="rf_share">📤 Envoyer mon invitation</button>` : `<p class="note">Choisis d'abord ton pseudo dans ton profil : ce sera ton code de parrainage.</p>`}
+      <button class="b m" id="rf_share">📤 Envoyer mon invitation</button>
+      <div style="margin-top:12px;padding:10px;border-radius:14px;background:rgba(255,255,255,.07)"><b>👵👴 Offre EasyCards à tes parents</b><p class="note" style="margin:4px 0 8px">Belote, tarot, manille, solitaire… en gros caractères avec le mode Grand confort, sans pub pendant les parties. Un message tout prêt à leur envoyer, avec ton code : ils gagnent ${REF_GIFT} parties en ligne pour jouer avec toi, et toi aussi.</p><button class="b" id="rf_parents">💌 Envoyer à mes parents</button></div>` : `<p class="note">Choisis d'abord ton pseudo dans ton profil : ce sera ton code de parrainage.</p>`}
       <p class="note" id="rf_st"></p>
       ${P.refBy ? `<p>✅ Tu as été parrainé par <b>${esc(P.refBy)}</b>.</p>` : `<h3>Un ami t'a invité ?</h3><input type="text" id="rf_code" maxlength="12" placeholder="Pseudo de ton parrain" value="${esc(LS("ec_ref") || "")}" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;padding:10px;font:500 15px Sora,system-ui"><button class="b" id="rf_ok">Valider le code</button>`}
       <p class="note">Réservé aux nouveaux joueurs, une seule fois par compte. Les parties offertes servent aux tables en ligne et ne se perdent pas d'un jour à l'autre.</p>`);
@@ -239,22 +242,79 @@
       try { if (navigator.share) { await navigator.share({ title: "EasyCards", text: txt, url: link }); return; } } catch (e) { return; }
       try { await navigator.clipboard.writeText(txt + " " + link); toast("Invitation copiée, colle-la dans un message 📋"); } catch (e) { toast(link); }
     });
+    on("#rf_parents", async () => {
+      const txt = `Coucou ! Je t'ai trouvé un jeu de cartes tout simple, EasyCards : belote, tarot, manille, solitaire… Les cartes et les textes peuvent être en grand (bouton « Grand confort » sur l'accueil) et il n'y a pas de pub pendant les parties. Installe-le avec ce lien, mets mon code ${code} et on pourra jouer ensemble 😘`;
+      try { if (navigator.share) { await navigator.share({ title: "EasyCards", text: txt, url: link }); return; } } catch (e) { return; }
+      try { await navigator.clipboard.writeText(txt + " " + link); toast("Message copié, colle-le dans un SMS ou WhatsApp 📋"); } catch (e) { toast(link); }
+    });
     on("#rf_ok", () => { const v = document.getElementById("rf_code"); refClaim(v && v.value, false).then(() => { if (C().P.refBy) refUI(); }); });
     try { const st = await rpc("referral_stats"); const el = document.getElementById("rf_st"); if (el && st) el.textContent = st.filleuls ? `👥 ${st.filleuls} filleul${st.filleuls > 1 ? "s" : ""} grâce à toi` : ""; } catch (e) {}
   }
   window.EC_refUI = refUI; window.EC_refPoll = refPoll;
+  /* ---------------- 14/12 : la Donne du jour (19h-23h heure de Paris, un jeu différent chaque jour, même donne pour tous) ---------------- */
+  const DAILY_GAMES = ["belote", "solitaire", "tarot", "manille", "contree", "president", "whist"];
+  const DAILY_N = { belote: "Belote", solitaire: "Solitaire", tarot: "Tarot", manille: "Manille", contree: "Contrée", president: "Président", whist: "Whist" };
+  function paris() {
+    try {
+      const f = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+      const g = (t) => (f.find((x) => x.type === t) || {}).value;
+      return { day: `${g("year")}-${g("month")}-${g("day")}`, h: +g("hour") % 24, m: +g("minute") };
+    } catch (e) { const d = new Date(); return { day: d.toISOString().slice(0, 10), h: d.getHours(), m: d.getMinutes() }; }
+  }
+  function dailyInfo() {
+    const t = paris(), n = Math.floor(Date.UTC(+t.day.slice(0, 4), +t.day.slice(5, 7) - 1, +t.day.slice(8, 10)) / 864e5);
+    const mode = DAILY_GAMES[n % DAILY_GAMES.length];
+    const P = C().P, played = P.dailyDay === t.day;
+    return { day: t.day, mode, name: DAILY_N[mode], open: t.h >= 19 && t.h < 23, before: t.h < 19, after: t.h >= 23, played, score: played ? P.dailyScore : null, seed: "easycards-" + t.day + "-" + mode };
+  }
+  window.EC_dailyInfo = dailyInfo;
+  function dailyBtn() {
+    const el = document.getElementById("ec_daily"); if (!el) return;
+    const d = dailyInfo();
+    el.innerHTML = d.played ? `🃏 <b>Donne du jour : ${d.score} pts</b><small>${d.after ? "Résultats disponibles 🏆" : "Classement en direct, résultats à 23h"}</small>`
+      : d.open ? `🃏 <b>Donne du jour : ${esc(d.name)}</b><small>Ouverte jusqu'à 23h · la même donne pour tout le monde</small>`
+      : d.before ? `🃏 <b>Donne du jour : ${esc(d.name)}</b><small>Ouvre ce soir à 19h</small>` : `🏆 <b>Donne du jour : les résultats</b><small>Prochaine donne demain à 19h</small>`;
+    el.classList.toggle("live", d.open && !d.played);
+  }
+  async function dailyTop(day) { try { return await rpc("daily_top", { p_day: day }); } catch (e) { return null; } }
+  const topHTML = (t) => t && t.top && t.top.length ? `<table class="dtop">${t.top.map((x, i) => `<tr class="${x.me ? "me" : ""}"><td>${["🥇", "🥈", "🥉"][i] || i + 1 + "e"}</td><td>${esc(x.name)}</td><td>${x.score}</td></tr>`).join("")}</table>${t.me && t.me.rank > t.top.length ? `<p class="note">Toi : ${t.me.rank}e sur ${t.n} (${t.me.score} pts)</p>` : `<p class="note">${t.n} joueur${t.n > 1 ? "s" : ""} aujourd'hui</p>`}` : `<p class="note">Pas encore de score aujourd'hui : sois le premier !</p>`;
+  async function dailyUI() {
+    const d = dailyInfo();
+    const rules = d.mode === "solitaire" ? "Un solitaire, le même pour tous : 10 points par carte rangée, et un bonus de vitesse si tu le termines." : `Une seule donne de ${esc(d.name)}, la même pour tous, contre l'ordinateur expert. Ton score : les points que ${["belote", "contree", "manille"].includes(d.mode) ? "ton équipe marque" : "tu marques"} sur cette donne.`;
+    show(`<h2>🃏 Donne du jour</h2><p style="text-align:center;font-size:20px;font-weight:800;color:#ffe08a;margin:4px 0">${esc(d.name)}</p><p>${rules}</p><p class="note">Une seule tentative par jour, de 19h à 23h. Résultats à 23h. Demain, un autre jeu !</p>
+      ${d.open && !d.played ? `<button class="b m" id="dl_go">Jouer la donne du jour</button>` : d.played ? `<p style="text-align:center">Ton score : <b style="color:#ffe08a;font-size:20px">${d.score}</b></p><button class="b" id="dl_share">📤 Partager mon score</button>` : ""}
+      <h3>${d.after ? "🏆 Résultats du jour" : "Classement du jour"}</h3><div id="dl_top"><p class="note">Chargement…</p></div>`);
+    on("#dl_go", () => { const P = C().P; P.dailyDay = d.day; P.dailyScore = 0; C().save(); close(); if (!C().dailyStart(d.mode, d.seed)) toast("Quitte d'abord la table en ligne"); });
+    on("#dl_share", () => shareDaily(d));
+    if (!d.before || d.played) { const t = await dailyTop(d.day); const el = document.getElementById("dl_top"); if (el) el.innerHTML = topHTML(t); }
+    else { const el = document.getElementById("dl_top"); if (el) el.innerHTML = `<p class="note">Rendez-vous à 19h !</p>`; }
+  }
+  async function shareDaily(d) {
+    const txt = `🃏 J'ai fait ${d.score} points à la Donne du jour EasyCards (${d.name}) ! La même donne pour tout le monde, jusqu'à 23h. Tu fais mieux ?`;
+    try { if (navigator.share) { await navigator.share({ title: "EasyCards", text: txt, url: SITE }); return; } } catch (e) { return; }
+    try { await navigator.clipboard.writeText(txt + " " + SITE); toast("Score copié, colle-le dans un message 📋"); } catch (e) { toast(txt); }
+  }
+  window.EC_dailyEnd = async (dly, score) => {
+    const d = dailyInfo(); const P = C().P; P.dailyDay = d.day; P.dailyScore = score; C().save();
+    try { C().home(); } catch (e) {}
+    let t = null; try { await O().sync(false); t = await rpc("daily_submit", { p_day: d.day, p_game: dly && dly.mode || d.mode, p_score: score }); } catch (e) {}
+    pop(`<h2>Donne du jour 🃏</h2><p class="big" style="font-size:26px">${score} points</p>${t && t.me ? `<p>Tu es <b>${t.me.rank}${t.me.rank === 1 ? "er" : "e"}</b> sur ${t.n} pour l'instant${t.me.rank === 1 ? " 🏆" : ""}.</p>` : `<p class="note">Ton score sera classé dès que tu seras connecté.</p>`}<p class="note">Résultats à 23h. Demain, un autre jeu !</p>`,
+      [["📤 Partager", () => shareDaily(Object.assign(dailyInfo(), { score }))], ["Fermer"]]);
+    dailyBtn();
+  };
+
 
   /* ---------------- VIP ---------------- */
   function vipUI(back) {
     const vip = window.EC_isVIP();
     show(`<h2>⭐ EasyCards VIP</h2><div style="text-align:center"><span class="av vip" style="width:84px;height:84px;font-size:38px;display:inline-flex">🐱</span><div style="margin-top:6px"><span class="vb" style="font-size:14px;padding:3px 10px">VIP</span></div></div>
-      <ul><li>🎁 <b>10 parties gratuites</b> par jour contre l'ordinateur (au lieu de 4) et <b>5 en ligne</b> (au lieu de 2)</li><li>💬 Écrire à tous les joueurs, même sans être amis</li><li>📸 Voir les 5 photos de chaque joueur</li><li>🪙 <b>+50 %</b> sur toutes tes récompenses (ex. 30 jetons au lieu de 20)</li><li>🎨 Tous les décors, sans attendre les niveaux</li><li>👑 Ton logo en or avec le badge VIP</li></ul>
-      <p style="text-align:center;font-size:22px;font-weight:800;color:#ffe08a;margin:8px 0 0" id="vp_price">1,99 € / mois</p><p class="note" style="text-align:center" id="vp_terms">Abonnement mensuel à renouvellement automatique, résiliable à tout moment dans les réglages de ton store (Google Play ou App Store). Le paiement est débité sur ton compte du store à la confirmation de l'achat.</p>
-      ${vip ? `<p style="text-align:center">✅ Ton VIP est actif. Merci !</p>` : `<button class="b m" id="vp_buy">Devenir VIP</button>`}
+      <ul><li>🎁 <b>5 parties gratuites en ligne</b> par jour (au lieu de 2)</li><li>💬 Écrire aux joueurs même sans être amis (sauf à ceux qui l'ont refusé)</li><li>🪙 <b>+50 %</b> sur toutes tes récompenses (ex. 30 jetons au lieu de 20)</li><li>🎨 Tous les décors, sans attendre les niveaux</li><li>👑 Ton logo en or avec le badge VIP</li></ul>
+      <p style="text-align:center;font-size:22px;font-weight:800;color:#ffe08a;margin:8px 0 0" id="vp_price">1,99 € / mois <span style="font-size:15px;opacity:.85">ou</span> 19,99 € / an</p><p class="note" style="text-align:center" id="vp_terms">Abonnement mensuel ou annuel à renouvellement automatique, résiliable à tout moment dans les réglages de ton store (Google Play ou App Store). Le paiement est débité sur ton compte du store à la confirmation de l'achat.</p>
+      ${vip ? `<p style="text-align:center">✅ Ton VIP est actif. Merci !</p>` : `<button class="b m" id="vp_year">⭐ 1 an : 19,99 € <small style="display:block;font-size:12px;font-weight:600">soit 1,67 € par mois · 2 mois offerts</small></button><button class="b" id="vp_buy">1 mois : 1,99 €</button>`}
       <div id="vp_pack" style="margin-top:12px;padding:10px;border-radius:14px;background:rgba(255,255,255,.07);text-align:center"><b>🎟️ Packs de parties</b><p class="note" style="margin:4px 0 8px">À utiliser quand tu veux, sans abonnement. Achat unique.</p><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><button class="b m" id="vp_p5" data-n="5">5 parties · 1,99 €</button><button class="b m" id="vp_p10" data-n="10">10 parties · 2,99 €</button><button class="b m" id="vp_p20" data-n="20">20 parties · 4,99 €</button></div></div>
       <button class="b" id="vp_rest">Restaurer mes achats</button>
       <p style="text-align:center;font-size:13px;margin:12px 0 0"><a id="vp_eula" href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener" style="color:#ffe08a">Conditions d'utilisation</a> · <a id="vp_priv" href="privacy.html" target="_blank" rel="noopener" style="color:#ffe08a">Confidentialité</a></p>`, back ? () => back() : null);
-    on("#vp_buy", buyVIP);
+    on("#vp_buy", () => buyVIP()); on("#vp_year", () => buyVIP("year"));
     on("#vp_rest", restoreVIP);
     on("#vp_p5", () => buyPack(5)); on("#vp_p10", () => buyPack(10)); on("#vp_p20", () => buyPack(20));
   }
@@ -315,7 +375,7 @@
     const send = async () => {
       const t = $o("#cv_t").value.trim(), w = $o("#cv_w"); if (!t) return;
       if (C().isBad(t)) { w.textContent = "Message refusé : pas d'insultes ni de menaces 🙂"; return; }
-      try { const r = await rpc("send_message", { p_to: id, p_body: t, p_kind: "msg" }); if (r === "ok") chatUI(id, name, back); else w.textContent = { filtre: "Message refusé : pas d'insultes ni de menaces 🙂", pas_ami: "Vous devez être amis pour vous écrire (ou être VIP ⭐)", trop: "Doucement ! Réessaie dans une minute", longueur: "300 caractères maximum" }[r] || "Envoi impossible"; } catch (e) { w.textContent = ERRTXT(e); }
+      try { const r = await rpc("send_message", { p_to: id, p_body: t, p_kind: "msg" }); if (r === "ok") chatUI(id, name, back); else w.textContent = { filtre: "Message refusé : pas d'insultes ni de menaces 🙂", pas_ami: "Vous devez être amis pour vous écrire (ou être VIP ⭐)", prive: "Ce joueur ne souhaite recevoir des messages que de ses amis 🛡️", trop: "Doucement ! Réessaie dans une minute", longueur: "300 caractères maximum" }[r] || "Envoi impossible"; } catch (e) { w.textContent = ERRTXT(e); }
     };
     on("#cv_s", send); const inp = $o("#cv_t"); if (inp) inp.onkeydown = (e) => { if (e.key === "Enter") send(); };
   }
@@ -329,7 +389,7 @@
     const photos = p && p.photos ? (Array.isArray(p.photos) ? p.photos : [p.photos]).filter(Boolean) : [];
     show(`<h2>👤 ${esc(name)}${vb(p)}</h2>${p ? `<div style="text-align:center">${av(p, "big").replace('class="av', 'style="width:84px;height:84px;font-size:36px" class="av')}</div>
       <p style="text-align:center">Niveau ${p.level || 1} · ${p.rating || 1000} pts ${p.online ? "· <span style='color:#3ddc84'>en ligne</span>" : ""}<br>${p.stars ? `⭐ ${p.stars} / 5 (${p.stars_n} avis)` : "Pas encore noté"}${p.alliance ? `<br>🛡️ Alliance ${esc(p.alliance)}` : ""}</p>
-      ${photos.length ? `<h3>Photos</h3><div class="photos">${photos.map((x) => `<img src="${esc(x)}" alt="">`).join("")}</div>${p.nphotos > photos.length ? `<p class="note">⭐ Les VIP voient ses ${p.nphotos} photos.</p>` : ""}` : ""}` : `<p class="note">Ce joueur n'a pas encore de profil en ligne.</p>`}
+      <p class="note" style="text-align:center">🛡️ Ne t'envoie jamais d'argent et n'en envoie jamais à un joueur : EasyCards ne te le demandera jamais.</p>` : `<p class="note">Ce joueur n'a pas encore de profil en ligne.</p>`}
       ${p && p.id !== me ? `<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="b s" id="cd_add">➕ Ami</button><button class="b s" id="cd_msg">💬 Écrire</button><button class="b s" id="cd_blk">🚫 ${window.EC_blocked(name) ? "Ne plus masquer" : "Masquer"}</button><button class="b s" id="cd_rep">⚑ Signaler</button></div>` : ""}
       ${!p && nameHint ? `<div class="row" style="margin-top:8px"><button class="b s" id="cd_blk">🚫 ${window.EC_blocked(name) ? "Ne plus masquer" : "Masquer"}</button><button class="b s" id="cd_rep">⚑ Signaler</button></div>` : ""}`, back);
     on("#cd_add", async () => { try { const r = await rpc("friend_request", { p_name: name }); toast(r === "ami" ? "Vous êtes amis 🎉" : r === "envoye" ? "Demande d'ami envoyée ✅" : "Demande impossible"); } catch (e) { toast(ERRTXT(e)); } });
@@ -459,8 +519,8 @@
   /* ---------------- accueil : couronne + boutons ---------------- */
   function refreshHome() {
     const bd = document.getElementById("ec_unread"); if (bd) { bd.textContent = unread; bd.classList.toggle("on", unread > 0); }
-    const ct = document.getElementById("ec_cat"); if (ct) { const P = C().P; ct.innerHTML = catDone() ? (P.catWin === today() ? "😼 Chat battu aujourd'hui 🏆" : "😼 Défi du chat : revanche demain") : `😼 <b>Défi du jour : bats le chat</b><small>Gagne ${CAT_GIFT} partie gratuite</small>`; ct.classList.toggle("done", catDone()); }
-    const fr = document.getElementById("ec_freeL"); if (fr) { const n = window.EC_freeLeft(); fr.textContent = DEV() ? "♾️ Accès complet" : n ? `🎁 ${n} partie${n > 1 ? "s" : ""} gratuite${n > 1 ? "s" : ""} aujourd'hui` : ""; }
+    const ct = document.getElementById("ec_cat"); if (ct) { const P = C().P; ct.innerHTML = catDone() ? (P.catWin === today() ? "😼 Chat battu aujourd'hui 🏆" : "😼 Défi du chat : revanche demain") : `😼 <b>Défi du jour : bats le chat</b><small>Gagne ${CAT_GIFT} partie gratuite en ligne</small>`; ct.classList.toggle("done", catDone()); }
+    const fr = document.getElementById("ec_freeL"); if (fr) { const n = window.EC_freeLeft("net"); fr.textContent = DEV() ? "♾️ Accès complet" : `♾️ Contre l'ordi : illimité${n ? ` · 🎁 ${n} partie${n > 1 ? "s" : ""} en ligne offerte${n > 1 ? "s" : ""}` : ""}`; }
     const lg = document.querySelector("header .logo"); if (lg) lg.classList.toggle("ecvip", window.EC_isVIP());
   }
   function decorate() {
@@ -472,6 +532,7 @@
     const rb = document.createElement("button"); rb.className = "ec-crown ec-ref"; rb.id = "ec_ref"; rb.setAttribute("aria-label", "Parrainage"); rb.textContent = "🎁"; rb.onclick = refUI; box.prepend(rb);
     const fr = document.createElement("p"); fr.className = "ec-free"; fr.id = "ec_freeL"; go.after(fr);
     const ct = document.createElement("button"); ct.className = "btn ec-cat"; ct.id = "ec_cat"; ct.onclick = catUI; fr.after(ct);
+    const dy = document.createElement("button"); dy.className = "btn ec-cat ec-daily"; dy.id = "ec_daily"; dy.onclick = dailyUI; ct.before(dy); dailyBtn();
     const g = document.createElement("div"); g.className = "ec-soc";
     g.innerHTML = `<button class="btn" id="ec_fr"><b>👥</b>Amis<span class="ec-badge" id="ec_unread"></span></button><button class="btn" id="ec_fo"><b>💬</b>Forum${lvl() < 3 ? " 🔒" : ""}</button><button class="btn" id="ec_al"><b>🛡️</b>Alliance</button><button class="btn" id="ec_vp"><b>⭐</b>VIP</button>`;
     if (pf.parentElement.classList.contains("hrow6")) { g.className = "ec-soc ec-in"; pf.parentElement.append(...g.children); } else pf.parentElement.after(g);
@@ -522,25 +583,34 @@
   };
   setTimeout(wrapEnd, 2600);
 
-  /* ---------------- profil : 5 photos + note + VIP ---------------- */
+  /* ---------------- profil : tranquillité (contact), note, VIP, suppression ---------------- */
   function profExtras() {
     const X = document.getElementById("xon"); if (!X || !X.classList.contains("on")) return;
     const ok = X.querySelector("#pf_ok"); if (!ok || X.querySelector("#ec_ph")) return;
     const P = C().P; const ph = Array.isArray(P.photos) ? P.photos : [];
     const vip = window.EC_isVIP();
     const sec = document.createElement("div"); sec.id = "ec_ph";
-    sec.innerHTML = `<h3 class="${lvl() < 3 ? "lock" : ""}">📸 Mes photos (5 max) ${lvl() < 3 ? "🔒 niveau 3" : ""}</h3>${lvl() >= 3 ? `<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${[0, 1, 2, 3, 4].map((i) => ph[i] ? `<div style="position:relative"><img src="${esc(ph[i])}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px"><button data-del="${i}" style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#e0414b;color:#fff;font-size:12px">✕</button></div>` : `<button data-add="${i}" style="aspect-ratio:1;border-radius:10px;border:1px dashed rgba(255,255,255,.4);background:rgba(255,255,255,.06);color:#fff;font-size:22px">＋</button>`).join("")}</div><input type="file" id="ec_phf" accept="image/*" style="display:none"><p class="note">Tout le monde voit ta 1re photo, les VIP voient les 5.</p>` : `<p class="note">Atteins le niveau 3 pour ajouter tes photos.</p>`}
-      <h3>⭐ VIP</h3><p class="note">${vip ? "✅ Ton VIP est actif : logo doré, +50 % de récompenses, tous les décors…" : "Logo doré, +50 % de récompenses, jusqu'à 10 parties gratuites par jour… pour 1,99 €/mois."}</p><button class="b ${vip ? "" : "m"}" id="ec_pvip">${vip ? "Mon VIP" : "Découvrir le VIP"}</button><p class="note" id="ec_stars"></p>`;
+    sec.innerHTML = `<h3>🛡️ Tranquillité</h3><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="ec_nost" ${P.noStrangers ? "checked" : ""} style="width:20px;height:20px"> Je ne souhaite pas être contacté par des joueurs qui ne sont pas mes amis</label><p class="note">🛡️ N'envoie jamais d'argent à un joueur, et ne donne jamais tes codes : EasyCards ne te le demandera jamais.</p>
+      <h3>⭐ VIP</h3><p class="note">${vip ? "✅ Ton VIP est actif : logo doré, +50 % de récompenses, tous les décors…" : "Logo doré, +50 % de récompenses, 5 parties en ligne offertes par jour… pour 1,99 €/mois ou 19,99 €/an."}</p><button class="b ${vip ? "" : "m"}" id="ec_pvip">${vip ? "Mon VIP" : "Découvrir le VIP"}</button><p class="note" id="ec_stars"></p>`;
     ok.before(sec);
     if (vip) { const im = X.querySelector(".bx img[style*='border-radius:50%']"); if (im) im.classList.add("ecvip"); }
     sec.querySelector("#ec_pvip").onclick = () => vipUI();
-    const f = sec.querySelector("#ec_phf");
-    sec.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => f && f.click());
-    sec.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => { ph.splice(+b.dataset.del, 1); P.photos = ph; C().save(); pushPhotos(); sec.remove(); profExtras(); });
-    if (f) f.onchange = () => { const file = f.files[0]; if (!file) return; const img = new Image(); img.onload = () => { const cv = document.createElement("canvas"); cv.width = cv.height = 256; const g = cv.getContext("2d"); const s = Math.min(img.width, img.height); g.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256); let q = 0.72, d = cv.toDataURL("image/jpeg", q); while (d.length > 68000 && q > 0.3) { q -= 0.1; d = cv.toDataURL("image/jpeg", q); } ph.push(d); P.photos = ph.slice(0, 5); C().save(); URL.revokeObjectURL(img.src); pushPhotos(); sec.remove(); profExtras(); }; img.src = URL.createObjectURL(file); };
+    const ns = sec.querySelector("#ec_nost"); if (ns) ns.onchange = async () => { P.noStrangers = ns.checked; C().save(); try { await O().sync(false); await rpc("set_contact_pref", { p_friends_only: ns.checked }); toast(ns.checked ? "Seuls tes amis pourront t'écrire 🛡️" : "Les VIP pourront aussi t'écrire"); } catch (e) { toast("Réglage enregistré, il sera envoyé dès que tu seras en ligne"); } };
+    const dl = document.createElement("div"); dl.innerHTML = `<button class="b s" id="ec_del" style="margin-top:14px;width:100%;opacity:.8">🗑️ Supprimer mon profil et mes données</button>`; ok.after(dl);
+    dl.querySelector("#ec_del").onclick = delAccount;
     (async () => { try { const id = O().uid(); if (!id) return; const c = await rpc("player_card", { p_id: id }); const st = sec.querySelector("#ec_stars"); if (st && c && c.stars) st.textContent = `Ta note : ⭐ ${c.stars} / 5 (${c.stars_n} avis)`; } catch (e) {} })();
   }
-  async function pushPhotos() { try { await O().sync(false); await rpc("set_photos", { p_photos: (C().P.photos || []).slice(0, 5) }); } catch (e) {} }
+  /* 14/12 : suppression du profil depuis l'appli (exigence Apple 5.1.1 v) : efface tout côté serveur puis sur le téléphone */
+  function delAccount() {
+    pop(`<h2>Supprimer mon profil ?</h2><p>Ton pseudo, ton niveau, tes ligues, tes amis, tes messages et ton classement seront effacés définitivement de nos serveurs et de ce téléphone.</p><p class="note">Un abonnement VIP se résilie à part, dans les réglages de ton store (Google Play ou App Store).</p>`,
+      [["Annuler"], ["Tout supprimer", async () => {
+        let ok = false; try { const r = await rpc("delete_my_account"); ok = r === "ok" || r === true; } catch (e) { ok = /non connecte/.test(String(e && e.message)); }
+        if (!ok && O().uid()) { toast("Suppression impossible sans connexion, réessaie en ligne"); return; }
+        try { Object.keys(localStorage).forEach((k) => { if (/^(atout|ec_)/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
+        toast("Ton profil a été supprimé. À bientôt 👋"); setTimeout(() => location.reload(), 1200);
+      }, "r"]]);
+  }
+  window.EC_delAccount = delAccount;
   const mo2 = new MutationObserver(() => profExtras());
   const startObs2 = () => { const X = document.getElementById("xon"); if (X) mo2.observe(X, { childList: true, attributes: true, attributeFilter: ["class"] }); else setTimeout(startObs2, 300); };
   startObs2();

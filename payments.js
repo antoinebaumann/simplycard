@@ -1,10 +1,11 @@
 /* EasyCards - paiements (abonnement VIP) : Google Play Billing (appli Android TWA) et Apple StoreKit (appli iPhone).
-   Expose window.EC_buyVIP(), window.EC_buyParties(n) (n = 5, 10 ou 20 ; EC_buyParties10 = alias) et window.EC_restorePurchases().
+   Expose window.EC_buyVIP(plan) (plan 'year' = annuel), window.EC_buyParties(n) (n = 5, 10 ou 20 ; EC_buyParties10 = alias) et window.EC_restorePurchases().
    Un achat de parties verifie appelle window.EC_addParties(n) une seule fois par achat. Quand le VIP change, appelle window.EC_setVIP(actif, expiration_ms).
    Sur le site web (navigateur), aucun achat possible : EC_buyVIP renvoie 'indisponible'. */
 (function () {
   'use strict';
-  var VIP = 'easycards_vip_monthly';
+  var VIP = 'easycards_vip_monthly', VIPY = 'easycards_vip_yearly'; /* 14/12 : VIP 1,99 €/mois ou 19,99 €/an */
+  function isVipId(id) { return id === VIP || id === VIPY; }
   var PACKS = { 5: 'easycards_parties_5', 10: 'easycards_parties_10', 20: 'easycards_parties_20' }; /* achats consommables : n parties */
   function packN(pid) { for (var n in PACKS) if (PACKS[n] === pid) return +n; return 0; }
   var VERIFY = 'https://stocrptwvdqndbtknfae.supabase.co/functions/v1/verify-purchase';
@@ -28,14 +29,15 @@
       .then(function (r) { return r.ok ? r.json() : { active: false }; })
       .catch(function () { return { active: false, offline: true }; });
   }
-  async function buyAndroid(s) {
-    var d = await s.getDetails([VIP]);
+  async function buyAndroid(s, pid) {
+    pid = pid || VIP;
+    var d = await s.getDetails([pid]);
     if (!d || !d.length) return 'indisponible';
-    var req = new PaymentRequest([{ supportedMethods: PLAY, data: { sku: VIP } }],
+    var req = new PaymentRequest([{ supportedMethods: PLAY, data: { sku: pid } }],
       { total: { label: 'Total', amount: { currency: 'EUR', value: '0' } } });
     var resp;
     try { resp = await req.show(); } catch (e) { return 'annule'; }
-    var v = await verifyAndroid(resp.details.purchaseToken);
+    var v = await verifyAndroid(resp.details.purchaseToken, pid);
     await resp.complete(v.active ? 'success' : 'fail');
     if (v.active) { setVIP(true, v.expiry); return 'ok'; }
     return 'erreur';
@@ -65,8 +67,8 @@
     var list = await s.listPurchases(), on = false, exp = 0;
     for (var i = 0; i < list.length; i++) {
       if (packN(list[i].itemId)) { await creditParties(s, list[i].purchaseToken, list[i].itemId); continue; }
-      if (list[i].itemId !== VIP) continue;
-      var v = await verifyAndroid(list[i].purchaseToken);
+      if (!isVipId(list[i].itemId)) continue;
+      var v = await verifyAndroid(list[i].purchaseToken, list[i].itemId);
       if (v.active || v.offline) { on = true; exp = Math.max(exp, v.expiry || 0); }
     }
     setVIP(on, exp);
@@ -81,7 +83,7 @@
       function go() {
         var C = window.CdvPurchase; if (!C) return res(null);
         var st = C.store;
-        var reg = [{ id: VIP, type: C.ProductType.PAID_SUBSCRIPTION, platform: C.Platform.APPLE_APPSTORE }];
+        var reg = [{ id: VIP, type: C.ProductType.PAID_SUBSCRIPTION, platform: C.Platform.APPLE_APPSTORE }, { id: VIPY, type: C.ProductType.PAID_SUBSCRIPTION, platform: C.Platform.APPLE_APPSTORE }];
         for (var k in PACKS) reg.push({ id: PACKS[k], type: C.ProductType.CONSUMABLE, platform: C.Platform.APPLE_APPSTORE });
         st.register(reg);
         st.when().approved(function (t) {
@@ -99,7 +101,7 @@
     return iosReady;
   }
   function refreshIOS(st) {
-    var p = st.get(VIP); setVIP(!!(p && p.owned), 0);
+    var p = st.get(VIP), y = st.get(VIPY); setVIP(!!((p && p.owned) || (y && y.owned)), 0);
   }
   async function buyIOS(st, pid) {
     var p = st.get(pid || VIP); if (!p || !p.getOffer()) return 'indisponible';
@@ -109,10 +111,11 @@
   }
 
   /* ---------- API publique ---------- */
-  window.EC_buyVIP = async function () {
+  window.EC_buyVIP = async function (plan) {
+    var pid = plan === 'year' ? VIPY : VIP;
     try {
-      if (isIOS()) { var st = await iosStore(); return st ? await buyIOS(st) : 'indisponible'; }
-      var s = await dgs(); return s ? await buyAndroid(s) : 'indisponible';
+      if (isIOS()) { var st = await iosStore(); return st ? await buyIOS(st, pid) : 'indisponible'; }
+      var s = await dgs(); return s ? await buyAndroid(s, pid) : 'indisponible';
     } catch (e) { return 'erreur'; }
   };
   window.EC_buyParties = async function (n) {
@@ -125,7 +128,7 @@
   window.EC_buyParties10 = function () { return window.EC_buyParties(10); };
   window.EC_restorePurchases = async function () {
     try {
-      if (isIOS()) { var st = await iosStore(); if (!st) return 'indisponible'; await st.restorePurchases(); refreshIOS(st); return st.get(VIP) && st.get(VIP).owned ? 'ok' : 'aucun'; }
+      if (isIOS()) { var st = await iosStore(); if (!st) return 'indisponible'; await st.restorePurchases(); refreshIOS(st); return (st.get(VIP) && st.get(VIP).owned) || (st.get(VIPY) && st.get(VIPY).owned) ? 'ok' : 'aucun'; }
       var s = await dgs(); return s ? await restoreAndroid(s) : 'indisponible';
     } catch (e) { return 'erreur'; }
   };

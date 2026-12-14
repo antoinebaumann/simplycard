@@ -16,7 +16,7 @@ async def page(b, name=True):
     pg.on('pageerror', lambda e: pg._errs.append(str(e)))
     await pg.route('https://stocrptwvdqndbtknfae.supabase.co/**', lambda r: r.fulfill(status=503, body='{}'))
     if name: await pg.add_init_script('try{if(!localStorage.getItem("atout_p"))localStorage.setItem("atout_p",JSON.stringify({name:"Testeur",tokens:500,xp:0,games:0,wins:0,bonus:"",lvlMax:0,eco:2}))}catch(e){}')
-    pg.on('dialog', lambda d: asyncio.ensure_future(d.accept('CHAT2026')))
+    pg.on('dialog', lambda d: asyncio.ensure_future(d.accept(os.environ.get('EC_DEVCODE', 'MAUVAISCODE'))))
     await pg.goto(URL); await pg.wait_for_timeout(1200)
     return pg
 
@@ -175,7 +175,10 @@ async def main():
         await pg.close()
         # 5. acces complet : 7 appuis sur le logo + code = jetons illimites + tout debloque
         pg = await page(b)
-        for i in range(7): await pg.click("#modal img[src='icon-192.png']")
+        if os.environ.get('EC_DEVCODE'):
+            for i in range(7): await pg.click("#modal img[src='icon-192.png']")
+        else:  # le code n'est jamais dans le depot public : on simule l'acces deja deverrouille
+            await pg.evaluate('localStorage.setItem("ec_dev","1")'); await pg.reload(); await pg.wait_for_timeout(1200)
         await pg.wait_for_timeout(600)
         t = await pg.inner_text('#tokN')
         check('acces complet : jetons illimites', t.strip() == '\u221e', t)
@@ -262,12 +265,11 @@ async def main():
         t0 = await pg.evaluate('window.SC_CORE.P.tokens')
         r = await pg.evaluate('[window.EC_freeLeft("net"), window.EC_freeGame("net"), window.EC_freeGame("net"), window.EC_freeGame("net"), window.EC_freeLeft("net")]')
         check('en ligne : 2 parties gratuites par jour', r == [2, True, True, False, 0], r)
-        r = await pg.evaluate('[window.EC_freeLeft("solo"), ...[1,2,3,4,5].map(()=>window.EC_freeGame("solo")), window.EC_freeLeft("solo")]')
-        check('contre l\'ordinateur : 4 parties gratuites par jour', r == [4, True, True, True, True, False, 0], r)
-        r = await pg.evaluate('(()=>{const v=window.EC_isVIP;window.EC_isVIP=()=>true;const a=[window.EC_FREE("net"),window.EC_FREE("solo")];window.EC_isVIP=v;return a})()')
-        check('VIP : 5 en ligne, 10 contre l\'ordinateur', r == [5, 10], r)
-        r = await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.freeDay="2000-01-01";return [window.EC_freeLeft("solo"),window.EC_freeLeft("net")]})()')
-        check('parties gratuites renouvelees le lendemain, sans cumul', r == [4, 2], r)
+        r = await pg.evaluate('(()=>{const v=window.EC_isVIP;window.EC_isVIP=()=>true;const a=[window.EC_FREE("net")];window.EC_isVIP=v;return a})()')
+        check('VIP : 5 parties en ligne par jour', r == [5], r)
+        r = await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.freeDay="2000-01-01";return [window.EC_freeLeft("net")]})()')
+        check('parties gratuites en ligne renouvelees le lendemain, sans cumul', r == [2], r)
+        check('accueil : contre l\'ordi illimite', 'illimit' in (await pg.inner_text('#ec_freeL')).lower(), await pg.inner_text('#ec_freeL'))
         check('signaler / masquer un joueur', await pg.evaluate('(()=>{localStorage.removeItem("ec_blocked");const a=window.EC_blocked("Toto");window.SC_CORE&&localStorage.setItem("ec_blocked",JSON.stringify(["Toto"]));return !a&&window.EC_blocked("toto")})()'))
         check('accueil sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
         # 16. accueil du 14/12 : blackjack retire, echecs au niveau 5, tous les jeux dans l'accroche, mode fun
@@ -276,8 +278,8 @@ async def main():
           const row6=[...document.querySelectorAll("#modal .hrow6 .btn")].length, txt=document.querySelector("#modal").innerText;
           return {tag:t?t.textContent:"", tiles, cols:getComputedStyle(g).gridTemplateColumns.split(" ").length, row6, fun:/Mode fun/.test(txt), als:/alsacien/i.test(txt), lv3:!!document.querySelector('[data-lv="3"]'),
             col:getComputedStyle(document.querySelector('[data-m="contree"]'),"::before").backgroundImage}})()""")
-        check('accroche : tous les jeux comme au cafe, plus de Camille', all(w in r['tag'] for w in ['Belote','contr','whist','barbu','tarot','sident','rami','huit','caf']) and 'Camille' not in r['tag'], r['tag'])
-        check('blackjack retire, echecs caches avant le niveau 5 : 2 lignes de 4', r['tiles'] == ['belote','contree','whist','barbu','tarot','president','cinqrois','huit'] and r['cols'] == 4, r)
+        check('accroche : tous les jeux comme au cafe, plus de Camille', all(w in r['tag'] for w in ['Belote','contr','manille','whist','barbu','tarot','sident','rami','huit','solitaire','caf']) and 'Camille' not in r['tag'], r['tag'])
+        check('blackjack retire, echecs caches avant le niveau 5 : 2 lignes de 5', r['tiles'] == ['belote','contree','manille','whist','barbu','tarot','president','cinqrois','huit','solitaire'] and r['cols'] == 5, r)
         check('mode fun a la place du mode alsacien', r['fun'] and not r['als'] and not r['lv3'], r)
         check('logos de jeux en couleur (contree rouge)', '255, 77, 94' in r['col'], r['col'])
         check('rangee de 6 icones (ligues, profil, amis, forum, alliance, VIP)', r['row6'] == 6, r)
@@ -287,6 +289,63 @@ async def main():
         r = await pg.evaluate('(()=>{const G=window.SC_CORE.G();return [G.mode,G.lvl,G.als]})()')
         check('ancien reglage blackjack -> belote, ancien niveau Fun -> mode fun', r == ['belote', 1, True], r)
         check('accueil sans erreur (14/12)', not pg._errs, pg._errs[:2]); await pg.close()
+        # 16b. lot du 14/12 : grand confort, belote 501, donne honnete, code d'acces, VIP annuel, profil, donne du jour, avis
+        pg = await page(b)
+        src = open(os.path.join(os.path.dirname(__file__), '..', 'index.html'), encoding='utf8').read()
+        check('code d\'acces complet plus jamais en clair dans le code (depot public)', 'CHAT2026' not in src and 'CHAT94AF' not in src)
+        await pg.evaluate('(()=>{window.__p=[];window.prompt=()=>"CHAT2026"})()')
+        for i in range(7): await pg.click('#modal .hlogo img')
+        await pg.wait_for_timeout(500)
+        check('ancien code CHAT2026 refuse', not await pg.evaluate('localStorage.getItem("ec_dev")==="1"'))
+        await pg.click('[data-gc="1"]'); await pg.wait_for_timeout(200)
+        check('mode grand confort : active et memorise', await pg.evaluate('document.body.classList.contains("comfort") && JSON.parse(localStorage.getItem("atout")).gc===1'))
+        await pg.click('[data-m="belote"]')
+        check('belote : choix 501 / 1000 points', await pg.locator('#btRow:visible [data-bt="501"]').count() == 1)
+        await pg.click('[data-bt="501"]'); await pg.click('#m_go'); await pg.wait_for_timeout(1500)
+        check('belote en 501 points', await pg.evaluate('window.SC_CORE.G().target') == 501)
+        check('bouton donne honnete sur la table', await pg.locator('#honB').count() == 1)
+        await pg.evaluate('document.querySelector("#honB").click()'); await pg.wait_for_timeout(300)
+        check('donne honnete : explication du melange au hasard', 'hasard' in (await pg.inner_text('#xlvl')).lower())
+        await pg.click('#xlvl [data-i="0"]')
+        r = await pg.evaluate('(()=>{const P=window.SC_CORE.P;const t=P.tokens,l=JSON.stringify(P.lg||{});window.SC_END(true,true);document.querySelectorAll("#xcel,#xxp,#xlvl").forEach(e=>e.remove());return [P.tokens-t, JSON.stringify(P.lg||{})===l]})()')
+        check('contre l\'ordinateur : ni jetons ni points de ligue (seulement l\'XP)', r == [0, True], r)
+        await pg.evaluate('window.SC_CORE.home()'); await pg.wait_for_timeout(300)
+        await pg.click('[data-gc="0"]')
+        await pg.click('#ec_vp'); await pg.wait_for_timeout(300)
+        vt = await pg.inner_text('#xsoc')
+        check('VIP annuel 19,99 € propose', '19,99' in vt and await pg.locator('#vp_year').count() == 1 and 'photos' not in vt.lower(), vt[:300])
+        await pg.click('#sc_x')
+        check('bouton donne du jour a l\'accueil', await pg.locator('#ec_daily').count() == 1 and 'donne du jour' in (await pg.inner_text('#ec_daily')).lower())
+        r = await pg.evaluate('window.EC_dailyInfo()')
+        check('donne du jour : un jeu du jour', r['mode'] in ['belote','solitaire','tarot','manille','contree','president','whist'], r)
+        await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.revAt=0;P.revN=0;P.revDone=0})()')
+        await pg.evaluate('window.EC_askReview("ligue")'); await pg.wait_for_timeout(200)
+        check('demande d\'avis apres une ligue franchie', await pg.locator('#rv_go').count() == 1)
+        await pg.click('#rv_no'); await pg.evaluate('window.EC_askReview("ligue")'); await pg.wait_for_timeout(200)
+        check('demande d\'avis : pas deux fois de suite', await pg.locator('#rv_go').count() == 0)
+        await pg.click('#m_prof'); await pg.wait_for_timeout(800)
+        check('profil : option pas de messages des non-amis + suppression du profil', await pg.locator('#ec_nost').count() == 1 and await pg.locator('#ec_del').count() == 1)
+        await pg.click('#ec_del'); await pg.wait_for_timeout(300)
+        check('suppression du profil : confirmation demandee', 'supprimer' in (await pg.inner_text('#xlvl')).lower())
+        await pg.click('#xlvl [data-i="0"]')
+        check('lot du 14/12 sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
+        # 16c. solitaire et manille
+        pg = await page(b)
+        await pg.click('[data-m="solitaire"]'); await pg.click('#m_go'); await pg.wait_for_timeout(800)
+        n = await pg.locator('#xg .xsol .xc').count()
+        for i in range(20):
+            await pg.click('#xstk'); w = pg.locator('#xwst')
+            if await w.count(): await w.click()
+        check('solitaire : 7 colonnes distribuees et jouables', n >= 28 and not pg._errs, (n, pg._errs[:2]))
+        await pg.click('#xun'); await pg.click('#xq'); await pg.wait_for_timeout(400)
+        await pg.click('[data-m="manille"]'); await pg.click('#m_go'); await pg.wait_for_timeout(800)
+        await pg.evaluate('(()=>{const G=window.SC_CORE.G();G.speed=0.03;G.autoPlay=true;if(G._autoWake){const w=G._autoWake;G._autoWake=null;w();}})()')
+        for i in range(70):
+            await pg.wait_for_timeout(1000)
+            if await pg.locator('#m_next').count(): await pg.click('#m_next')
+            if await pg.locator('#m_again').count(): break
+        r = await pg.evaluate('window.SC_CORE.G().scores')
+        check('manille : partie complete jusqu\'a 101', max(r) >= 101 and not pg._errs, (r, pg._errs[:2])); await pg.close()
         # 17. iPhone : les decors et les nouveaux fichiers sont bien dans l'appli
         sh = open(os.path.join(os.path.dirname(__file__), '..', 'ios-build.sh'), encoding='utf8').read()
         check('iPhone : decors et social.js copies dans l\'appli', 'cp -R bg www/bg' in sh and 'social.js' in sh and 'payments.js' in sh and 'privacy.html' in sh)
@@ -307,13 +366,13 @@ async def main():
         check('ligues : victoire 1 a 4 points, defaite -3 ou -1 selon l\'adversaire', r == [1, 2, 2, 3, 4, 2, -3, -3, -1, -1, -2], r)
         r = await pg.evaluate('''(()=>{const D=window.EC_lgDelta;return [D(true,2,false,0.05,"belote"),D(true,2,false,0.6,"belote"),D(false,2,false,-0.1,"belote"),D(false,2,false,-0.5,"belote"),D(true,2,false,0.2,"barbu"),D(true,2,false,0.9,"tarot"),D(false,2,false,-0.3,"whist"),D(false,2,false,-0.7,"president"),D(false,2,false,-1,"cinqrois")]})()''')
         check('ligues selon l\'ecart : victoire juste +1, belle victoire +4, defaite de peu -1, lourde -3', r == [1, 4, -1, -3, 2, 4, -1, -2, -3], r)
-        r = await pg.evaluate('''(()=>{const C=window.SC_CORE,G=C.G();G.mode="barbu";G.lvl=4;const P=C.P;P.lg={barbu:8};
+        r = await pg.evaluate('''(()=>{const C=window.SC_CORE,G=C.G();G.mode="barbu";G.lvl=4;const P=C.P;P.lg={barbu:8};const N=C.net();N.role="host";
           const a=window.SC_END(true,false).lg; const i1=window.EC_lgInfo("barbu");
           G.lvl=0; window.SC_END(false,false); const i2=window.EC_lgInfo("barbu");
-          P.lg.barbu=49; G.lvl=2; window.SC_END(true,false); const i3=window.EC_lgInfo("barbu"); const bel=window.EC_lgInfo("belote");
+          P.lg.barbu=49; G.lvl=2; window.SC_END(true,false); const i3=window.EC_lgInfo("barbu"); const bel=window.EC_lgInfo("belote");N.role="solo";
           document.querySelectorAll("#xcel,#xxp").forEach(e=>e.remove());
           return [a.up,i1.name,i1.step,i2.name,i2.step,i3.name,i3.world,i3.cls,bel.name]})()''')
-        check('ligues : Newbie -> Bronze, jamais de retour en arriere, mondial apres Diamant, propre a chaque jeu', r == [True, 'Bronze', 2, 'Bronze', 0, 'Mondial', 2, 'lgn lg5', 'Newbie'], r)
+        check('ligues : Newbie -> Bronze, jamais de retour en arriere, mondial apres Diamant, propre a chaque jeu', r == [True, 'Bronze', 0, 'Bronze', 0, 'Mondial', 1, 'lgn lg5', 'Newbie'], r)
         await pg.evaluate('window.SC_CORE.save()')
         await pg.close()
         pg = await page(b)
@@ -344,6 +403,8 @@ async def main():
         await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.freeDay=(window.EC_freeDay&&"");})()')
         await pg.evaluate('(()=>{window.EC_freeGame=()=>false})()')
         await pg.click('[data-m="belote"]'); await pg.click('#m_go'); await pg.wait_for_timeout(600)
+        check('contre l\'ordinateur : gratuit meme sans jetons (14/12)', await pg.locator('#m_p5').count() == 0 and await pg.evaluate('window.SC_CORE.P.tokens') == 0)
+        await pg.evaluate('window.SC_CORE.noTokens()'); await pg.wait_for_timeout(300)
         t = await pg.inner_text('#modal')
         check('plus de jetons : pas de bouton video, packs 5 / 10 / 20', await pg.locator('#m_vid').count() == 0 and 'vid' not in t.lower() and await pg.locator('#m_p5, #m_p10, #m_p20').count() == 3, t[:200])
         await pg.close()
@@ -356,7 +417,7 @@ async def main():
         check('ecran parrainage : mon code et le bouton d\'invitation', 'Testeur' in t and await pg.locator('#rf_share').count() == 1 and '5 parties en ligne' in t, t[:200])
         await pg.fill('#rf_code', 'Antoine'); await pg.click('#rf_ok'); await pg.wait_for_timeout(500)
         r = await pg.evaluate('[window.SC_CORE.P.netBonus, window.SC_CORE.P.refBy, window.EC_freeLeft("net"), window.EC_freeLeft("solo")]')
-        check('filleul : +5 parties en ligne (pas contre l\'ordinateur)', r[0] == 5 and r[1] == 'Antoine' and r[2] == 7 and r[3] == 4, r)
+        check('filleul : +5 parties en ligne (pas contre l\'ordinateur)', r[0] == 5 and r[1] == 'Antoine' and r[2] == 7 and r[3] >= 999, r)
         await pg.evaluate('(()=>{document.querySelectorAll("#xpop,.ec-pop").forEach(e=>e.remove())})()')
         await pg.evaluate('window.EC_refPoll()'); await pg.wait_for_timeout(400)
         check('parrain : +5 parties en ligne quand un filleul arrive', await pg.evaluate('window.SC_CORE.P.netBonus') == 10)

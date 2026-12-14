@@ -67,6 +67,8 @@
     cinqrois: ["Rami Royal", "Rami à 5 couleurs (avec la couronne 👑). À chaque manche, forme des suites ou des groupes de cartes identiques pour poser toute ta main. 11 manches, le moins de points gagne.", ["Garde les jokers pour finir tes combinaisons.", "Pose vite tes grosses cartes pour limiter les points.", "Regarde ce que les autres ramassent dans la défausse."]],
     huit: ["Huit américain", "52 cartes. Pose une carte de la même couleur ou de la même valeur que celle du dessus. Le 8 change la couleur. Le 2 fait piocher 2 cartes et le 4 en fait piocher 4 : on peut les enchaîner (2 sur 2, 4 sur 2…) et le total s'additionne. Le Valet fait sauter le suivant, l'As change le sens. Le premier sans carte gagne la manche ; partie en 100 points (le moins de points gagne).", ["Garde tes 8 pour te sortir d'un mauvais pas.", "Garde un 2 ou un 4 pour renvoyer la pioche au suivant.", "Choisis la couleur dont tu as le plus de cartes."]],
     echecs: ["Échecs", "Tu joues les blancs contre l'ordinateur. Touche une pièce puis la case où l'envoyer (les points verts montrent les coups possibles). Échec et mat = victoire. Roque, prise en passant et promotion en dame sont gérés.", ["Contrôle le centre avec tes pions et tes cavaliers.", "Roque tôt pour mettre ton roi à l'abri.", "Avant chaque coup, regarde ce que menace l'adversaire."]],
+    manille: ["Manille", "Le jeu du Sud-Ouest ! 2 équipes de 2, 32 cartes, 8 cartes chacun. La dernière carte du donneur, retournée, donne l'atout. Ordre des cartes : 10 (la manille) > As (le manillon) > Roi > Dame > Valet > 9 > 8 > 7. Points : 10 = 5, As = 4, Roi = 3, Dame = 2, Valet = 1 (60 en tout). Il faut fournir la couleur et monter sur l'adversaire si on peut ; sans la couleur, on coupe (et on surcoupe) sauf si ton partenaire est maître. L'équipe qui fait plus de 30 marque la différence (36 points = 6). Tous les plis = points doublés. Partie en 101.", ["Joue tes manilles (10) tôt : elles sont maîtresses.", "Quand ton partenaire tient le pli, charge-le avec tes gros points.", "Garde un petit atout pour couper les manilles adverses."]],
+    solitaire: ["Solitaire", "Range les 52 cartes sur les 4 piles en haut à droite, de l'As au Roi, couleur par couleur. Dans les colonnes, pose une carte sur une carte de couleur opposée et juste au-dessus (un 6 rouge sur un 7 noir). Seul un Roi va sur une colonne vide. Touche la pioche pour retourner une carte.", ["Touche une carte : elle va toute seule à la meilleure place.", "Libère d'abord les cartes cachées des grandes colonnes.", "Garde une colonne vide pour un Roi.", "↶ Annuler permet de revenir en arrière autant que tu veux."]],
     blackjack: ["Blackjack", "Joue de 1 à 7 mains : choisis un jeton puis touche les cases pour miser. Approche-toi de 21 sans dépasser. Figures = 10, As = 1 ou 11. Le croupier tire jusqu'à 16 et reste à 17. Blackjack (As + figure) payé 3 pour 2. Tu peux tirer, rester, doubler, séparer une paire ou abandonner (tu récupères la moitié de ta mise).", ["Reste à partir de 17.", "Sépare toujours les As et les 8.", "« Mise identique » relance la même donne en un clic."]]
   };
   window.SC_rulesData = (mode) => { const R = RULES[mode]; return R ? { t: R[0], r: R[1], tips: R[2] } : null; };
@@ -96,6 +98,12 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
 #xg .xbub{text-align:center;font-size:13px;min-height:18px;color:#bfe3ff;font-style:italic}
 #xg .xc{position:relative;display:inline-block;width:var(--w,54px);height:calc(var(--w,54px)*1.42);border-radius:8px;background:#fffdf7;color:#1b2333;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.35);flex:0 0 auto}
 #xg .xc.r{color:#e0414b}
+#xg .xslot{background:rgba(255,255,255,.08)!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)!important;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-size:calc(var(--w,54px)*.45)}
+#xg .xcol{position:relative;flex:0 0 auto}
+#xg .xarea.solx{background:linear-gradient(rgba(10,50,28,.55),rgba(6,30,16,.7));border:1.5px solid rgba(232,198,106,.55);border-radius:18px;padding:10px 6px;box-shadow:inset 0 0 30px rgba(0,0,0,.45);margin-bottom:8px}
+#xg .xmsg,#xg .xlab,#xg .xbub{text-shadow:0 1px 3px rgba(0,0,0,.9)}
+#xg .xpos{position:absolute;left:0}
+#xg .xsol .xc,#xg .xsolt .xc{cursor:pointer}
 #xg .xc .xi{position:absolute;left:5px;top:3px;font-size:calc(var(--w,54px)*.3);line-height:1;text-align:center}
 #xg .xc .xi span{display:block;font-size:.85em}
 #xg .xc .xb{position:absolute;right:5px;bottom:3px;font-size:calc(var(--w,54px)*.42)}
@@ -607,9 +615,111 @@ ${spots}</svg>`;
     render();
   }
 
+  /* ================= SOLITAIRE (Klondike, tirage 1 carte) — 14/12 ================= */
+  const RV = { A: 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8, "9": 9, "10": 10, J: 11, Q: 12, K: 13 };
+  window.EC_solRng = null; /* graine de la Donne du jour (sinon hasard sécurisé) */
+  function startSolitaire() {
+    const run = ++RUN; const A = shell("Solitaire"); A.classList.add("solx");
+    const daily = !!window.EC_solRng;
+    const rng = window.EC_solRng || (() => { const b = new Uint32Array(1); try { crypto.getRandomValues(b); return b[0] / 4294967296; } catch (e) { return Math.random(); } });
+    window.EC_solRng = null;
+    const d = []; for (const s of SUITS) for (const r of RANKS) d.push({ s, r });
+    for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+    let S = { tab: [], stock: [], waste: [], fnd: { S: [], H: [], D: [], C: [] }, moves: 0 };
+    for (let k = 0; k < 7; k++) S.tab.push(d.splice(0, k + 1).map((c, i) => ({ c, up: i === k })));
+    S.stock = d.map((c) => ({ c, up: false }));
+    const t0 = Date.now(); let undo = [], done = false, msg = "Touche une carte : elle va toute seule à la bonne place ✨";
+    const snap = () => JSON.stringify(S);
+    const push = () => { undo.push(snap()); if (undo.length > 200) undo.shift(); };
+    const isRed = (c) => red(c.s);
+    const canTab = (c, col) => { const t = S.tab[col]; if (!t.length) return c.r === "K"; const top = t[t.length - 1]; return top.up && isRed(top.c) !== isRed(c) && RV[top.c.r] === RV[c.r] + 1; };
+    const canF = (c) => { const f = S.fnd[c.s]; return f.length ? RV[f[f.length - 1].r] === RV[c.r] - 1 : c.r === "A"; };
+    const flip = () => S.tab.forEach((t) => { if (t.length && !t[t.length - 1].up) t[t.length - 1].up = true; });
+    const nF = () => SUITS.reduce((a, s) => a + S.fnd[s].length, 0);
+    window.EC_solScore = () => nF() * 10 + (nF() === 52 ? Math.max(0, 900 - Math.round((Date.now() - t0) / 1000)) : 0);
+    function bestTab(c, from, kingSeq) {
+      const cols = [0, 1, 2, 3, 4, 5, 6].filter((k) => k !== from && canTab(c, k));
+      if (!cols.length) return -1;
+      const ne = cols.filter((k) => S.tab[k].length); if (ne.length) return ne[0];
+      return kingSeq ? cols[0] : -1;
+    }
+    function tapTab(col, i) {
+      const t = S.tab[col]; const x = t[i]; if (!x || !x.up) return false;
+      if (i === t.length - 1 && canF(x.c)) { push(); S.fnd[x.c.s].push(t.pop().c); return true; }
+      const whole = i === 0; const k = bestTab(x.c, col, !(x.c.r === "K" && whole));
+      if (k < 0) return false;
+      push(); S.tab[k].push(...t.splice(i)); return true;
+    }
+    function tapWaste() {
+      const x = S.waste[S.waste.length - 1]; if (!x) return false;
+      if (canF(x.c)) { push(); S.fnd[x.c.s].push(S.waste.pop().c); return true; }
+      const k = bestTab(x.c, -1, true); if (k < 0) return false;
+      push(); S.tab[k].push({ c: S.waste.pop().c, up: true }); return true;
+    }
+    function tapFnd(s) {
+      const f = S.fnd[s]; const c = f[f.length - 1]; if (!c) return false;
+      const k = bestTab(c, -1, true); if (k < 0) return false;
+      push(); S.tab[k].push({ c: f.pop(), up: true }); return true;
+    }
+    function tapStock() {
+      push();
+      if (S.stock.length) { const x = S.stock.pop(); x.up = true; S.waste.push(x); }
+      else if (S.waste.length) { S.stock = S.waste.reverse().map((x) => ({ c: x.c, up: false })); S.waste = []; }
+      else { undo.pop(); return false; }
+      return true;
+    }
+    const canAuto = () => !S.stock.length && !S.waste.length && S.tab.every((t) => t.every((x) => x.up));
+    async function autoFinish() {
+      while (run === RUN && nF() < 52) {
+        let moved = false;
+        for (let k = 0; k < 7 && !moved; k++) { const t = S.tab[k]; if (t.length && canF(t[t.length - 1].c)) { S.fnd[t[t.length - 1].c.s].push(t.pop().c); moved = true; } }
+        if (!moved) break; render(); await wait(90);
+      }
+      check();
+    }
+    function check() {
+      if (done || nF() < 52) return;
+      done = true; const sec = Math.round((Date.now() - t0) / 1000);
+      if (daily) STATS = () => {};
+      msg = `Bravo ! Réussi en ${Math.floor(sec / 60)} min ${sec % 60} s 🏆`; render();
+      setTimeout(() => { if (run === RUN) { STATS(true); dlg(`<h2>Solitaire réussi ! 🏆</h2><p>${S.moves} coups · ${Math.floor(sec / 60)} min ${sec % 60} s</p>`, daily ? [["Voir mon score", () => root.querySelector("#xq").click()]] : [["Menu", () => root.querySelector("#xq").click()], ["Nouvelle donne", () => startSolitaire()]]); } }, 900);
+    }
+    function act(ok, el) {
+      if (ok) { S.moves++; flip(); msg = ""; render(); check(); }
+      else { msg = "Pas de place pour cette carte pour l'instant"; render(); }
+    }
+    function render() {
+      if (run !== RUN) return;
+      const W = Math.min(innerWidth, 520) - 16, cw = Math.max(36, Math.min(78, Math.floor((W - 6 * 5) / 7)));
+      const H = Math.max(260, innerHeight - 250);
+      const maxLen = Math.max(...S.tab.map((t) => t.length), 1);
+      const ch = Math.round(cw * 1.42), upO = Math.max(14, Math.min(Math.round(cw * 0.6), Math.floor((H - ch) / Math.max(1, maxLen - 1)))), dnO = Math.max(6, Math.round(upO * 0.35));
+      const st = `--w:${cw}px`;
+      const fnd = SUITS.map((s) => { const f = S.fnd[s]; return f.length ? card(f[f.length - 1], "", `data-f="${s}" style="${st}"`) : `<div class="xc xslot" data-f="${s}" style="${st}"><span>${SYM[s]}</span></div>`; }).join("");
+      const wtop = S.waste[S.waste.length - 1];
+      const cols = S.tab.map((t, k) => { let y = 0; return `<div class="xcol" style="width:${cw}px;height:${H}px">${t.length ? t.map((x, i) => { const h = `<div class="xpos" style="top:${y}px">${x.up ? card(x.c, "", `data-t="${k}" data-i="${i}" style="${st}"`) : back(`" style="${st}`)}</div>`; y += x.up ? upO : dnO; return h; }).join("") : `<div class="xc xslot" data-t="${k}" data-i="0" style="${st}"><span>R</span></div>`}</div>`; }).join("");
+      A.innerHTML = `<div class="xrow xsolt" style="justify-content:space-between;width:100%;gap:4px">
+        <div style="display:flex;gap:5px">${S.stock.length ? `<div id="xstk">${back(`" style="${st}`)}</div>` : `<div class="xc xslot" id="xstk" style="${st}"><span>↺</span></div>`}${wtop ? card(wtop.c, "", `id="xwst" style="${st}"`) : `<div class="xc xslot" style="${st}"></div>`}</div>
+        <div style="display:flex;gap:5px">${fnd}</div></div>
+        <div class="xrow xsol" style="flex-wrap:nowrap;align-items:flex-start;gap:5px">${cols}</div>
+        <div class="xmsg">${msg}</div>
+        <div class="xrow"><button class="xbtn" id="xun" ${undo.length ? "" : "disabled"}>↶ Annuler</button>${canAuto() && nF() < 52 ? `<button class="xbtn main" id="xauto">⚡ Terminer</button>` : ""}${daily ? "" : `<button class="xbtn" id="xnew">Nouvelle donne</button>`}</div>
+        <div class="xlab">${nF()} / 52 cartes rangées · ${S.moves} coups</div>`;
+      const on = (sel, f) => A.querySelectorAll(sel).forEach((e) => e.onclick = (ev) => { ev.stopPropagation(); if (!done) f(e); });
+      on("#xstk", () => act(tapStock()));
+      on("#xwst", () => act(tapWaste()));
+      on("[data-f]", (e) => act(tapFnd(e.dataset.f)));
+      on("[data-t]", (e) => { if (e.classList.contains("xslot")) return; act(tapTab(+e.dataset.t, +e.dataset.i)); });
+      on("#xun", () => { if (undo.length) { S = JSON.parse(undo.pop()); msg = ""; render(); } });
+      on("#xauto", () => autoFinish());
+      on("#xnew", () => dlg("<p>Abandonner cette donne et en commencer une nouvelle ?</p>", [["Non", () => {}], ["Oui", () => startSolitaire()]]));
+    }
+    render();
+  }
+
   window.SCX = {
-    modes: ["huit", "blackjack", "echecs"],
-    start(mode, lvl, exit, stats) { NAMES[2] = CATON() ? "Le Chat" : "Camille"; curMode = mode; LVL = lvl; EXIT = exit || (() => {}); STATS = stats || (() => {}); (mode === "huit" ? startHuit : mode === "echecs" ? startChess : startBJ)(); }
+    modes: ["huit", "blackjack", "echecs", "solitaire"],
+    start(mode, lvl, exit, stats) { NAMES[2] = CATON() ? "Le Chat" : "Camille"; curMode = mode; LVL = lvl; EXIT = exit || (() => {}); STATS = stats || (() => {}); (mode === "huit" ? startHuit : mode === "echecs" ? startChess : mode === "solitaire" ? startSolitaire : startBJ)(); }
   };
 })();
 
@@ -822,9 +932,11 @@ ${spots}</svg>`;
     const floor = floorXp(Math.max(P.lvlMax || 0, before));
     if (P.xp + xp < floor) xp = floor - P.xp;
     P.xp += xp;
-    let tok = win ? (team ? 18 : 20) : 0, vipBase = 0;
+    const N0 = core.net ? core.net() : null, online = !!(N0 && N0.role !== "solo");
+    /* 14/12 : contre l'ordinateur c'est gratuit et illimité, donc pas de jetons ni de ligue (seulement l'XP) */
+    let tok = win && online ? (team ? 18 : 20) : 0, vipBase = 0;
     if (tok && window.EC_isVIP && window.EC_isVIP()) { vipBase = tok; tok = Math.round(tok * 1.5); }
-    const vipTok = tok, rocket = win && Math.random() < 0.1;
+    const vipTok = tok, rocket = win && online && Math.random() < 0.1;
     if (rocket) tok += 10;
     P.tokens += tok;
     P.lvlMax = Math.max(P.lvlMax || 0, core.level().i);
@@ -832,12 +944,13 @@ ${spots}</svg>`;
     core.save();
     const L1 = core.level(), to = L1.i > before ? 100 : Math.round(L1.x / L1.need * 100);
     celebrate(win, tok, rocket, { xp, from, to, vipBase, vipTok, lg });
+    if (lg && lg.up) setTimeout(() => window.EC_askReview && window.EC_askReview("ligue"), 6500);
     return { xp, tok, rocket, lg };
   };
   /* ---------- ligues par jeu : Newbie → Bronze → Argent → Or → Diamant (10 étapes chacune) → classement mondial ---------- */
   const LGN = ["Newbie", "Bronze", "Argent", "Or", "Diamant", "Mondial"];
   const LGI = ["🐣", "🥉", "🥈", "🥇", "💎", "🌍"];
-  const LGMODES = ["belote", "contree", "whist", "barbu", "tarot", "president", "cinqrois", "huit", "echecs"];
+  const LGMODES = ["belote", "contree", "manille", "whist", "barbu", "tarot", "president", "cinqrois"]; /* jeux jouables en ligne */
   const lgIdx = (pts) => Math.min(5, Math.floor((pts || 0) / 10));
   /* points gagnés / perdus selon l'écart de score en fin de partie (G.lastMargin, de −1 à +1) :
      victoire juste = +1 … belle victoire = +4 ; défaite de peu = −1 … lourde défaite = −3.
@@ -861,6 +974,7 @@ ${spots}</svg>`;
     const core = C(); if (!core) return null;
     const G = core.G(), N = core.net ? core.net() : null, mode = G.mode;
     if (!LGMODES.includes(mode)) return null;
+    if (!(N && N.role !== "solo")) return null; /* 14/12 (Antoine) : ligues et classement mondial seulement contre des humains */
     const P = core.P; P.lg = P.lg || {};
     const before = P.lg[mode] || 0, i0 = lgIdx(before);
     const d = lgDelta(!!win, G.lvl, !!(N && N.role !== "solo"), G.lastMargin, mode); G.lastMargin = null;
@@ -945,6 +1059,7 @@ ${spots}</svg>`;
       const C = core(); const G = C.G(), N = C.net ? C.net() : null;
       await sync(false);
       const online = !!(N && N.role !== "solo");
+      if (!online) return; /* 14/12 : classement seulement contre des humains */
       me = await rpc("report_result", { p_win: !!win, p_online: online, p_opp: me ? me.rating : 1000, p_lvl: G.lvl === 3 ? 1 : Math.min(2, G.lvl) });
       LS("ec_me", me);
     } catch (e) {}
@@ -1082,7 +1197,7 @@ ${spots}</svg>`;
     el.innerHTML = `<div class="lv"><img src="icon-512.png" alt=""><div class="st">⭐</div><h2>Bravo !</h2><p class="big">Niveau ${n}</p><p>Le chat est fier de toi, continue comme ça 😺</p>${gains.length ? `<div class="gn">${gains.map((g) => `<div>🎁 ${g}</div>`).join("")}</div>` : ""}${dec ? `<img class="th" src="bg/t_${dec[0]}.jpg" alt="">` : ""}<div class="rw">${dec ? `<button class="b m" id="lv_try">Essayer ce décor</button>` : ""}<button class="b" id="lv_ok">Super !</button></div></div>`;
     document.body.appendChild(el);
     const done = () => el.remove();
-    el.querySelector("#lv_ok").onclick = done;
+    el.querySelector("#lv_ok").onclick = () => { done(); if (n >= 3) setTimeout(() => window.EC_askReview && window.EC_askReview("niveau"), 600); };
     const tr = el.querySelector("#lv_try"); if (tr) tr.onclick = () => { C.setTheme(dec[0]); done(); };
   }
   const lvCss = document.createElement("style");
@@ -1146,4 +1261,19 @@ ${spots}</svg>`;
   }
   setTimeout(() => { try { const C = core(); if (C && C.P.aiNames && lvlN() >= 10) C.setBots(C.P.aiNames); if (C && !C.P.name) welcomeUI(); else sync(false); } catch (e) {} }, 1500);
   window.EC_levelUp = levelUp;
+  /* 14/12 : demande d'avis sur le store au bon moment (ligue franchie, niveau 3 et plus), 3 fois maximum, espacées de 4 mois */
+  const APPLE_ID = "6845738435";
+  function askReview(why) {
+    const C = core(); if (!C) return; const P = C.P;
+    if (P.revDone || (P.revN || 0) >= 3 || Date.now() - (P.revAt || 0) < 120 * 864e5 || document.getElementById("xlvl")) return;
+    P.revAt = Date.now(); P.revN = (P.revN || 0) + 1; C.save();
+    const ios = (() => { try { return window.Capacitor && window.Capacitor.getPlatform() === "ios"; } catch (e) { return false; } })();
+    const url = ios ? (APPLE_ID ? "https://apps.apple.com/app/id" + APPLE_ID + "?action=write-review" : "https://apps.apple.com/fr/search?term=EasyCards") : "https://play.google.com/store/apps/details?id=fr.cartes.simples&showAllReviews=true";
+    const el = document.createElement("div"); el.id = "xlvl";
+    el.innerHTML = `<div class="lv"><img src="icon-512.png" alt=""><h2>${why === "ligue" ? "Nouvelle ligue ! 🏆" : "Bravo, tu progresses ! ⭐"}</h2><p>Tu as l'air de te régaler 😺 Une petite note sur ${ios ? "l'App Store" : "Google Play"}, ça aide énormément EasyCards à se faire connaître.</p><div class="rw"><button class="b m" id="rv_go">⭐ Noter EasyCards</button><button class="b" id="rv_no">Plus tard</button></div></div>`;
+    document.body.appendChild(el);
+    el.querySelector("#rv_no").onclick = () => el.remove();
+    el.querySelector("#rv_go").onclick = () => { P.revDone = 1; C.save(); el.remove(); try { window.open(url, "_blank"); } catch (e) { location.href = url; } };
+  }
+  window.EC_askReview = askReview;
 })();
