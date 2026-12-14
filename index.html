@@ -207,6 +207,57 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
 .opt [data-m=blackjack]::before{content:"BJ";font-weight:800;font-size:13px}
 .opt [data-m=echecs]::before{content:"\265E";font-size:22px}
 #show{border:1.5px solid transparent;background:linear-gradient(rgba(24,58,106,.94),rgba(24,58,106,.94)) padding-box,var(--goldgrad) border-box;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+/* ===== 14/12 : accueil façon maquette (bulle du chat, tuiles de jeux colorées, JOUER doré) ===== */
+.box.home{background:linear-gradient(rgba(6,9,14,.78),rgba(2,4,8,.86)) padding-box,var(--goldgrad) border-box!important;padding:16px 14px 14px;max-width:420px}
+.box.home .hlogo{width:92px;height:92px;margin:2px auto 4px;border-radius:50%;padding:5px;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.35),rgba(255,255,255,.06) 60%);box-shadow:0 0 0 2px rgba(243,210,122,.75),0 0 26px rgba(243,210,122,.45),inset 0 2px 6px rgba(255,255,255,.35)}
+.box.home .hlogo img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.box.home .htitle{text-align:center;font-size:30px;font-weight:800;margin:0 0 8px;letter-spacing:.01em;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.box.home .hglass{border-radius:16px;padding:9px 12px;margin:0 0 10px;background:linear-gradient(rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(243,210,122,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 16px rgba(0,0,0,.35)}
+.box.home .htag{text-align:center;font-size:13.5px;line-height:1.4;font-weight:600;color:#f6ecd4}
+.box.home .hlv .lvl{margin:0 0 6px}
+.box.home .gtiles{grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.box.home .gtiles .btn{--tc:#e8c66a;--tc2:#8a5d16;min-height:0!important;aspect-ratio:1/1.08;padding:42% 2px 6px!important;border-radius:16px!important;font-size:12px;
+ background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--tc) 22%,transparent),transparent 70%) padding-box,linear-gradient(rgba(14,18,26,.92),rgba(6,8,12,.95)) padding-box,linear-gradient(150deg,var(--tc),var(--tc2)) border-box!important;
+ box-shadow:0 0 10px color-mix(in srgb,var(--tc) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.18)!important}
+.box.home .gtiles .btn small{display:none}
+.box.home .gtiles .btn span{font-size:12.5px;font-weight:800;white-space:nowrap}
+.box.home .gtiles .btn::before{top:9%;width:auto;height:auto;background:none!important;box-shadow:none!important;border-radius:0;font-size:34px;line-height:1;font-weight:800;
+ color:var(--tc)!important;background:linear-gradient(180deg,#fff 0%,var(--tc) 45%,var(--tc2) 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 2px rgba(0,0,0,.7)) drop-shadow(0 0 6px color-mix(in srgb,var(--tc) 55%,transparent))}
+.box.home .gtiles .btn.sel{box-shadow:0 0 0 2px #f3d27a,0 0 18px rgba(243,210,122,.75),inset 0 1px 0 rgba(255,255,255,.25)!important;transform:translateY(-1px)}
+.box.home .gtiles [data-m=belote]{--tc:#ffd75e;--tc2:#a8701c}
+.box.home .gtiles [data-m=contree]{--tc:#ff4d5e;--tc2:#8f1420}
+.box.home .gtiles [data-m=whist]{--tc:#ff9a3c;--tc2:#a44a0c}
+.box.home .gtiles [data-m=barbu]{--tc:#4fd67a;--tc2:#16703a}
+.box.home .gtiles [data-m=tarot]{--tc:#b98aff;--tc2:#5b2ea6}
+.box.home .gtiles [data-m=president]{--tc:#5fb0ff;--tc2:#1d4f9c}
+.box.home .gtiles [data-m=cinqrois]{--tc:#ff6fc8;--tc2:#9c1f74}
+.box.home .gtiles [data-m=huit]{--tc:#ff7f6a;--tc2:#a3321f}
+.box.home .gtiles [data-m=echecs]{--tc:#e6ecf5;--tc2:#7d8899}
+.box.home .gtiles [data-m=blackjack]{--tc:#3fd6c8;--tc2:#137067}
+.box.home .gtiles [data-m=tarot]::before{font-size:28px}
+.box.home .gtiles [data-m=cinqrois]::before{content:"♚\FE0E"}
+.box.home .gtiles [data-m=huit]::before{font-size:32px}
+.box.home .hset{padding:8px 10px}
+.box.home .hset p{font-size:13px}
+.box.home .hset .row{gap:5px;margin-bottom:6px}
+.box.home .hset .row:last-child{margin-bottom:0}
+.box.home .hset .seg .btn,.box.home .hset .tg .btn{min-height:32px;padding:4px 8px;font-size:13px;border-radius:999px!important}
+.box.home .hset .tg .btn{flex:0 0 auto;min-width:52px}
+.box.home .hplay{display:flex;align-items:center;justify-content:center;gap:14px;min-height:58px;font-size:26px;border-radius:18px!important;margin-top:2px;letter-spacing:.08em}
+.box.home .hplay i{font-style:normal;font-size:18px;opacity:.75}
+.box.home .hplay b{font-weight:900}
+.box.home .hpair{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.box.home .hpair .btn{min-height:46px;font-size:13px;padding:6px}
+.box.home .hrow6{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px}
+.box.home .hrow6 .btn{min-height:62px!important;padding:5px 1px!important;font-size:10.5px!important;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;border-radius:14px!important}
+.box.home .hrow6 .btn b{font-size:21px}
+.box.home .ec-crown{border-radius:13px;background:linear-gradient(rgba(14,18,26,.95),rgba(6,8,12,.95)) padding-box,var(--goldgrad) border-box!important;border:1.5px solid transparent!important;font-size:22px;line-height:40px;animation:none;box-shadow:0 4px 12px rgba(0,0,0,.5),0 0 10px rgba(243,210,122,.35)!important}
+.box.home .ec-cat{background:linear-gradient(135deg,#0d5c5a,#17908a)!important;border-color:transparent!important}
+.box.home .ec-cat.done{background:rgba(255,255,255,.08)!important}
+/* table : tapis vert et rebord bois sous la main (maquette 14/12) */
+#hand:not(:empty)::before{content:"";position:absolute;left:-6px;right:-6px;top:22%;bottom:-40vh;z-index:-1;pointer-events:none;border-top:7px solid #6b3f1d;border-radius:28px 28px 0 0;
+ background:radial-gradient(ellipse at 50% 0%,#2f7d45,#1b5a30 55%,#103d20);box-shadow:0 -2px 0 #a8743f,0 -9px 0 #3e220d,0 -14px 22px rgba(0,0,0,.55),inset 0 8px 14px rgba(0,0,0,.45)}
+#hand{isolation:isolate}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 </style>
@@ -242,7 +293,7 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
   <div id="modal"></div>
 </div>
 <script>window.EC_DECORS=[["foret","For\u00eat enchant\u00e9e",1],["night","Nuit \u00e9toil\u00e9e",1],["noel","No\u00ebl (offert pour les f\u00eates)",Date.now()<Date.UTC(2027,0,7)?1:11],["couchant","Coucher de soleil",5],["plage","Plage de jour",6],["prairie","Prairie printani\u00e8re",7],["montagne","Montagnes et lac",8],["automne","Automne",10],["western","Western",12],["ville","Ville de nuit",13],["espace","Espace \u00e9toil\u00e9",14],["galaxie","La galaxie",15]];</script>
-<script>(function(){var V="2026.12.13h",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>(function(){var V="2026.12.14a",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -2982,6 +3033,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     $("#trick").innerHTML = "";
     renderBacks2();
     panel2("");
+    if (!gameKeys2().includes(G2.mode)) G2.mode = "belote";
     const sel = { mode: G2.mode, speed: G2.speed, lvl: G2.lvl, als: G2.als ? 1 : 0, timer: G2.timer ? 1 : 0, np: Object.assign({}, G2.np), theme: G2.theme, snd: G2.snd === false ? 0 : 1 };
     let bonusMsg = "";
     if (UNLIMITED && P.tokens < 99999) { P.tokens = 99999; saveP2(); }
@@ -2992,29 +3044,30 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       bonusMsg = P.games ? '<p style="color:#e0602f;font-weight:600;margin-top:0">Bonus du jour : +30 jetons offerts ! \u{1FA99}</p>' : '<p style="color:#e0602f;font-weight:600;margin-top:0">Bienvenue ! 100 jetons offerts pour commencer \u{1FA99}</p>';
     }
     const hero = [{ s: "S", r: "J" }, { s: "H", r: "9" }, { s: "D", r: "A" }, { s: "C", r: "10" }].map((c, i) => cardHTML2(c, "", `left:calc(50% - 35px + ${(i - 1.5) * 42}px);transform:rotate(${(i - 1.5) * 9}deg) translateY(${Math.abs(i - 1.5) * 8}px)`)).join("");
-    modal2(`<div style="text-align:center;margin:4px 0 6px"><img src="icon-192.png" alt="EasyCards" style="width:112px;height:112px;border-radius:24px;box-shadow:0 6px 18px rgba(0,0,0,.25)"></div><h2 style="text-align:center">EasyCards</h2><p>Belote, contr\xE9e, whist, barbu, tarot, pr\xE9sident, Rami Royal, huit am\xE9ricain, blackjack et \xE9checs, comme au caf\xE9. \xC0 la belote et \xE0 la contr\xE9e, tu fais \xE9quipe avec Camille contre Sarah et Lucas.</p>
+    modal2(`<div class="hlogo"><img src="icon-192.png" alt="EasyCards"></div><h2 class="htitle">EasyCards</h2><p class="hglass htag">Belote, contr\xE9e, whist, barbu, tarot, pr\xE9sident, rami et huit am\xE9ricain\u2026 comme au caf\xE9 \u2615</p>
   ${(() => {
       const L = level2();
-      return `<div class="lvl"><span><b>${L.name}</b> \xB7 <span id="m_lvls" style="text-decoration:underline;cursor:pointer">bonus</span></span><span>${P.wins} victoire${P.wins > 1 ? "s" : ""} / ${P.games} partie${P.games > 1 ? "s" : ""}</span></div><div class="bar"><b style="width:${Math.round(L.x / L.need * 100)}%"></b></div>`;
+      return `<div class="hglass hlv"><div class="lvl"><span><b>${L.name}</b> \xB7 <span id="m_lvls" style="text-decoration:underline;cursor:pointer">bonus</span></span><span>${P.wins} victoire${P.wins > 1 ? "s" : ""} / ${P.games} partie${P.games > 1 ? "s" : ""}</span></div><div class="bar"><b style="width:${Math.round(L.x / L.need * 100)}%"></b></div></div>`;
     })()}
   ${bonusMsg}
-  <div class="opt">${Object.keys(MODES).map((k) => `<button class="btn" data-m="${k}"><span>${MODES[k].n}</span><small>${MODES[k].d}</small></button>`).join("")}</div>
+  <div class="opt gtiles">${gameKeys2().map((k) => `<button class="btn" data-m="${k}"><span>${MODES[k].n.replace(" am\xE9ricain", "")}</span><small>${MODES[k].d}</small></button>`).join("")}</div>
+  <div class="hglass hset">
   <div class="row" id="npRow" style="align-items:center"></div>
-  <p style="margin:4px 0 4px;font-weight:600">Niveau de l'IA \u{1F916}</p><div class="row"><button class="btn" data-lv="0">Facile</button><button class="btn" data-lv="1">Moyen</button><button class="btn" data-lv="2">Expert</button><button class="btn" data-lv="3">Fun \u{1F60F}</button><button class="btn" data-lv="4">Chat \u{1F63C}</button></div>
-  <p id="lvDesc" style="font-size:12px;margin:-2px 0 10px;opacity:.75"></p>
-  <div class="row" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Chrono 10 s \u23F1\uFE0F</span><button class="btn" data-ti="1" style="flex:0 0 76px">Oui</button><button class="btn" data-ti="0" style="flex:0 0 76px">Non</button></div>
-  <div class="row" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Mode alsacien \u{1F968}</span><button class="btn" data-al="1" style="flex:0 0 76px">Oui</button><button class="btn" data-al="0" style="flex:0 0 76px">Non</button></div>
-  
-  <div class="row" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Sons \u{1F50A}</span><button class="btn" data-sn="1" style="flex:0 0 76px">Oui</button><button class="btn" data-sn="0" style="flex:0 0 76px">Non</button></div>
-  <div class="row"><button class="btn" data-sp="1.4">Tranquille</button><button class="btn" data-sp="1">Normal</button><button class="btn" data-sp=".6">Rapide</button></div>
-  <button class="btn main" id="m_go" style="width:100%">Jouer</button>
-  <button class="btn" id="m_rules" style="width:100%;margin-top:8px">R\xE8gles et astuces \u{1F4D6}</button>
-  <button class="btn" id="m_friends" style="width:100%;margin-top:8px">Jouer en ligne ou entre amis \u{1F465}</button>
-  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="m_rank" style="flex:1.4">\u{1F3C6} Ligues & tournoi</button><button class="btn" id="m_prof" style="flex:1">\u{1F464} Profil</button></div>
+  <p style="margin:2px 0 4px;font-weight:600">Niveau de l'IA \u{1F916}</p><div class="row seg"><button class="btn" data-lv="0">Facile</button><button class="btn" data-lv="1">Moyen</button><button class="btn" data-lv="2">Expert</button><button class="btn" data-lv="4">Chat \u{1F63C}</button></div>
+  <p id="lvDesc" style="font-size:12px;margin:-2px 0 8px;opacity:.75"></p>
+  <div class="row tg" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Chrono 10 s \u23F1\uFE0F</span><button class="btn" data-ti="1">Oui</button><button class="btn" data-ti="0">Non</button></div>
+  <div class="row tg" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Mode fun \u{1F604}</span><button class="btn" data-al="1">Oui</button><button class="btn" data-al="0">Non</button></div>
+  <div class="row tg" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Sons \u{1F50A}</span><button class="btn" data-sn="1">Oui</button><button class="btn" data-sn="0">Non</button></div>
+  <div class="row seg"><button class="btn" data-sp="1.4">Tranquille</button><button class="btn" data-sp="1">Normal</button><button class="btn" data-sp=".6">Rapide</button></div>
+  </div>
+  <button class="btn main hplay" id="m_go" style="width:100%"><i>\u2660\uFE0E \u2666\uFE0E</i><b>JOUER</b><i>\u2665\uFE0E \u2663\uFE0E</i></button>
+  <div class="hpair"><button class="btn" id="m_rules">R\xE8gles et astuces \u{1F4D6}</button><button class="btn" id="m_friends">Jouer en ligne ou entre amis \u{1F465}</button></div>
+  <div class="hrow6"><button class="btn" id="m_rank"><b>\u{1F3C6}</b>Ligues & tournoi</button><button class="btn" id="m_prof"><b>\u{1F464}</b>Profil</button></div>
   <button class="btn" id="m_idea" style="width:100%;margin-top:8px">Bo\xEEte \xE0 id\xE9es \u{1F4A1}</button>
   <ul class="perks" style="margin-top:12px"><li>Aucune pub pendant les parties</li><li>100 jetons pour commencer, 30 offerts chaque jour</li><li>Une partie = 10 jetons, une victoire en rapporte 20</li><li>Cartes distribu\xE9es au hasard, sans triche</li></ul>
   `);
     const B = $("#modal");
+    { const bx = B.querySelector(".box"); if (bx) bx.classList.add("home"); }
     const upd = () => {
       B.querySelectorAll("[data-m]").forEach((b) => b.classList.toggle("sel", b.dataset.m === sel.mode));
       B.querySelectorAll("[data-sp]").forEach((b) => b.classList.toggle("sel", +b.dataset.sp === sel.speed));
@@ -3160,9 +3213,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     president: { n: "Pr\xE9sident", d: "2 jokers \xB7 squeeze \xB7 en 100 points" },
     cinqrois: { n: "Rami Royal", d: "Rami \xE0 5 couleurs \xB7 11 manches" },
     huit: { n: "Huit am\xE9ricain", d: "4 joueurs \xB7 le 8 change la couleur" },
-    blackjack: { n: "Blackjack", d: "Casino \xB7 1 \xE0 7 mains" },
     echecs: { n: "\xC9checs", d: "Contre l'ordinateur" }
   };
+  const gameKeys2 = () => Object.keys(MODES).filter((k) => k !== "echecs" || UNLIMITED || level2().n >= 5);
   const INDIV = ["whist", "barbu", "tarot", "president", "cinqrois"];
   const TARGET = { belote: 1e3, contree: 1e3, whist: 5, barbu: 7, tarot: 5, president: 100, cinqrois: 11 };
   const winnerOf = (L) => (G2.mode === "tarot" ? tWin : G2.mode === "whist" || G2.mode === "barbu" ? win52 : trickWinner)(L, G2.t);
@@ -3206,7 +3259,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     } };
   setInterval(() => {
     try {
-      if (G2.lvl !== 3 || !window.SC_JOKES) return;
+      if (!(G2.lvl === 3 || G2.als) || !window.SC_JOKES) return;
       const m = document.querySelector("#modal"), x = document.querySelector("#xg");
       if ((m && m.classList.contains("on")) || (x && x.classList.contains("on"))) return;
       if (["huit", "blackjack", "echecs"].includes(G2.mode) || !G2.n) return;
@@ -4885,6 +4938,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       G2.speed = s.speed || 1;
       G2.lvl = (_a = s.lvl) != null ? _a : 1;
       G2.als = !!s.als;
+      if (G2.lvl === 3) { G2.lvl = 1; G2.als = true; } /* 14/12 : le niveau « Fun » devient le « Mode fun » */
       G2.timer = s.timer == null ? true : !!s.timer;
       G2.np = s.np && typeof s.np === "object" ? s.np : {};
       G2.theme = typeof s.theme === "string" ? s.theme : "foret";
@@ -5110,8 +5164,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}</script>
-<script src="extra.js?v=2026.12.13h"></script>
-<script src="social.js?v=2026.12.13h"></script>
-<script src="payments.js?v=2026.12.13h"></script>
+<script src="extra.js?v=2026.12.14a"></script>
+<script src="social.js?v=2026.12.14a"></script>
+<script src="payments.js?v=2026.12.14a"></script>
 </body>
 </html>

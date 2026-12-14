@@ -71,7 +71,7 @@
     const P = C().P;
     if (catDone()) { pop(`<h2>Défi du chat 😼</h2><p>${P.catWin === today() ? "Tu as battu le chat aujourd'hui, bravo ! 🏆" : "Le chat a gagné aujourd'hui. Il t'attend demain pour la revanche !"}</p>`, [["OK"]]); return; }
     const M = document.getElementById("modal"); const ms = M && M.querySelector("[data-m].sel"); const mode = ms ? ms.dataset.m : "";
-    if (!ms || mode === "blackjack") { toast("Choisis d'abord un jeu (pas le blackjack), puis relève le défi 😼"); return; }
+    if (!ms || mode === "blackjack") { toast("Choisis d'abord un jeu, puis relève le défi 😼"); return; }
     const nm = ((ms.querySelector("span") || ms).textContent || "").trim();
     pop(`<h2>Bats le chat ! 😼</h2><p>Une partie de <b>${esc(nm)}</b> contre <b>le Chat</b> en personne, assis à la table, au niveau maximal : il est plus fort que l'expert.</p><p class="big" style="font-size:20px">🎁 Gagne ${CAT_GIFT} partie gratuite</p><p style="font-size:13px;opacity:.85">Une seule tentative par jour. La partie du défi est offerte.</p>`,
       [["Relever le défi", () => { P.catDay = today(); C().save(); catIntro(() => { window.EC_catPending = true; const go = document.getElementById("m_go"); if (go) go.click(); }); }], ["Plus tard"]]);
@@ -474,8 +474,8 @@
     const ct = document.createElement("button"); ct.className = "btn ec-cat"; ct.id = "ec_cat"; ct.onclick = catUI; fr.after(ct);
     const g = document.createElement("div"); g.className = "ec-soc";
     g.innerHTML = `<button class="btn" id="ec_fr"><b>👥</b>Amis<span class="ec-badge" id="ec_unread"></span></button><button class="btn" id="ec_fo"><b>💬</b>Forum${lvl() < 3 ? " 🔒" : ""}</button><button class="btn" id="ec_al"><b>🛡️</b>Alliance</button><button class="btn" id="ec_vp"><b>⭐</b>VIP</button>`;
-    pf.parentElement.after(g);
-    g.querySelector("#ec_fr").onclick = friendsUI; g.querySelector("#ec_fo").onclick = forumUI; g.querySelector("#ec_al").onclick = allianceUI; g.querySelector("#ec_vp").onclick = () => vipUI();
+    if (pf.parentElement.classList.contains("hrow6")) { g.className = "ec-soc ec-in"; pf.parentElement.append(...g.children); } else pf.parentElement.after(g);
+    box.querySelector("#ec_fr").onclick = friendsUI; box.querySelector("#ec_fo").onclick = forumUI; box.querySelector("#ec_al").onclick = allianceUI; box.querySelector("#ec_vp").onclick = () => vipUI();
     const pv = document.createElement("a"); pv.href = "privacy.html"; pv.target = "_blank"; pv.rel = "noopener"; pv.id = "ec_priv"; pv.textContent = "Confidentialité et contact"; pv.style.cssText = "display:block;text-align:center;font-size:12px;color:inherit;opacity:.7;margin-top:10px"; box.appendChild(pv);
     const vr = document.createElement("p"); vr.id = "ec_ver"; vr.textContent = "Version " + (window.EC_VER || "?"); vr.style.cssText = "text-align:center;font-size:11px;opacity:.5;margin:4px 0 0"; pv.after(vr);
     refreshHome();

@@ -21,6 +21,8 @@ async def page(b, name=True):
     return pg
 
 async def start(pg, mode):
+    if mode == 'echecs' and not await pg.locator('[data-m="echecs"]').count():
+        await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.xp=Math.max(P.xp||0,1200);P.lvlMax=Math.max(P.lvlMax||0,5);window.SC_CORE.save();window.SC_CORE.home()})()'); await pg.wait_for_timeout(300)
     await pg.click(f'[data-m="{mode}"]'); await pg.click('#m_go'); await pg.wait_for_timeout(500)
     if await pg.locator('#xgo').count(): await pg.click('#xgo')
     await pg.wait_for_timeout(400)
@@ -154,10 +156,6 @@ async def main():
         # 2. jeux a part
         pg = await page(b); await start(pg, 'huit'); await autoplay(pg, 10)
         check('huit americain sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
-        pg = await page(b); await start(pg, 'blackjack')
-        await pg.click('.bjspot[data-s="3"]'); await pg.click('#xdeal'); await pg.wait_for_timeout(2500)
-        n = await pg.locator('.bjw .xc').count()
-        check('blackjack : distribution (4 cartes ou +)', n >= 4 and not pg._errs, (n, pg._errs[:2])); await pg.close()
         pg = await page(b); await start(pg, 'echecs')
         await pg.click('[data-q="52"]'); await pg.click('[data-q="36"]'); await pg.wait_for_timeout(1500)
         moved = await pg.evaluate('document.querySelectorAll("#xg .chb .b").length')
@@ -272,17 +270,23 @@ async def main():
         check('parties gratuites renouvelees le lendemain, sans cumul', r == [4, 2], r)
         check('signaler / masquer un joueur', await pg.evaluate('(()=>{localStorage.removeItem("ec_blocked");const a=window.EC_blocked("Toto");window.SC_CORE&&localStorage.setItem("ec_blocked",JSON.stringify(["Toto"]));return !a&&window.EC_blocked("toto")})()'))
         check('accueil sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
-        # 16. blackjack casino : plein ecran, jetons 1 et 5, chat dore sur la main qui joue
-        pg = await page(b); await start(pg, 'blackjack')
-        chips = await pg.evaluate('[...document.querySelectorAll(".xchip")].map(c=>+c.dataset.v)')
-        check('blackjack : jetons de 1 et 5', 1 in chips and 5 in chips, chips)
-        check('blackjack : plein ecran', await pg.evaluate('document.querySelector("#xg").classList.contains("bjmode")'))
-        await pg.click('.xchip[data-v="5"]'); await pg.click('.bjspot[data-s="3"]'); await pg.click('#xdeal'); await pg.wait_for_timeout(2600)
-        cat = await pg.locator('.bjcat').count(); ph = await pg.locator('#xhit').count()
-        check('blackjack : chat dore sur la main qui joue', cat == 1 or ph == 0, (cat, ph))
-        gold = await pg.evaluate('getComputedStyle(document.querySelector("#xg .xbtn")).backgroundImage')
-        check('blackjack : boutons dores', 'gradient' in gold, gold[:60])
-        check('blackjack sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
+        # 16. accueil du 14/12 : blackjack retire, echecs au niveau 5, tous les jeux dans l'accroche, mode fun
+        pg = await page(b)
+        r = await pg.evaluate(r"""(()=>{const t=document.querySelector("#modal .htag"), tiles=[...document.querySelectorAll("#modal .gtiles [data-m]")].map(e=>e.dataset.m), g=document.querySelector("#modal .gtiles");
+          const row6=[...document.querySelectorAll("#modal .hrow6 .btn")].length, txt=document.querySelector("#modal").innerText;
+          return {tag:t?t.textContent:"", tiles, cols:getComputedStyle(g).gridTemplateColumns.split(" ").length, row6, fun:/Mode fun/.test(txt), als:/alsacien/i.test(txt), lv3:!!document.querySelector('[data-lv="3"]'),
+            col:getComputedStyle(document.querySelector('[data-m="contree"]'),"::before").backgroundImage}})()""")
+        check('accroche : tous les jeux comme au cafe, plus de Camille', all(w in r['tag'] for w in ['Belote','contr','whist','barbu','tarot','sident','rami','huit','caf']) and 'Camille' not in r['tag'], r['tag'])
+        check('blackjack retire, echecs caches avant le niveau 5 : 2 lignes de 4', r['tiles'] == ['belote','contree','whist','barbu','tarot','president','cinqrois','huit'] and r['cols'] == 4, r)
+        check('mode fun a la place du mode alsacien', r['fun'] and not r['als'] and not r['lv3'], r)
+        check('logos de jeux en couleur (contree rouge)', '255, 77, 94' in r['col'], r['col'])
+        check('rangee de 6 icones (ligues, profil, amis, forum, alliance, VIP)', r['row6'] == 6, r)
+        await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.xp=1200;P.lvlMax=5;window.SC_CORE.save();window.SC_CORE.home()})()'); await pg.wait_for_timeout(300)
+        check('echecs debloques au niveau 5', await pg.locator('#modal [data-m="echecs"]').count() == 1)
+        await pg.evaluate('localStorage.setItem("atout",JSON.stringify({mode:"blackjack",lvl:3,speed:1}))'); await pg.reload(); await pg.wait_for_timeout(1200)
+        r = await pg.evaluate('(()=>{const G=window.SC_CORE.G();return [G.mode,G.lvl,G.als]})()')
+        check('ancien reglage blackjack -> belote, ancien niveau Fun -> mode fun', r == ['belote', 1, True], r)
+        check('accueil sans erreur (14/12)', not pg._errs, pg._errs[:2]); await pg.close()
         # 17. iPhone : les decors et les nouveaux fichiers sont bien dans l'appli
         sh = open(os.path.join(os.path.dirname(__file__), '..', 'ios-build.sh'), encoding='utf8').read()
         check('iPhone : decors et social.js copies dans l\'appli', 'cp -R bg www/bg' in sh and 'social.js' in sh and 'payments.js' in sh and 'privacy.html' in sh)
@@ -363,7 +367,7 @@ async def main():
         pg = await page(b)
         r = await pg.evaluate(r"""(()=>{const bf=[...document.querySelectorAll("*")].filter(e=>{const v=getComputedStyle(e).backdropFilter;return v&&v!=="none"}).length;
           const box=getComputedStyle(document.querySelector("#modal .box")).backgroundImage, btn=getComputedStyle(document.querySelector("#m_rules")).backgroundImage;
-          return {bf, body:getComputedStyle(document.body).backgroundColor, boxNoir:/rgba\(6, 7, 10/.test(box), btnBleu:/rgba\(26, 62, 112/.test(btn), ver:(document.querySelector("#ec_ver")||{}).textContent||""}})()""")
+          return {bf, body:getComputedStyle(document.body).backgroundColor, boxNoir:/rgba\(6, (7, 10|9, 14)/.test(box), btnBleu:/rgba\(26, 62, 112/.test(btn), ver:(document.querySelector("#ec_ver")||{}).textContent||""}})()""")
         check('fond de l\'appli noir', r['body'] == 'rgb(0, 0, 0)' and r['boxNoir'], r)
         check('petits encadres (regles, ligues...) restes bleus', r['btnBleu'], r)
         check('aucun flou d\'arriere-plan (le decor ne se dedouble plus)', r['bf'] == 0, r)
@@ -426,14 +430,11 @@ async def main():
         check('pack : jamais credite sans paiement', await pg.evaluate('window.EC_freeLeft()') == n0 + 10)
         await pg.click('#sc_x')
         check('defi et pack sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
-        # defi possible sur tous les jeux sauf le blackjack, le chat visible en face
-        for mode in ['contree', 'whist', 'barbu', 'tarot', 'president', 'cinqrois', 'huit', 'echecs', 'blackjack']:
+        # defi possible sur tous les jeux, le chat visible en face
+        for mode in ['contree', 'whist', 'barbu', 'tarot', 'president', 'cinqrois', 'huit', 'echecs']:
             pg = await page(b)
-            await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.catDay="";P.catWin="";window.SC_CORE.save()})()'); await pg.evaluate('window.SC_CORE.home()'); await pg.wait_for_timeout(400)
+            await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.catDay="";P.catWin="";P.xp=Math.max(P.xp||0,1200);P.lvlMax=Math.max(P.lvlMax||0,5);window.SC_CORE.save()})()'); await pg.evaluate('window.SC_CORE.home()'); await pg.wait_for_timeout(400)
             await pg.click('[data-lv="1"]'); await pg.click(f'[data-m="{mode}"]'); await pg.click('#ec_cat'); await pg.wait_for_timeout(300)
-            if mode == 'blackjack':
-                check('defi refuse au blackjack', await pg.locator('#xlvl [data-i="0"]').count() == 0 and await pg.evaluate('!window.SC_CORE.G().catRun'))
-                await pg.close(); continue
             await pg.click('#xlvl [data-i="0"]'); await pg.wait_for_timeout(300); await pg.click('#ecintro')
             await pg.wait_for_timeout(2500)
             r = await pg.evaluate('''(()=>{const G=window.SC_CORE.G(); const seats=[...document.querySelectorAll("#table .seat.catseat")].filter(s=>s.offsetParent).map(s=>s.querySelector(".nm").textContent);
