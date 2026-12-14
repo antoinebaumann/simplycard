@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
   try {
     const b = await req.json();
     const pid = String(b.productId || "");
-    if (!/^easycards_(vip_monthly|parties_(5|10|20)|tokens_(small|medium|large))$/.test(pid)) return json({ error: "produit" }, 400);
+    if (!/^easycards_(vip_(monthly|yearly)|parties_(5|10|20)|tokens_(small|medium|large))$/.test(pid)) return json({ error: "produit" }, 400);
     if (b.platform === "android" && b.token) return json(await verifyAndroid(pid, String(b.token)));
     if (b.platform === "ios" && b.transactionId) return json(await verifyIos(pid, String(b.transactionId)));
     return json({ error: "parametres" }, 400);
