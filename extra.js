@@ -240,7 +240,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
     const nxt = (p, k = 1) => ((p + H.dir * k) % N + N) % N;
     function render(playable) {
       if (run !== RUN) return;
-      const opp = [1, 2, 3].map((p) => `<div class="${H.turn === p ? "turn" : ""}">${p === 2 && CATON() ? '<img src="icon-192.png" alt="" class="xcat"><br>' : ""}${NAMES[p]}<br><b>${H.hands[p].length}</b> carte${H.hands[p].length > 1 ? "s" : ""}<br><small>${scores[p]} pts</small></div>`).join("");
+      const opp = [1, 2, 3].map((p) => `<div class="${H.turn === p ? "turn" : ""}">${p === 2 && (CATON() || LVL >= 4) ? '<img src="icon-192.png" alt="" class="xcat"><br>' : ""}${NAMES[p]}<br><b>${H.hands[p].length}</b> carte${H.hands[p].length > 1 ? "s" : ""}<br><small>${scores[p]} pts</small></div>`).join("");
       A.innerHTML = `<div class="xopp">${opp}</div>
       <div class="xbub" id="xbub">${H.bub || ""}</div>
       <div class="xrow" style="margin:6px 0">${back("")}<span style="width:14px"></span>${card(top(), "", 'style="--w:70px"')}</div>
@@ -259,17 +259,18 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
     function humanDraw() { if (H.pend > 0) { const n = H.pend; for (let k = 0; k < n; k++) drawOne(0); H.pend = 0; H.bub = `Tu pioches ${n} cartes.`; resolveHuman({ penalty: true }); return; } const c = drawOne(0); H.msg = "Tu pioches."; if (c && ok(c)) { render(true); A.querySelector("#xdraw").textContent = "Passer"; A.querySelector("#xdraw").onclick = () => resolveHuman(null); } else resolveHuman(null); }
     function bestSuit(hand) { const n = { S: 0, H: 0, D: 0, C: 0 }; hand.forEach((c) => { if (c.r !== "8") n[c.s]++; }); return SUITS.reduce((a, b) => n[b] > n[a] ? b : a, "S"); }
     function botChoose(p) {
+      const LV = LVL >= 4 ? 2 : LVL;
       const hand = H.hands[p]; const legal = hand.filter(ok); if (!legal.length) return null;
-      if (LVL === 0) { const c = rand(legal); return { c, suit: c.r === "8" ? rand(SUITS) : c.s }; }
+      if (LV === 0) { const c = rand(legal); return { c, suit: c.r === "8" ? rand(SUITS) : c.s }; }
       const nextLen = H.hands[nxt(p)].length;
       const non8 = legal.filter((c) => c.r !== "8");
       let pick;
       const attack = non8.filter((c) => c.r === "2" || c.r === "4" || c.r === "J");
       /* niveau Chat : garde ses cartes d'attaque (2, 4, valet) pour quand le suivant est presque sorti */
       const calm = non8.filter((c) => !attack.includes(c));
-      if (LVL >= 4) { if (attack.length && (nextLen <= 3 || !calm.length)) pick = attack[0]; }
-      else if (attack.length && (nextLen <= 2 || LVL >= 2 || Math.random() < 0.4)) pick = attack[0];
-      if (LVL >= 4 && !pick && calm.length) { const cnt = (s) => hand.filter((x) => x.s === s).length; calm.sort((a, b) => cnt(b.s) - cnt(a.s) || PTS8(b) - PTS8(a)); pick = calm[0]; }
+      if (LV >= 4) { if (attack.length && (nextLen <= 3 || !calm.length)) pick = attack[0]; }
+      else if (attack.length && (nextLen <= 2 || LV >= 2 || Math.random() < 0.4)) pick = attack[0];
+      if (LV >= 4 && !pick && calm.length) { const cnt = (s) => hand.filter((x) => x.s === s).length; calm.sort((a, b) => cnt(b.s) - cnt(a.s) || PTS8(b) - PTS8(a)); pick = calm[0]; }
       if (!pick && non8.length) { const cnt = (s) => hand.filter((x) => x.s === s).length; non8.sort((a, b) => cnt(b.s) - cnt(a.s) || PTS8(b) - PTS8(a)); pick = non8[0]; }
       if (!pick) pick = legal[0];
       return { c: pick, suit: pick.r === "8" ? bestSuit(hand.filter((x) => x !== pick)) : pick.s };
@@ -363,7 +364,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
           mv = await new Promise((r) => resolveHuman = r);
         } else {
           await wait(700);
-          if (LVL >= 4) { try { mv = catHuit(p); } catch (e) { mv = botChoose(p); } } else mv = botChoose(p);
+          if (LVL >= 4 && p === 2) { try { mv = catHuit(p); } catch (e) { mv = botChoose(p); } } else mv = botChoose(p); /* niveau Chat : seul le joueur d'en face est le Chat */
           if (!mv && H.pend > 0) { const n = H.pend; for (let k = 0; k < n; k++) drawOne(p); H.pend = 0; H.bub = `${NAMES[p]} pioche ${n} cartes 😵`; mv = { penalty: true }; }
           if (!mv) { const c = drawOne(p); H.bub = `${NAMES[p]} pioche.`; if (c && ok(c) && LVL > 0) { H.hands[p].pop(); mv = { c, suit: c.r === "8" ? bestSuit(H.hands[p]) : c.s }; } }
           else H.hands[p].splice(H.hands[p].indexOf(mv.c), 1);
@@ -882,7 +883,7 @@ ${spots}</svg>`;
 
   window.SCX = {
     modes: ["huit", "blackjack", "echecs", "solitaire"],
-    start(mode, lvl, exit, stats) { NAMES[2] = CATON() ? "Le Chat" : "Camille"; curMode = mode; LVL = lvl; EXIT = exit || (() => {}); STATS = stats || (() => {}); (mode === "huit" ? startHuit : mode === "echecs" ? startChess : mode === "solitaire" ? startSolitaire : startBJ)(); }
+    start(mode, lvl, exit, stats) { NAMES[2] = CATON() || (mode === "huit" && lvl >= 4) ? "Le Chat" : "Camille"; curMode = mode; LVL = lvl; EXIT = exit || (() => {}); STATS = stats || (() => {}); (mode === "huit" ? startHuit : mode === "echecs" ? startChess : mode === "solitaire" ? startSolitaire : startBJ)(); }
   };
 })();
 

@@ -394,6 +394,10 @@ async def main():
         check('IA Chat au rami royal : pioche et defausse valides', r)
         r = await pg.evaluate('(()=>{window.SCX.start("huit",2,()=>{},()=>{});const v=window.SC_huitBench(3,true);document.querySelector("#xq").click();return v})()')
         check('IA Chat au 8 americain : parties simulees sans erreur', isinstance(r, (int, float)) and r >= 0, r)
+        await pg.click('[data-lv="4"]'); await start(pg, 'belote'); await pg.wait_for_timeout(1200)
+        r = await pg.evaluate('(()=>{const C=window.SC_CORE;return [[1,2,3].map(p=>C.catLv(p)),document.querySelector("#s2 .nm").textContent,!!document.querySelector("#s2.catseat"),document.querySelector("#s1 .nm").textContent!=="Le Chat"]})()')
+        check('niveau Chat (15/12) : seul le joueur d\'en face est le Chat, les deux autres en Expert', r == [[2, 4, 2], 'Le Chat', True, True], r)
+        await pg.evaluate('window.SC_CORE.home()'); await pg.wait_for_timeout(300)
         check('IA Chat dans tous les jeux sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
         # 17. iPhone : les decors et les nouveaux fichiers sont bien dans l'appli
         sh = open(os.path.join(os.path.dirname(__file__), '..', 'ios-build.sh'), encoding='utf8').read()
