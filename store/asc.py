@@ -409,5 +409,14 @@ def vipdesc():
                 print('AVANT', sl['attributes'].get('description'))
                 patch('subscriptionLocalizations', sl['id'], {'description': '5 parties gratuites par jour, +50 % de récompenses'})
 
+def testeurs():
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    r = get(f'/v1/betaTesters?filter[apps]={aid}&limit=200&fields[betaTesters]=firstName,lastName,email,inviteType,state')
+    for t in (r or {}).get('data', []):
+        a = t['attributes']
+        nom = ((a.get('firstName') or '') + ' ' + (a.get('lastName') or '')).strip()
+        print('TESTEUR', nom or '-', '|', a.get('email') or '(lien public, email masque)', '|', a.get('inviteType'), '|', a.get('state'))
+    print('TOTAL', len((r or {}).get('data', [])))
+
 if __name__ == '__main__':
-    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep, 'parties': parties, 'grille': grille, 'testflight': testflight, 'etat': etat, 'vipan': vipan, 'renvoi': renvoi, 'vipdesc': vipdesc}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
+    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep, 'parties': parties, 'grille': grille, 'testflight': testflight, 'etat': etat, 'vipan': vipan, 'renvoi': renvoi, 'vipdesc': vipdesc, 'testeurs': testeurs}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
