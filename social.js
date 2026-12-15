@@ -542,7 +542,7 @@
     const cr = document.createElement("button"); cr.className = "ec-crown"; cr.id = "ec_crown"; cr.setAttribute("aria-label", "Mes récompenses"); cr.textContent = "👑"; cr.onclick = rewardsUI; box.prepend(cr);
     const rb = document.createElement("button"); rb.className = "ec-crown ec-ref"; rb.id = "ec_ref"; rb.setAttribute("aria-label", "Parrainage"); rb.textContent = "🎁"; rb.onclick = refUI; box.prepend(rb);
     const md = document.createElement("button"); md.className = "ec-crown ec-ref ec-medal"; md.id = "ec_medal"; md.setAttribute("aria-label", "Classement de la donne du jour"); md.textContent = "🏅"; md.onclick = medalUI; box.prepend(md);
-    const fr = document.createElement("p"); fr.className = "ec-free"; fr.id = "ec_freeL"; go.after(fr);
+    const fr = document.createElement("p"); fr.className = "ec-free"; fr.id = "ec_freeL"; (M.querySelector("#m_friends.hpn") || go).after(fr); /* 15/12 : les deux gros boutons restent colles */
     const ct = document.createElement("button"); ct.className = "btn ec-cat"; ct.id = "ec_cat"; ct.onclick = catUI; fr.after(ct);
     const dy = document.createElement("button"); dy.className = "btn ec-cat ec-daily"; dy.id = "ec_daily"; dy.onclick = dailyUI; ct.before(dy); dailyBtn();
     const g = document.createElement("div"); g.className = "ec-soc";

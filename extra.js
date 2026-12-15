@@ -192,7 +192,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
 #xg .xc.play{cursor:pointer;outline:3px solid #ffc93c;transform:translateY(-6px)}
 #xg .xc.dim{filter:brightness(.6)}
 #xg .xhand{gap:4px}
-#xg .xopp{display:flex;justify-content:space-around;width:100%}
+#xg .xopp{display:flex;justify-content:space-around;width:100%}#xg .xdlme{display:flex;align-items:center;gap:6px;font:700 12px Sora,system-ui,sans-serif;margin-top:4px}
 #xg .xopp div{text-align:center;font-size:13px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.08)}
 #xg .xopp div.turn{background:rgba(255,201,60,.35)}
 #xg .xchips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
@@ -231,7 +231,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
     function newRound(starter) {
       const d = deck(); H.hands = [0, 1, 2, 3].map(() => d.splice(0, 7));
       let top; do { top = d.shift(); if (["8", "2", "4", "J", "A"].includes(top.r)) d.push(top); else break; } while (true);
-      H.pile = [top]; H.draw = d; H.suit = top.s; H.dir = 1; H.turn = starter; H.msg = ""; H.pend = 0;
+      H.pile = [top]; H.draw = d; H.suit = top.s; H.dir = 1; H.turn = starter; H.msg = ""; H.pend = 0; H.dl = ((starter - 1) % N + N) % N;
       render(); loop();
     }
     const top = () => H.pile[H.pile.length - 1];
@@ -240,8 +240,8 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
     const nxt = (p, k = 1) => ((p + H.dir * k) % N + N) % N;
     function render(playable) {
       if (run !== RUN) return;
-      const opp = [1, 2, 3].map((p) => `<div class="${H.turn === p ? "turn" : ""}">${p === 2 && (CATON() || LVL >= 4) ? '<img src="icon-192.png" alt="" class="xcat"><br>' : ""}${NAMES[p]}<br><b>${H.hands[p].length}</b> carte${H.hands[p].length > 1 ? "s" : ""}<br><small>${scores[p]} pts</small></div>`).join("");
-      A.innerHTML = `<div class="xopp">${opp}</div>
+      const opp = [1, 2, 3].map((p) => `<div class="${H.turn === p ? "turn" : ""}" style="position:relative">${H.dl === p ? '<span class="dchip" title="Donneur">D</span>' : ""}${p === 2 && (CATON() || LVL >= 4) ? '<img src="icon-192.png" alt="" class="xcat"><br>' : ""}${NAMES[p]}<br><b>${H.hands[p].length}</b> carte${H.hands[p].length > 1 ? "s" : ""}<br><small>${scores[p]} pts</small></div>`).join("");
+      A.innerHTML = `<div class="xopp">${opp}</div>${H.dl === 0 ? '<div class="xdlme"><span class="dchip" style="position:static;display:inline-grid">D</span> Tu donnes</div>' : ""}
       <div class="xbub" id="xbub">${H.bub || ""}</div>
       <div class="xrow" style="margin:6px 0">${back("")}<span style="width:14px"></span>${card(top(), "", 'style="--w:70px"')}</div>
       <div class="xlab">Couleur demandée : <b style="color:${red(H.suit) ? "#ff8a8a" : "#fff"}">${SYM[H.suit]} ${NAMEF[H.suit]}</b> · sens ${H.dir === 1 ? "↻" : "↺"}</div>

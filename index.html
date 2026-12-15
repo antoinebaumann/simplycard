@@ -33,6 +33,9 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
 .chip .suit{font-size:16px}
 #table{position:relative}
 .seat{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;transition:opacity .2s}
+/* 15/12 (Antoine) : bouton donneur (dealer) qui tourne a chaque donne */
+.dchip{position:absolute;top:-6px;right:-14px;z-index:6;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:900 14px/1 Sora,system-ui,sans-serif;color:#1a1a1a;background:radial-gradient(circle at 35% 30%,#fff,#e9e4d6 60%,#bdb49c);border:2px solid #1a1a1a;box-shadow:0 0 0 2px #f3d27a,0 3px 8px rgba(0,0,0,.6);pointer-events:none;transition:opacity .25s}
+#s0b .dchip{top:-12px;right:auto;left:-6px}#mePl .dchip{position:static;width:22px;height:22px;font-size:12px;flex:none}
 .seat .av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;background:var(--coral);border:3px solid #fff;box-shadow:0 4px 12px rgba(18,48,77,.25)}
 #s3 .av{background:var(--violet)}.seat.us .av{background:linear-gradient(135deg,#ffd75e,#ffab3c);color:#5a3500}
 .seat.turn .av{box-shadow:0 0 0 5px rgba(255,255,255,.85),0 4px 14px rgba(18,48,77,.35)}
@@ -276,6 +279,14 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
 .box.home .hplay b{font-weight:900}
 .box.home .hpair{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
 .box.home .hpair .btn{min-height:46px;font-size:13px;padding:6px}
+.box.home .hpair.hp1{grid-template-columns:1fr}
+/* 15/12 (Antoine) : deux gros boutons bien distincts, ordi en bleu, en ligne/amis en or avec 4 ecrans */
+.box.home .hplay.hpc{background:linear-gradient(180deg,#5aa2ff,#2a62d6 55%,#173f97) padding-box,linear-gradient(180deg,#bcd8ff,#3b6fd0) border-box!important;border:2px solid transparent!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.5);box-shadow:0 8px 22px rgba(42,98,214,.45),inset 0 2px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.25)!important;font-size:21px;letter-spacing:.04em}
+.box.home .hplay .hic{font-size:28px}
+.box.home .hplay.hpn{margin-top:9px;font-size:21px;letter-spacing:.04em;line-height:1.05;min-height:64px}
+.box.home .hplay.hpn small{font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:none}
+.box.home .h4s{display:grid;grid-template-columns:repeat(2,17px);gap:3px}
+.box.home .h4s i{display:block;height:12px;border-radius:3px;background:linear-gradient(180deg,#2c3e66,#0d1630);border:2px solid #2a1a02;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .box.home .hrow6{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px}
 .box.home .hrow6 .btn{min-height:62px!important;padding:5px 1px!important;font-size:10.5px!important;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;border-radius:14px!important}
 .box.home .hrow6 .btn b{font-size:21px}
@@ -321,7 +332,7 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
   <div id="modal"></div>
 </div>
 <script>window.EC_DECORS=[["foret","For\u00eat enchant\u00e9e",1],["night","Nuit \u00e9toil\u00e9e",1],["noel","No\u00ebl (offert pour les f\u00eates)",Date.now()<Date.UTC(2027,0,7)?1:11],["couchant","Coucher de soleil",5],["plage","Plage de jour",6],["prairie","Prairie printani\u00e8re",7],["montagne","Montagnes et lac",8],["automne","Automne",10],["western","Western",12],["ville","Ville de nuit",13],["espace","Espace \u00e9toil\u00e9",14],["galaxie","La galaxie",15]];</script>
-<script>(function(){var V="2026.12.15b",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>(function(){var V="2026.12.15c",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -3314,16 +3325,17 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   <div class="row tg" id="btRow" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Partie en</span><button class="btn" data-bt="501">501</button><button class="btn" data-bt="1000">1000</button></div>
   <p style="margin:2px 0 4px;font-weight:600">Niveau de l'IA \u{1F916}</p><div class="row seg"><button class="btn" data-lv="0">Facile</button><button class="btn" data-lv="1">Moyen</button><button class="btn" data-lv="2">Expert</button><button class="btn" data-lv="4">Chat \u{1F63C}</button></div>
   <p id="lvDesc" style="font-size:12px;margin:-2px 0 8px;opacity:.75"></p>
-  <div class="row tg" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Chrono 10 s \u23F1\uFE0F</span><button class="btn" data-ti="1">Oui</button><button class="btn" data-ti="0">Non</button></div>
   <div class="row tg" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Mode fun \u{1F604} <button type="button" id="m_funI" class="finfo" aria-label="C\u2019est quoi ?">?</button></span><button class="btn" data-al="1">Oui</button><button class="btn" data-al="0">Non</button></div>
   <p id="funTip" class="ftip" style="display:none">L\u2019ordinateur fait des blagues pendant la partie \u{1F604} (gentilles, promis).</p>
   ${level2().n >= 5 || UNLIMITED ? `<div class="row tg" id="alsRow" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Mode alsacien \u{1F968} <button type="button" id="m_alsI" class="finfo" aria-label="C\u2019est quoi ?">?</button></span><button class="btn" data-as="1">Oui</button><button class="btn" data-as="0">Non</button></div><p id="alsTip" class="ftip" style="display:none">Les ordis parlent alsacien : Hopla, Picon, bredele\u2026 \u{1F968} (d\xE9bloqu\xE9 au niveau 5)</p>` : ""}
-  <div class="row tg" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Grand confort \u{1F453}</span><button class="btn" data-gc="1">Oui</button><button class="btn" data-gc="0">Non</button></div>
+  <div class="row tg" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Grand confort \u{1F453} <button type="button" id="m_gcI" class="finfo" aria-label="C\u2019est quoi ?">i</button></span><button class="btn" data-gc="1">Oui</button><button class="btn" data-gc="0">Non</button></div>
+  <p id="gcTip" class="ftip" style="display:none">Les cartes et les textes sont affich\xE9s plus grand, pour mieux voir \u{1F453}</p>
   <div class="row tg" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Sons \u{1F50A}</span><button class="btn" data-sn="1">Oui</button><button class="btn" data-sn="0">Non</button></div>
   <div class="row seg"><button class="btn" data-sp="1.4">Tranquille</button><button class="btn" data-sp="1">Normal</button><button class="btn" data-sp=".6">Rapide</button></div>
   </div>
-  <button class="btn main hplay" id="m_go" style="width:100%"><i>\u2660\uFE0E \u2666\uFE0E</i><b>JOUER</b><i>\u2665\uFE0E \u2663\uFE0E</i></button>
-  <div class="hpair"><button class="btn" id="m_rules">R\xE8gles et astuces \u{1F4D6}</button><button class="btn" id="m_friends">Jouer en ligne ou entre amis \u{1F465}</button></div>
+  <button class="btn hplay hpc" id="m_go" style="width:100%"><span class="hic">\u{1F916}</span><b>JOUER AVEC L\u2019ORDI</b></button>
+  <button class="btn main hplay hpn" id="m_friends" style="width:100%"><span class="h4s"><i></i><i></i><i></i><i></i></span><b>JOUER EN LIGNE<br><small>ou entre amis</small></b></button>
+  <div class="hpair hp1"><button class="btn" id="m_rules">R\xE8gles et astuces \u{1F4D6}</button></div>
   <div class="hrow6"><button class="btn" id="m_rank"><b>\u{1F3C6}</b>Ligues & tournoi</button><button class="btn" id="m_prof"><b>\u{1F464}</b>Profil</button></div>
   <button class="btn" id="m_idea" style="width:100%;margin-top:8px">Bo\xEEte \xE0 id\xE9es \u{1F4A1}</button>
   <ul class="perks" style="margin-top:12px"><li>Aucune pub pendant les parties</li><li>100 jetons pour commencer, 30 offerts chaque jour</li><li>Une partie = 10 jetons, une victoire en rapporte 20</li><li>Cartes distribu\xE9es au hasard, sans triche</li></ul>
@@ -3363,7 +3375,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       upd();
     });
     const tipT = (bt, id) => { const x = B.querySelector(bt); if (x) x.onclick = (e) => { e.stopPropagation(); const t = B.querySelector(id); if (t) t.style.display = t.style.display === "none" ? "block" : "none"; }; };
-    tipT("#m_funI", "#funTip"); tipT("#m_alsI", "#alsTip");
+    tipT("#m_funI", "#funTip"); tipT("#m_alsI", "#alsTip"); tipT("#m_gcI", "#gcTip");
     const updAs = () => B.querySelectorAll("[data-as]").forEach((b) => b.classList.toggle("sel", +b.dataset.as === (G2.alsa ? 1 : 0)));
     updAs();
     B.querySelectorAll("[data-as]").forEach((b) => b.onclick = () => { G2.alsa = b.dataset.as === "1"; updAs(); saveOpts2(); });
@@ -3393,7 +3405,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       G2.speed = sel.speed;
       G2.lvl = sel.lvl;
       G2.als = !!sel.als;
-      G2.timer = !!sel.timer;
+      G2.timer = true; /* 15/12 (Antoine) : plus de reglage, 10 s pour jouer toujours actives */
       G2.np = sel.np;
       G2.theme = sel.theme;
       G2.snd = !!sel.snd;
@@ -3514,6 +3526,16 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   let UNLIMITED = (() => { try { return localStorage.getItem("ec_dev") === "1"; } catch (e) { return false; } })();
   const COST = 10;
   window.SC_snap = () => snap2();
+  /* 15/12 (Antoine) : bouton donneur visible dans tous les jeux de table ; il suit G2.dealer et se deplace a chaque donne */
+  setInterval(() => {
+    let ch = document.getElementById("dchip");
+    const tb = $("#table"), noDl = ["solitaire", "echecs", "huit", "blackjack"];
+    const on = !!(G2.hands && G2.hands.length && tb && getComputedStyle(tb).visibility !== "hidden" && !noDl.includes(G2.mode) && G2.dealer != null && SEATMAP[G2.n]);
+    if (!on) { if (ch) ch.remove(); return; }
+    const se = G2.dealer % G2.n === 0 && $("#mePl") ? $("#mePl") : seatEl2(G2.dealer % G2.n); if (!se) return;
+    if (!ch) { ch = document.createElement("div"); ch.id = "dchip"; ch.className = "dchip"; ch.textContent = "D"; ch.title = "Donneur : le joueur suivant commence"; }
+    if (ch.parentElement !== se) se.appendChild(ch);
+  }, 300);
   window.SC_CORE = { noTokens: () => noTokens2(), dailyStart: (mode, seed) => {
       if (NET.role !== "solo") return false;
       G2.mode = mode; if (G2.dailyPrev == null) G2.dailyPrev = G2.lvl; G2.lvl = 2; G2.catRun = false; G2.autoPlay = false; G2.daily = { mode, seed };
@@ -5286,7 +5308,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       G2.als = !!s.als;
       G2.alsa = !!s.alsa;
       if (G2.lvl === 3) { G2.lvl = 1; G2.als = true; } /* 14/12 : le niveau « Fun » devient le « Mode fun » */
-      G2.timer = s.timer == null ? true : !!s.timer;
+      G2.timer = true;
       G2.np = s.np && typeof s.np === "object" ? s.np : {};
       G2.theme = typeof s.theme === "string" ? s.theme : "foret";
       if (!s.th2) { if (G2.theme === "night") G2.theme = "foret"; s.th2 = 1; } /* 13/12 : la forêt enchantée devient le décor par défaut */
@@ -5298,7 +5320,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   $("#menuBtn").onclick = () => {
     modal2(`<h2>Pause</h2><p>Partie en cours : ${G2.scores[0]} \xE0 ${G2.scores[1]}.</p><div class="row"><button class="btn main" id="m_res">Reprendre</button><button class="btn" id="m_quit">Nouvelle partie</button></div>`);
     $("#m_res").onclick = () => modal2("");
-    $("#m_quit").onclick = () => NET.role !== "solo" ? leaveTable() : location.reload();
+    $("#m_quit").onclick = () => { if (NET.role !== "solo") return leaveTable(); try { saveOpts2(); saveP2(); } catch (e) {} setTimeout(() => location.reload(), 300); }; /* 15/12 : reglages enregistres avant de relancer */
     { const bx = $("#modal .box"); const pr = document.createElement("button"); pr.className = "btn"; pr.id = "m_pf"; pr.style.cssText = "width:100%;margin-top:8px"; pr.textContent = "\u{1F464} Mon profil"; bx.appendChild(pr); pr.onclick = () => { modal2(""); window.EC_ON && window.EC_ON.profileUI(true); };
       const pv = document.createElement("a"); pv.href = "privacy.html"; pv.target = "_blank"; pv.rel = "noopener"; pv.className = "btn"; pv.id = "m_pv"; pv.style.cssText = "width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;text-decoration:none"; pv.textContent = "\u{1F512} Confidentialit\xE9 et contact"; bx.appendChild(pv); }
     if (window.SC_rulesHTML) { const rb = document.createElement("button"); rb.className = "btn"; rb.id = "m_rl"; rb.style.cssText = "width:100%;margin-top:8px"; rb.textContent = "R\xE8gles et astuces \u{1F4D6}"; $("#modal .box").appendChild(rb); rb.onclick = () => { modal2(window.SC_rulesHTML(G2.mode) + '<button class="btn main" id="r_back" style="width:100%">Reprendre la partie</button>'); $("#r_back").onclick = () => modal2(""); }; }
@@ -5521,8 +5543,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}</script>
-<script src="extra.js?v=2026.12.15b"></script>
-<script src="social.js?v=2026.12.15b"></script>
-<script src="payments.js?v=2026.12.15b"></script>
+<script src="extra.js?v=2026.12.15c"></script>
+<script src="social.js?v=2026.12.15c"></script>
+<script src="payments.js?v=2026.12.15c"></script>
 </body>
 </html>

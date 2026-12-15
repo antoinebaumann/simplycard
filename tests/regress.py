@@ -494,6 +494,27 @@ async def main():
         check('accueil 14/12 : foret visible (table cachee, panneau transparent, tuiles vitrees sans marron)', r2 == ['hidden', True, True], r2)
         check('petits encadres (regles, ligues...) restes bleus', r['btnBleu'], r)
         check('aucun flou d\'arriere-plan (le decor ne se dedouble plus)', r['bf'] == 0, r)
+        # 15/12 soir (Antoine) : plus de reglage chrono (10 s toujours), ordi en bleu, en ligne/amis en or avec 4 ecrans, aide grand confort
+        r3 = await pg.evaluate('''(()=>{const g=document.querySelector("#m_go"),f=document.querySelector("#m_friends");const bg=getComputedStyle(g).backgroundImage,bf=getComputedStyle(f).backgroundImage;
+          const gr=g.getBoundingClientRect(),fr=f.getBoundingClientRect();return [document.querySelectorAll("[data-ti]").length,/ORDI/.test(g.innerText),/EN LIGNE/.test(f.innerText),f.querySelectorAll(".h4s i").length,
+          /rgb\\(42, 98, 214\\)/.test(bg),!/rgb\\(42, 98, 214\\)/.test(bf),fr.top>gr.bottom-2&&fr.top-gr.bottom<20,gr.height>=50&&fr.height>=50,window.SC_CORE.G().timer===true]})()''')
+        check('accueil 15/12 : chrono cache (10 s gardees), Jouer avec l\'ordi en bleu puis Jouer en ligne ou entre amis en or (4 ecrans)', r3 == [0, True, True, 4, True, True, True, True, True], r3)
+        await pg.click('#m_gcI'); await pg.wait_for_timeout(100)
+        t = await pg.evaluate('(()=>{const e=document.querySelector("#gcTip");return e&&e.offsetParent?e.innerText:""})()')
+        check('grand confort : petite aide « cartes affichees plus grand »', 'plus grand' in t, t)
+        # 15/12 soir (Antoine) : bouton donneur visible qui suit le donneur dans les jeux de table, et au 8 americain
+        pgd = await page(b)
+        await pgd.click('[data-m="belote"]'); await pgd.click('#m_go'); await pgd.wait_for_timeout(1500)
+        dd = []
+        for k in range(4):
+            await pgd.evaluate(f'window.SC_CORE.G().dealer={k}'); await pgd.wait_for_timeout(450)
+            dd.append(await pgd.evaluate('(()=>{const c=document.getElementById("dchip");return c&&c.offsetParent?c.parentElement.id:null})()'))
+        check('bouton donneur : suit le donneur (moi, gauche, en face, droite)', dd == ['mePl', 's3', 's2', 's1'], dd)
+        await pgd.evaluate('window.SC_CORE.home()'); await pgd.wait_for_timeout(700)
+        check('bouton donneur : absent a l\'accueil', await pgd.evaluate('!document.getElementById("dchip")'))
+        await pgd.click('[data-m="huit"]'); await pgd.click('#m_go'); await pgd.wait_for_timeout(1500)
+        check('bouton donneur : visible au 8 americain', await pgd.evaluate('document.querySelectorAll("#xg .dchip").length') == 1)
+        check('bouton donneur sans erreur', not pgd._errs, pgd._errs[:2]); await pgd.close()
         check('numero de version visible a l\'accueil', 'Version 20' in r['ver'], r)
         await pg.close()
         # 19. niveau Chat (plus fort que l'expert), defi du jour, pack 10 parties
