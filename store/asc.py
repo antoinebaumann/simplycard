@@ -59,7 +59,7 @@ def apply():
     if patch('ageRatingDeclarations', iid, age) is None:
         for k in list(age):
             patch('ageRatingDeclarations', iid, {k: age[k]})
-    v = get(f'/v1/apps/{aid}/appStoreVersions?filter[appStoreState]=PREPARE_FOR_SUBMISSION')['data'][0]; vid = v['id']
+    v = get(f'/v1/apps/{aid}/appStoreVersions?filter[appStoreState]=PREPARE_FOR_SUBMISSION,REJECTED,DEVELOPER_REJECTED,METADATA_REJECTED')['data'][0]; vid = v['id']
     patch('appStoreVersions', vid, {'copyright': M['copyright']})
     vl = get(f'/v1/appStoreVersions/{vid}/appStoreVersionLocalizations')['data'][0]['id']
     patch('appStoreVersionLocalizations', vl, {k: M[k] for k in ('description','keywords','promotionalText','supportUrl','marketingUrl')})
@@ -380,5 +380,25 @@ def vipan():
     if not (rs and rs.get('data')): upload('subscriptionAppStoreReviewScreenshots', 'subscription', 'subscriptions', sid, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots', 'vip_review.png'))
     print('ETAT', get(f'/v1/subscriptions/{sid}')['data']['attributes'].get('state'))
 
+def renvoi():
+    """Apres refus 2.3.6 : age (pas de jeu d'argent simule), textes, dernier build valide, description VIP."""
+    apply()
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    v = get(f'/v1/apps/{aid}/appStoreVersions?filter[appStoreState]=PREPARE_FOR_SUBMISSION,REJECTED,DEVELOPER_REJECTED,METADATA_REJECTED&include=build')['data'][0]
+    vid = v['id']; print('VERSION', v['attributes']['versionString'], v['attributes']['appStoreState'])
+    b = [x for x in get(f'/v1/builds?filter[app]={aid}&sort=-uploadedDate&limit=10')['data'] if x['attributes']['processingState'] == 'VALID'][0]
+    print('DERNIER BUILD', b['attributes']['version'], b['id'])
+    patch('builds', b['id'], {'usesNonExemptEncryption': False})
+    r = req('PATCH', f'/v1/appStoreVersions/{vid}/relationships/build', json={'data': {'type': 'builds', 'id': b['id']}})
+    print('BUILD ATTACHE', r is not None)
+    gid = get(f'/v1/apps/{aid}/subscriptionGroups')['data'][0]['id']
+    for sub in get(f'/v1/subscriptionGroups/{gid}/subscriptions')['data']:
+        if sub['attributes']['productId'] == 'easycards_vip_monthly':
+            for sl in get(f"/v1/subscriptions/{sub['id']}/subscriptionLocalizations")['data']:
+                patch('subscriptionLocalizations', sl['id'], {'description': '5 parties gratuites par jour, +50 % de récompenses'})
+        print('ABO', sub['attributes']['productId'], sub['attributes'].get('state'))
+    vb = get(f'/v1/appStoreVersions/{vid}/build')
+    print('BUILD DE LA VERSION', (vb or {}).get('data', {}).get('attributes', {}).get('version'))
+
 if __name__ == '__main__':
-    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep, 'parties': parties, 'grille': grille, 'testflight': testflight, 'etat': etat, 'vipan': vipan}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
+    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep, 'parties': parties, 'grille': grille, 'testflight': testflight, 'etat': etat, 'vipan': vipan, 'renvoi': renvoi}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
