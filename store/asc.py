@@ -400,5 +400,14 @@ def renvoi():
     vb = get(f'/v1/appStoreVersions/{vid}/build')
     print('BUILD DE LA VERSION', (vb or {}).get('data', {}).get('attributes', {}).get('version'))
 
+def vipdesc():
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    gid = get(f'/v1/apps/{aid}/subscriptionGroups')['data'][0]['id']
+    for sub in get(f'/v1/subscriptionGroups/{gid}/subscriptions')['data']:
+        if sub['attributes']['productId'] == 'easycards_vip_monthly':
+            for sl in get(f"/v1/subscriptions/{sub['id']}/subscriptionLocalizations")['data']:
+                print('AVANT', sl['attributes'].get('description'))
+                patch('subscriptionLocalizations', sl['id'], {'description': '5 parties gratuites par jour, +50 % de récompenses'})
+
 if __name__ == '__main__':
-    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep, 'parties': parties, 'grille': grille, 'testflight': testflight, 'etat': etat, 'vipan': vipan, 'renvoi': renvoi}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
+    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep, 'parties': parties, 'grille': grille, 'testflight': testflight, 'etat': etat, 'vipan': vipan, 'renvoi': renvoi, 'vipdesc': vipdesc}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
