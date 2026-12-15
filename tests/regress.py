@@ -505,9 +505,13 @@ async def main():
         # 15/12 soir (Antoine) : bouton donneur visible qui suit le donneur dans les jeux de table, et au 8 americain
         pgd = await page(b)
         await pgd.click('[data-m="belote"]'); await pgd.click('#m_go'); await pgd.wait_for_timeout(1500)
+        await pgd.wait_for_function('!!document.getElementById("mePl")', timeout=8000)
         dd = []
         for k in range(4):
-            await pgd.evaluate(f'window.SC_CORE.G().dealer={k}'); await pgd.wait_for_timeout(450)
+            await pgd.evaluate(f'window.SC_CORE.G().dealer={k}')
+            try: await pgd.wait_for_function('(()=>{const c=document.getElementById("dchip");return c&&c.offsetParent})()', timeout=4000)
+            except Exception: pass
+            await pgd.wait_for_timeout(350)
             dd.append(await pgd.evaluate('(()=>{const c=document.getElementById("dchip");return c&&c.offsetParent?c.parentElement.id:null})()'))
         check('bouton donneur : suit le donneur (moi, gauche, en face, droite)', dd == ['mePl', 's3', 's2', 's1'], dd)
         await pgd.evaluate('window.SC_CORE.home()'); await pgd.wait_for_timeout(700)
