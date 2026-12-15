@@ -358,7 +358,16 @@ async def main():
             if await pg.locator('#m_next').count(): await pg.click('#m_next')
             if await pg.locator('#m_again').count(): break
         r = await pg.evaluate('window.SC_CORE.G().scores')
-        check('manille : partie complete jusqu\'a 101', max(r) >= 101 and not pg._errs, (r, pg._errs[:2])); await pg.close()
+        check('manille : partie complete jusqu\'a 101', max(r) >= 101 and not pg._errs, (r, pg._errs[:2]))
+        # 15/12 soir (Antoine) : fin de partie => retour automatique a l'accueil
+        try: await pg.wait_for_function('!!document.querySelector("#modal .box.home #m_go")', timeout=15000); ok = True
+        except Exception: ok = False
+        check('fin de partie : retour automatique au menu d\'accueil', ok and not pg._errs, pg._errs[:2])
+        # 15/12 soir : a la contree, toutes les mains rangees des la donne (l'invite en ligne voyait la sienne en vrac)
+        await pg.click('[data-m="contree"]'); await pg.click('#m_go'); await pg.wait_for_timeout(900)
+        r = await pg.evaluate('''(()=>{const G=window.SC_CORE.G(),O={S:0,H:1,C:2,D:3};return G.t==null && G.hands.every(h=>h.length===8&&h.every((c,i)=>!i||O[h[i-1].s]<=O[c.s]))})()''')
+        check('contree : les 4 mains rangees par couleur des la distribution', r, r)
+        await pg.close()
         # 16d. retours d'Antoine du 14/12 soir
         pg = await page(b)
         r = await pg.evaluate("""(()=>{const J=window.SC_JOKES,seen=new Set();for(let i=0;i<J.length;i++)seen.add(window.EC_nextJoke());return [J.length,seen.size,J.some(j=>/Picon|Hopla|bredele|schmeckt/i.test(j))]})()""")

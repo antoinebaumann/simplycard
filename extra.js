@@ -219,6 +219,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
     d.innerHTML = `<div>${html}<div class="xrow" style="margin-top:10px">${btns.map((b, i) => `<button class="xbtn ${i === btns.length - 1 ? "main" : ""}" data-i="${i}">${b[0]}</button>`).join("")}</div></div>`;
     root.appendChild(d);
     d.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => { d.remove(); btns[+b.dataset.i][1](); });
+    return d;
   }
   let curMode = "";
 
@@ -395,7 +396,9 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
       if (over) {
         const best = Math.min(...scores), win = scores[0] === best;
         STATS(win);
-        dlg(`<h3>${win ? "🏆 Tu gagnes la partie !" : "Partie terminée"}</h3><p>${lines}</p>`, [["Menu", () => { RUN++; root.classList.remove("on"); document.body.classList.remove("xgon"); EXIT(); }], ["Rejouer", () => { const C = window.SC_CORE; if (C && C.P.tokens < 10) { RUN++; root.classList.remove("on"); document.body.classList.remove("xgon"); EXIT(); return; } if (C) { C.P.tokens -= 10; C.save(); } scores = [0, 0, 0, 0]; newRound(0); }]]);
+        const endD = dlg(`<h3>${win ? "🏆 Tu gagnes la partie !" : "Partie terminée"}</h3><p>${lines}</p>`, [["Menu", () => { RUN++; root.classList.remove("on"); document.body.classList.remove("xgon"); EXIT(); }], ["Rejouer", () => { const C = window.SC_CORE; if (C && C.P.tokens < 10) { RUN++; root.classList.remove("on"); document.body.classList.remove("xgon"); EXIT(); return; } if (C) { C.P.tokens -= 10; C.save(); } scores = [0, 0, 0, 0]; newRound(0); }]]);
+        /* 15/12 (Antoine) : fin de partie => retour automatique au menu */
+        const t0 = Date.now(), r0 = RUN, iv = setInterval(() => { if (!endD.isConnected || RUN !== r0) { clearInterval(iv); return; } if (Date.now() - t0 < 4500 || document.querySelector("#xcel,#xxp,#xlvl")) return; clearInterval(iv); const mb = endD.querySelector('[data-i="0"]'); if (mb) mb.click(); }, 400);
       } else dlg(`<h3>${w === 0 ? "🎉 Tu as posé toutes tes cartes !" : NAMES[w] + " a fini la manche"}</h3><p>${lines}</p>`, [["Manche suivante", () => newRound((w + 1) % N)]]);
     }
     newRound(0);
