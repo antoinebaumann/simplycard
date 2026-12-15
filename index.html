@@ -321,7 +321,7 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
   <div id="modal"></div>
 </div>
 <script>window.EC_DECORS=[["foret","For\u00eat enchant\u00e9e",1],["night","Nuit \u00e9toil\u00e9e",1],["noel","No\u00ebl (offert pour les f\u00eates)",Date.now()<Date.UTC(2027,0,7)?1:11],["couchant","Coucher de soleil",5],["plage","Plage de jour",6],["prairie","Prairie printani\u00e8re",7],["montagne","Montagnes et lac",8],["automne","Automne",10],["western","Western",12],["ville","Ville de nuit",13],["espace","Espace \u00e9toil\u00e9",14],["galaxie","La galaxie",15]];</script>
-<script>(function(){var V="2026.12.15a",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>(function(){var V="2026.12.15b",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -3483,8 +3483,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   const NAMEF = { S: "Pique", H: "C\u0153ur", D: "Carreau", C: "Tr\xE8fle", X: "Couronne", TA: "Tout atout", SA: "Sans atout" };
   const LAB = { "1": "1", "N": "C", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9", "10": "10", "J": "V", "Q": "D", "K": "R", "A": "A" };
   const NAMES = ["Toi", "Sarah", "Camille", "Lucas", "Emma"];
-  const SEATMAP = { 3: ["#s0b", "#s1", "#s3"], 4: ["#s0b", "#s1", "#s2", "#s3"], 5: ["#s0b", "#s1", "#s2", "#s4", "#s3"] };
-  const POSN = { 3: [[0, 1], [1, 0], [-1, 0]], 4: [[0, 1], [1, 0], [0, -1], [-1, 0]], 5: [[0, 1], [1, 0.12], [0.62, -0.9], [-0.62, -0.9], [-1, 0.12]] };
+  /* 15/12 (Antoine) : on joue dans le sens des aiguilles d'une montre : toi (en bas), puis le joueur de gauche, celui d'en face, celui de droite */
+  const SEATMAP = { 3: ["#s0b", "#s3", "#s1"], 4: ["#s0b", "#s3", "#s2", "#s1"], 5: ["#s0b", "#s3", "#s4", "#s2", "#s1"] };
+  const POSN = { 3: [[0, 1], [-1, 0], [1, 0]], 4: [[0, 1], [-1, 0], [0, -1], [1, 0]], 5: [[0, 1], [-1, 0.12], [-0.62, -0.9], [0.62, -0.9], [1, 0.12]] };
   const NPL = { whist: [3, 4], barbu: [3, 4], tarot: [3, 4, 5] };
   const SE = () => Array.from({ length: G2.n }, (_, k) => k), OT = () => SE().slice(1);
   const MODES = {
@@ -5520,8 +5521,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}</script>
-<script src="extra.js?v=2026.12.15a"></script>
-<script src="social.js?v=2026.12.15a"></script>
-<script src="payments.js?v=2026.12.15a"></script>
+<script src="extra.js?v=2026.12.15b"></script>
+<script src="social.js?v=2026.12.15b"></script>
+<script src="payments.js?v=2026.12.15b"></script>
 </body>
 </html>

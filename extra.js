@@ -982,11 +982,18 @@ ${spots}</svg>`;
   cst.textContent = `
 #xcel .pr{position:absolute;font-size:44px;line-height:1;pointer-events:none}
 #xcel .stage{position:relative;display:flex;align-items:center;justify-content:center;width:300px;height:190px}
-#xxp{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:100001;width:230px;padding:12px 16px;border-radius:16px;background:rgba(8,10,16,.94);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.6);font:800 17px Sora,system-ui,sans-serif;color:#fff;text-align:center;animation:xpop .25s both;pointer-events:none;transition:opacity .25s}
-#xxp.up span{color:#8ee08a}#xxp.dn span{color:#ff8a8a}#xxp.out{opacity:0}
-#xxp .xb{height:10px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:8px}
-#xxp .xb b{display:block;height:100%;background:linear-gradient(90deg,#f2b52a,#ffd45c);transition:width .7s ease-out}
-#xxp.dn .xb b{background:linear-gradient(90deg,#d9434f,#ff8a8a)}
+#xxp{position:fixed;inset:0;margin:auto;height:max-content;z-index:100001;width:min(86vw,330px);padding:16px 18px 14px;border-radius:20px;background:linear-gradient(160deg,rgba(28,22,8,.96),rgba(8,10,14,.97));border:2px solid #f3d27a;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 28px rgba(243,210,122,.45),0 16px 40px rgba(0,0,0,.7);font:800 17px Sora,system-ui,sans-serif;color:#fff;text-align:center;animation:xpop .3s both;transition:opacity .3s}
+#xxp .xt{font-size:30px;letter-spacing:.02em;background:linear-gradient(180deg,#fff3c4,#e8c66a 55%,#a87724);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+#xxp.dn .xt{background:linear-gradient(180deg,#ffd0d0,#ff8a8a);-webkit-background-clip:text;background-clip:text}
+#xxp .xn{font:700 14px Sora,system-ui,sans-serif;color:#f6ecd4;margin:2px 0 10px}
+#xxp .xb{position:relative;height:22px;border-radius:12px;padding:3px;background:rgba(0,0,0,.5);border:1.5px solid #f3d27a;box-shadow:inset 0 2px 4px rgba(0,0,0,.7),0 0 10px rgba(243,210,122,.35)}
+#xxp .xb i{display:block;height:100%;border-radius:9px;background:linear-gradient(180deg,#fff3c4,#f3d27a 40%,#b8862c);box-shadow:0 0 10px rgba(243,210,122,.8),inset 0 1px 0 rgba(255,255,255,.7);transition:width .9s cubic-bezier(.2,.8,.2,1);min-width:0}
+#xxp.dn .xb i{background:linear-gradient(180deg,#ffe2a8,#d9a441 45%,#8a5d1c)}
+#xxp .lgs10{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:5px}
+#xxp .lgs10 b{height:9px;border-radius:3px;background:rgba(255,255,255,.12);transition:background .35s}
+#xxp .lgs10 b.on{background:linear-gradient(180deg,#fff3c4,#f3d27a);box-shadow:0 0 6px rgba(243,210,122,.7)}
+#xxp .xf{margin-top:8px;font:600 12.5px Sora,system-ui,sans-serif;color:#e8eef7}
+#xxp.out{opacity:0}
 #xxp .lgl{margin-top:8px;font:600 13px Sora,system-ui,sans-serif;color:#e8eef7}#xxp .lgl i{font-style:normal;color:#8ee08a}#xxp.dn .lgl i{color:#ff8a8a}
 .lgn{display:inline-block;padding:1px 9px;border-radius:99px;font-weight:700;line-height:1.35}
 .lgn.lg1{background:linear-gradient(180deg,#f0b98a,#b8743f 55%,#8a5228);color:#2b1406;border:1.5px solid #f7d2ae;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 3px rgba(0,0,0,.35),0 2px 5px rgba(0,0,0,.5);text-shadow:0 1px 0 rgba(255,235,210,.6)}
@@ -1078,12 +1085,20 @@ ${spots}</svg>`;
   window.SC_celebrate = celebrate;
   /* petite fenêtre d'XP (1 s, se ferme seule) : la barre monte après une victoire, descend après une défaite */
   function xpPop(info) {
+    /* 15/12 (Antoine) : barre d'XP doree au centre, d'un seul tenant (pas de cases) ;
+       les 10 paliers visibles sont reserves aux ligues multijoueur (ligne du dessous) */
     const o = document.getElementById("xxp"); if (o) o.remove();
-    const x = document.createElement("div"); x.id = "xxp"; x.className = info.xp < 0 ? "dn" : "up";
-    x.innerHTML = `<span>${info.xp > 0 ? "+" : "−"}${Math.abs(info.xp)} XP ${info.xp > 0 ? "⬆️" : "⬇️"}</span><div class="xb"><b style="width:${info.from}%"></b></div>${info.lg ? `<div class="lgl">${info.lg.icon} ${info.lg.up ? "Nouvelle ligue : " : ""}<b>${info.lg.name}</b> ${info.lg.i < 5 ? info.lg.step + "/10" : info.lg.world + " pts"} <i>${info.lg.d > 0 ? "+" : info.lg.d < 0 ? "−" : ""}${info.lg.d ? Math.abs(info.lg.d) : ""}</i></div>` : ""}`;
+    let L = null; try { L = C().level(); } catch (e) {}
+    const up = info.xp >= 0, x = document.createElement("div"); x.id = "xxp"; x.className = up ? "up" : "dn";
+    const pc = (v) => Math.max(0, Math.min(100, v || 0));
+    const left = L ? Math.max(0, L.need - L.x) : 0;
+    const lg = info.lg, seg10 = (n) => Array.from({ length: 10 }, (_, k) => `<b class="${k < n ? "on" : ""}"></b>`).join("");
+    const lgHTML = !lg ? "" : `<div class="lgl">${lg.icon} ${lg.up ? "Nouvelle ligue : " : "Ligue "}<b>${lg.name}</b>${lg.d ? ` <i>${lg.d > 0 ? "+" : "−"}${Math.abs(lg.d)}</i>` : ""}${lg.i < 5 ? `<div class="lgs10">${seg10(lg.up ? 0 : Math.max(0, Math.min(10, lg.step - (lg.d || 0))))}</div><div class="xf">${lg.step} / 10 paliers${lg.i < 4 ? "" : " · puis le classement mondial 🌍"}</div>` : `<div class="xf">🌍 Classement mondial : ${lg.world} pts</div>`}</div>`;
+    x.innerHTML = `<div class="xt">${up ? "+" : "−"}${Math.abs(info.xp)} XP</div>${L ? `<div class="xn">${L.name}</div>` : ""}<div class="xb"><i style="width:${pc(info.from)}%"></i></div><div class="xf">${info.to >= 100 ? "Niveau suivant atteint ! 🎉" : `encore ${left} XP pour le niveau ${L ? L.n + 1 : ""}`}</div>${lgHTML}`;
     document.body.appendChild(x);
-    requestAnimationFrame(() => requestAnimationFrame(() => { const bb = x.querySelector("b"); if (bb) bb.style.width = info.to + "%"; }));
-    setTimeout(() => { x.classList.add("out"); setTimeout(() => x.remove(), 250); }, info.lg && info.lg.up ? 1800 : 1000);
+    x.onclick = () => x.remove();
+    setTimeout(() => { const f = x.querySelector(".xb i"); if (f) f.style.width = pc(info.to) + "%"; const g = x.querySelector(".lgs10"); if (g && lg) g.innerHTML = seg10(lg.step); }, 350);
+    setTimeout(() => { x.classList.add("out"); setTimeout(() => x.remove(), 300); }, lg ? 3400 : 2400);
   }
   window.SC_xpPop = xpPop;
   /* ---------- fin de partie : jetons + XP ---------- */
@@ -1092,7 +1107,12 @@ ${spots}</svg>`;
     const P = core.P;
     P.games = (P.games || 0) + 1; if (win) P.wins = (P.wins || 0) + 1;
     const L0 = core.level(), before = L0.i, from = Math.round(L0.x / L0.need * 100);
-    let xp = win ? 40 : -20;
+    /* 15/12 (Antoine) : defaite -20 XP partout ; victoire = 2 fois la mise en equipe (2 contre 2 : belote, contree, manille, tarot),
+       et 1 fois par adversaire dans les jeux chacun pour soi (1 contre 3 au barbu, whist, president, rami, 8 americain = 3 fois) */
+    const G0 = core.G(), md = G0.mode, nP = G0.n || 4;
+    const TEAMG = ["belote", "contree", "manille", "tarot"], SOLOG = ["echecs", "solitaire"];
+    const mult = TEAMG.includes(md) || SOLOG.includes(md) ? 2 : Math.max(2, Math.min(3, nP - 1));
+    let xp = win ? 20 * mult : -20;
     const floor = floorXp(Math.max(P.lvlMax || 0, before));
     if (P.xp + xp < floor) xp = floor - P.xp;
     P.xp += xp;
@@ -1250,8 +1270,8 @@ ${spots}</svg>`;
 #xon .b:disabled{opacity:.4}
 #xon .lg{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border-radius:14px;padding:10px}
 #xon .lg .ic{font-size:38px}
-#xon .lgs{display:grid;gap:5px}#xon .lgr{display:grid;grid-template-columns:86px 1fr 70px;align-items:center;gap:8px;background:rgba(255,255,255,.06);border-radius:10px;padding:5px 8px;font-size:13px}
-#xon .lgr .st{height:7px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden}#xon .lgr .st i{display:block;height:100%;background:linear-gradient(90deg,#f2b52a,#ffd45c)}#xon .lgr .st em{font-size:11px;font-style:normal}#xon .lgr .st:has(em){height:auto;background:none}
+#xon .lgs{display:grid;gap:5px}#xon .lgr{display:grid;grid-template-columns:86px 1fr 92px;align-items:center;gap:8px;background:rgba(255,255,255,.06);border-radius:10px;padding:5px 8px;font-size:13px}
+#xon .lgr .st{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;height:9px}#xon .lgr .st i{display:block;height:100%;border-radius:2px;background:rgba(255,255,255,.14)}#xon .lgr .st i.on{background:linear-gradient(90deg,#f2b52a,#ffd45c);box-shadow:0 0 4px rgba(243,210,122,.6)}#xon .lgr .st:has(em){display:block}#xon .lgr .st em{font-size:11px;font-style:normal}#xon .lgr .st:has(em){height:auto;background:none}
 #xon .lgr .lgn{justify-self:start;font-size:12px}
 #xon .bar{height:8px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}#xon .bar b{display:block;height:100%;background:linear-gradient(90deg,#f2b52a,#ffd45c)}
 #xon table{width:100%;border-collapse:collapse;font-size:13px}#xon td{padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
@@ -1285,7 +1305,7 @@ ${spots}</svg>`;
     const L = league(p.rating), nx = LEAGUES[LEAGUES.indexOf(L) + 1];
     const pct = nx ? Math.max(3, Math.round((p.rating - L[1]) / (nx[1] - L[1]) * 100)) : 100;
     let html = `<h2>🏆 Ligues & tournoi</h2>
-    <h3 style="margin-top:4px">🎖️ Mes ligues, jeu par jeu</h3><div class="lgs">${(window.EC_LGMODES || []).map((m) => { const I = window.EC_lgInfo(m); return `<div class="lgr"><span class="gm">${({ belote: "Belote", contree: "Contrée", whist: "Whist", barbu: "Barbu", tarot: "Tarot", president: "Président", cinqrois: "Rami Royal", huit: "Huit", echecs: "Échecs" })[m]}</span><span class="${I.cls}">${I.icon} ${I.name}</span><span class="st">${I.i < 5 ? `<i style="width:${I.step * 10}%"></i>` : `<em data-w="${m}">${I.world} pts</em>`}</span></div>`; }).join("")}</div>
+    <h3 style="margin-top:4px">🎖️ Mes ligues, jeu par jeu</h3><div class="lgs">${(window.EC_LGMODES || []).map((m) => { const I = window.EC_lgInfo(m); return `<div class="lgr"><span class="gm">${({ belote: "Belote", contree: "Contrée", whist: "Whist", barbu: "Barbu", tarot: "Tarot", president: "Président", cinqrois: "Rami Royal", huit: "Huit", echecs: "Échecs" })[m]}</span><span class="${I.cls}">${I.icon} ${I.name}</span><span class="st">${I.i < 5 ? Array.from({ length: 10 }, (_, k) => `<i class="${k < I.step ? "on" : ""}"></i>`).join("") : `<em data-w="${m}">${I.world} pts</em>`}</span></div>`; }).join("")}</div>
     <p class="note">10 étapes par ligue : Newbie → Bronze → Argent → Or → Diamant → classement mondial 🌍. Une ligue atteinte reste acquise.</p>
     <div class="tabs" style="margin-top:10px"><button class="b ${tab === "lig" ? "on" : ""}" data-t="lig">Classement</button><button class="b ${tab === "tour" ? "on" : ""}" data-t="tour">Tournoi</button><button class="b ${tab === "how" ? "on" : ""}" data-t="how">Règles</button></div><div id="on_body"><p class="note">Chargement…</p></div>`;
     show(html);

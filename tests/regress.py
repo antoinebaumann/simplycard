@@ -245,11 +245,16 @@ async def main():
         await pg.wait_for_timeout(150)
         xp = await pg.evaluate('(()=>{const e=document.querySelector("#xxp");return e?[e.innerText,e.className]:null})()')
         check('victoire : +40 XP, fenetre d\'XP qui monte', xp and '+40 XP' in xp[0] and 'up' in xp[1] and await pg.evaluate('window.SC_CORE.P.xp') == x0 + 40, (xp, x0))
-        await pg.wait_for_timeout(1400)
-        check('fenetre d\'XP fermee seule apres 1 s', await pg.locator('#xxp').count() == 0)
+        r = await pg.evaluate('(()=>{const e=document.querySelector("#xxp");const b=e.getBoundingClientRect();return [e.querySelectorAll(".xs i,.lgs10 b").length,e.querySelectorAll(".xb i").length,Math.abs((b.left+b.right)/2-innerWidth/2)<4,Math.abs((b.top+b.bottom)/2-innerHeight/2)<4]})()')
+        check('barre d\'XP (15/12) : une seule barre doree, sans cases, au centre de l\'ecran', r == [0, 1, True, True], r)
+        await pg.wait_for_timeout(2700)
+        check('fenetre d\'XP fermee seule apres 2,4 s', await pg.locator('#xxp').count() == 0)
         await pg.evaluate('window.SC_END(false,false)'); await pg.wait_for_timeout(300); await pg.click('#xcel'); await pg.wait_for_timeout(150)
         xp = await pg.evaluate('(()=>{const e=document.querySelector("#xxp");return e?[e.innerText,e.className]:null})()')
         check('defaite : -20 XP, la barre descend', xp and '20 XP' in xp[0] and 'dn' in xp[1] and await pg.evaluate('window.SC_CORE.P.xp') == x0 + 20, (xp, x0))
+        await pg.wait_for_timeout(2700)
+        r = await pg.evaluate('(()=>{const C=window.SC_CORE,G=C.G();const o=[G.mode,G.n];const out=[];for(const [m,n] of [["barbu",4],["whist",3],["belote",4],["tarot",5]]){G.mode=m;G.n=n;out.push(window.SC_END(true,false).xp);document.querySelectorAll("#xcel,#xxp,#xlvl").forEach(e=>e.remove());}G.mode=o[0];G.n=o[1];return out})()')
+        check('XP (15/12) : victoire 1 contre 3 = 3x la defaite (+60), equipe ou 1 contre 2 = 2x (+40)', r == [60, 40, 40, 40], r)
         await pg.close()
         # 14. accueil : couronne des recompenses + amis / forum / alliance / VIP
         pg = await page(b)
@@ -397,6 +402,8 @@ async def main():
         await pg.click('[data-lv="4"]'); await start(pg, 'belote'); await pg.wait_for_timeout(1200)
         r = await pg.evaluate('(()=>{const C=window.SC_CORE;return [[1,2,3].map(p=>C.catLv(p)),document.querySelector("#s2 .nm").textContent,!!document.querySelector("#s2.catseat"),document.querySelector("#s1 .nm").textContent!=="Le Chat"]})()')
         check('niveau Chat (15/12) : seul le joueur d\'en face est le Chat, les deux autres en Expert', r == [[2, 4, 2], 'Le Chat', True, True], r)
+        r = await pg.evaluate('(()=>{const N=window.SC_CORE.names();const x=(id)=>{const b=document.querySelector(id).getBoundingClientRect();return b.left+b.width/2};return [document.querySelector("#s3 .nm").textContent===N[1],document.querySelector("#s1 .nm").textContent===N[3],x("#s3")<innerWidth/2,x("#s1")>innerWidth/2]})()')
+        check('sens des aiguilles d\'une montre (15/12) : apres toi, le joueur de gauche, puis en face, puis a droite', r == [True, True, True, True], r)
         await pg.evaluate('window.SC_CORE.home()'); await pg.wait_for_timeout(300)
         check('IA Chat dans tous les jeux sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
         # 17. iPhone : les decors et les nouveaux fichiers sont bien dans l'appli
@@ -522,7 +529,7 @@ async def main():
         check('defi : partie au niveau Chat, offerte (ni jeton ni partie gratuite)', st == [4, True, before[0], before[1]], (st, before))
         await pg.wait_for_timeout(1500)
         cs = await pg.evaluate('[...document.querySelectorAll("#table .seat.catseat")].map(s=>[s.querySelector(".nm").textContent,!!s.querySelector(".av img")])')
-        check('defi belote : deux chats adverses avec leur image', cs == [['Le Chat', True], ['Le Matou', True]], cs)
+        check('defi belote : deux chats adverses avec leur image', sorted(cs) == [['Le Chat', True], ['Le Matou', True]], cs)
         lv = await pg.evaluate('[0,1,2,3].map(p=>window.SC_CORE.catLv(p))')
         check('defi belote : chats au niveau max, partenaire expert', lv == [4, 4, 2, 4], lv)
         fb = await pg.evaluate('window.SC_CORE.P.freeBonus||0')
@@ -566,7 +573,7 @@ async def main():
             if mode in ('huit', 'echecs'):
                 ok = r['run'] and r['x'] >= 1 and r['chat']
             else:
-                ok = r['run'] and r['lvl'] == 4 and len(r['seats']) >= 1 and r['seats'][0] == 'Le Chat'
+                ok = r['run'] and r['lvl'] == 4 and 'Le Chat' in r['seats']
             check(f'defi {mode} : contre le Chat, visible a la table', ok, r)
             check(f'defi {mode} sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
         # abandon du defi : le niveau choisi revient
