@@ -312,7 +312,7 @@ def testflight():
     if b['attributes'].get('usesNonExemptEncryption') is None: patch('builds', bid, {'usesNonExemptEncryption': False})
     bl = get(f'/v1/builds/{bid}/betaBuildLocalizations')
     if not (bl and bl['data']):
-        print('WHATS NEW', bool(post('betaBuildLocalizations', {'locale': 'fr-FR', 'whatsNew': 'Packs de parties, ligues par jeu, parrainage, jeu automatique. Dites-nous ce qui cloche !'},
+        print('WHATS NEW', bool(post('betaBuildLocalizations', {'locale': 'fr-FR', 'whatsNew': 'Jeu dans le sens des aiguilles d une montre, nouvel accueil, barre d XP et paliers de ligue, le Chat fait les blagues, retour auto au menu. Dites-nous ce qui cloche !'},
             {'build': {'data': {'type': 'builds', 'id': bid}}})))
     gs = get(f'/v1/apps/{aid}/betaGroups')['data']
     g = next((x for x in gs if x['attributes']['name'] == 'Testeurs EasyCards'), None)
