@@ -41,7 +41,7 @@ async function googleToken(): Promise<string> {
   return j.access_token;
 }
 
-const isConsumable = (p: string) => p.startsWith("easycards_tokens_") || p === "easycards_parties_10";
+const isConsumable = (p: string) => p.startsWith("easycards_cadeau_vip_") || p.startsWith("easycards_tokens_") || /^easycards_parties_(5|10|20)$/.test(p);
 async function verifyAndroid(productId: string, token: string) {
   const at = await googleToken();
   const base = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PKG}/purchases`;
@@ -95,15 +95,47 @@ async function verifyIos(productId: string, transactionId: string) {
   return { active: false, expiry: 0 };
 }
 
+// Journal des achats verifies (pour le rapport du soir). Ne bloque jamais la reponse.
+async function logPurchase(platform: string, productId: string, ref: string, r: { active: boolean }) {
+  try {
+    if (!r.active) return;
+    const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !key) return;
+    await fetch(`${url}/rest/v1/ec_purchases?on_conflict=ref`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: "Bearer " + key, "content-type": "application/json", Prefer: "resolution=ignore-duplicates,return=minimal" },
+      body: JSON.stringify({ ref: platform + ":" + ref, platform, product_id: productId }),
+    });
+  } catch (_e) { /* rien */ }
+}
+
+// 21/12 : « Offrir EasyCards » : apres un achat cadeau verifie, cree (une seule fois par transaction) un code VIP a offrir
+async function addGift(pid: string, r: { active: boolean }, b: Record<string, unknown>) {
+  if (!pid.startsWith("easycards_cadeau_vip_") || !r.active) return r;
+  try {
+    const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !key) return r;
+    const tx = (b.platform === "ios" ? "ios:" + String(b.transactionId) : "android:" + String(b.token));
+    const uid = typeof b.uid === "string" && /^[0-9a-f-]{36}$/i.test(b.uid) ? b.uid : null;
+    const q = await fetch(`${url}/rest/v1/rpc/gift_create_srv`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: "Bearer " + key, "content-type": "application/json" },
+      body: JSON.stringify({ p_tx: tx, p_product: pid, p_buyer: uid }),
+    });
+    const code = q.ok ? await q.json() : null;
+    return { ...r, code };
+  } catch (_e) { return r; }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
   try {
     const b = await req.json();
     const pid = String(b.productId || "");
-    if (!/^easycards_(vip_monthly|parties_10|tokens_(small|medium|large))$/.test(pid)) return json({ error: "produit" }, 400);
-    if (b.platform === "android" && b.token) return json(await verifyAndroid(pid, String(b.token)));
-    if (b.platform === "ios" && b.transactionId) return json(await verifyIos(pid, String(b.transactionId)));
+    if (!/^easycards_(vip_(monthly|yearly)|parties_(5|10|20)|tokens_(small|medium|large)|cadeau_vip_(1m|12m))$/.test(pid)) return json({ error: "produit" }, 400);
+    if (b.platform === "android" && b.token) { const r = await verifyAndroid(pid, String(b.token)); await logPurchase("android", pid, String(b.token), r); return json(await addGift(pid, r, b)); }
+    if (b.platform === "ios" && b.transactionId) { const r = await verifyIos(pid, String(b.transactionId)); await logPurchase("ios", pid, String(b.transactionId), r); return json(await addGift(pid, r, b)); }
     return json({ error: "parametres" }, 400);
   } catch (_e) {
     return json({ active: false, expiry: 0, error: "verification" }, 500);

@@ -242,10 +242,10 @@
     try {
       const n = await rpc("referral_rewards");
       if (n > 0) {
+        refGive(REF_GIFT * n, n > 1 ? `${n} amis ont rejoint EasyCards grâce à toi !` : "Un ami a rejoint EasyCards grâce à toi !");
         const st = await rpc("referral_stats"); const f = (st && st.filleuls) || 0; const P = C().P;
-        if (f >= 5 && (P.refVip || 0) < 5) { P.refVip = 5; C().save(); setTimeout(poll, 1500); pop(`<h2>🎉 5 amis parrainés !</h2><p>Merci de faire connaître EasyCards : tu gagnes <b>3 mois de VIP</b> en plus ⭐</p>`, [["Super !", null]]); }
-        else if (f >= 3 && (P.refVip || 0) < 3) { P.refVip = 3; C().save(); setTimeout(poll, 1500); pop(`<h2>🎉 3 amis parrainés !</h2><p>Tu gagnes <b>1 mois de VIP offert</b> ⭐ Encore ${Math.max(0, 5 - f)} ami${5 - f > 1 ? "s" : ""} et c'est 3 mois de plus !</p>`, [["Super !", null]]); }
-        else toast(n > 1 ? `👥 ${n} amis ont rejoint EasyCards grâce à toi !` : "👥 Un ami a rejoint EasyCards grâce à toi !");
+        if (f >= 5 && (P.refVip || 0) < 5) { P.refVip = 5; C().save(); setTimeout(poll, 1500); setTimeout(() => pop(`<h2>🎉 5 amis parrainés !</h2><p>Merci de faire connaître EasyCards : tu gagnes <b>3 mois de VIP</b> en plus ⭐</p>`, [["Super !", null]]), 3000); }
+        else if (f >= 3 && (P.refVip || 0) < 3) { P.refVip = 3; C().save(); setTimeout(poll, 1500); setTimeout(() => pop(`<h2>🎉 3 amis parrainés !</h2><p>Tu gagnes <b>1 mois de VIP offert</b> ⭐ Encore ${Math.max(0, 5 - f)} ami${5 - f > 1 ? "s" : ""} et c'est 3 mois de plus !</p>`, [["Super !", null]]), 3000); }
       }
     } catch (e) {}
     const pend = LS("ec_ref"); if (pend && !C().P.refBy) refClaim(pend, true);

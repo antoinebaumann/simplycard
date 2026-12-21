@@ -213,9 +213,9 @@ async def main():
         await start(pg, 'belote'); await pg.wait_for_timeout(2500)
         rad = await pg.evaluate('(()=>{const c=document.querySelector("#hand .card");if(!c)return 0;return parseFloat(getComputedStyle(c).borderTopLeftRadius)/c.offsetWidth})()')
         check('cartes arrondies', rad >= 0.14, rad)
-        # 9. bouton de tri : ne cache ni le joueur de droite ni les cartes
-        ov = await pg.evaluate('(()=>{const b=document.querySelector("#sortB"),s=document.querySelector("#s1"),h=document.querySelector("#hand");if(!b)return "absent";const r=b.getBoundingClientRect(),q=s.getBoundingClientRect(),c=[...h.querySelectorAll(".card")].map(x=>x.getBoundingClientRect());const hit=(a,z)=>!(a.right<=z.left||a.left>=z.right||a.bottom<=z.top||a.top>=z.bottom);return (hit(r,q)?"joueur ":"")+(c.some(x=>hit(r,x))?"cartes":"")})()')
-        check('bouton de tri sans chevauchement', ov == '', ov)
+        # 9. 21/12 (Antoine) : plus de boutons « Tri auto » ni « Jeu auto », plus de panneau bleu des plis a gauche
+        r = await pg.evaluate('[document.querySelectorAll("#sortB,#autoB").length, (()=>{const e=document.querySelector("#live");return e?getComputedStyle(e).display:"none"})()]')
+        check('21/12 : plus de boutons tri auto / jeu auto, plus de panneau des plis', r == [0, 'none'], r)
         # 10. le chat en haut a gauche ouvre le profil sans quitter la partie
         await pg.click('header .logo'); await pg.wait_for_timeout(500)
         okp = await pg.locator('#xon.on #pf_ok').count()
@@ -229,7 +229,7 @@ async def main():
         # 12. menu pause : profil + confidentialite et contact
         await pg.evaluate('document.querySelector("#chat").classList.remove("on")')
         await pg.click('#menuBtn'); await pg.wait_for_timeout(300)
-        check('menu pause : profil + confidentialite', await pg.locator('#m_pf').count() == 1 and await pg.locator('#m_pv[href="privacy.html"]').count() == 1)
+        check('menu pause : profil, accueil, plus de lien confidentialite (21/12)', await pg.locator('#m_pf').count() == 1 and await pg.locator('#m_pv').count() == 0 and await pg.locator('#m_home').count() == 1)
         check('nouveautes sans erreur en partie', not pg._errs, pg._errs[:2]); await pg.close()
         # 13. fin de partie : XP affichee, 10 animations de victoire et 10 de defaite
         pg = await page(b)
@@ -244,17 +244,17 @@ async def main():
         await pg.evaluate('window.SC_END(true,false)'); await pg.wait_for_timeout(300); await pg.click('#xcel')
         await pg.wait_for_timeout(150)
         xp = await pg.evaluate('(()=>{const e=document.querySelector("#xxp");return e?[e.innerText,e.className]:null})()')
-        check('victoire : +40 XP, fenetre d\'XP qui monte', xp and '+40 XP' in xp[0] and 'up' in xp[1] and await pg.evaluate('window.SC_CORE.P.xp') == x0 + 40, (xp, x0))
+        check('victoire : +50 XP, fenetre d\'XP qui monte', xp and '+50 XP' in xp[0] and 'up' in xp[1] and await pg.evaluate('window.SC_CORE.P.xp') == x0 + 50, (xp, x0))
         r = await pg.evaluate('(()=>{const e=document.querySelector("#xxp");const b=e.getBoundingClientRect();return [e.querySelectorAll(".xs i,.lgs10 b").length,e.querySelectorAll(".xb i").length,Math.abs((b.left+b.right)/2-innerWidth/2)<4,Math.abs((b.top+b.bottom)/2-innerHeight/2)<4]})()')
         check('barre d\'XP (15/12) : une seule barre doree, sans cases, au centre de l\'ecran', r == [0, 1, True, True], r)
         await pg.wait_for_timeout(2700)
         check('fenetre d\'XP fermee seule apres 2,4 s', await pg.locator('#xxp').count() == 0)
         await pg.evaluate('window.SC_END(false,false)'); await pg.wait_for_timeout(300); await pg.click('#xcel'); await pg.wait_for_timeout(150)
         xp = await pg.evaluate('(()=>{const e=document.querySelector("#xxp");return e?[e.innerText,e.className]:null})()')
-        check('defaite : -20 XP, la barre descend', xp and '20 XP' in xp[0] and 'dn' in xp[1] and await pg.evaluate('window.SC_CORE.P.xp') == x0 + 20, (xp, x0))
+        check('defaite : -20 XP, la barre descend', xp and '20 XP' in xp[0] and 'dn' in xp[1] and await pg.evaluate('window.SC_CORE.P.xp') == x0 + 30, (xp, x0))
         await pg.wait_for_timeout(2700)
-        r = await pg.evaluate('(()=>{const C=window.SC_CORE,G=C.G();const o=[G.mode,G.n];const out=[];for(const [m,n] of [["barbu",4],["whist",3],["belote",4],["tarot",5]]){G.mode=m;G.n=n;out.push(window.SC_END(true,false).xp);document.querySelectorAll("#xcel,#xxp,#xlvl").forEach(e=>e.remove());}G.mode=o[0];G.n=o[1];return out})()')
-        check('XP (15/12) : victoire 1 contre 3 = 3x la defaite (+60), equipe ou 1 contre 2 = 2x (+40)', r == [60, 40, 40, 40], r)
+        r = await pg.evaluate('(()=>{const C=window.SC_CORE,G=C.G();const o=[G.mode,G.n];const out=[];for(const [m,n] of [["barbu",4],["whist",3],["belote",4],["tarot",5],["solitaire",1]]){G.mode=m;G.n=n;out.push(window.SC_END(true,false).xp);document.querySelectorAll("#xcel,#xxp,#xlvl").forEach(e=>e.remove());}G.mode=o[0];G.n=o[1];return out})()')
+        check('XP (21/12) : victoire 50 XP en equipe et a 3, 60 XP a 4, solitaire 15', r == [60, 50, 50, 50, 15], r)
         await pg.close()
         # 14. accueil : couronne des recompenses + amis / forum / alliance / VIP
         pg = await page(b)
@@ -273,11 +273,12 @@ async def main():
         # 15. 2 parties gratuites par jour, puis 10 jetons
         t0 = await pg.evaluate('window.SC_CORE.P.tokens')
         r = await pg.evaluate('[window.EC_freeLeft("net"), window.EC_freeGame("net"), window.EC_freeGame("net"), window.EC_freeGame("net"), window.EC_freeLeft("net")]')
-        check('en ligne : 2 parties gratuites par jour', r == [2, True, True, False, 0], r)
+        r = (r + await pg.evaluate('[window.EC_freeGame("net"), window.EC_freeLeft("net")]'))[1:] if len(r) == 5 else r
+        check('en ligne : 3 parties gratuites par jour (21/12)', r == [True, True, True, 0, False, 0], r)
         r = await pg.evaluate('(()=>{const v=window.EC_isVIP;window.EC_isVIP=()=>true;const a=[window.EC_FREE("net")];window.EC_isVIP=v;return a})()')
         check('VIP : 5 parties en ligne par jour', r == [5], r)
         r = await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.freeDay="2000-01-01";return [window.EC_freeLeft("net")]})()')
-        check('parties gratuites en ligne renouvelees le lendemain, sans cumul', r == [2], r)
+        check('parties gratuites en ligne renouvelees le lendemain, sans cumul', r == [3], r)
         check('accueil : contre l\'ordi illimite', 'illimit' in (await pg.inner_text('#ec_freeL')).lower(), await pg.inner_text('#ec_freeL'))
         check('signaler / masquer un joueur', await pg.evaluate('(()=>{localStorage.removeItem("ec_blocked");const a=window.EC_blocked("Toto");window.SC_CORE&&localStorage.setItem("ec_blocked",JSON.stringify(["Toto"]));return !a&&window.EC_blocked("toto")})()'))
         check('accueil sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
@@ -287,7 +288,7 @@ async def main():
           const row6=[...document.querySelectorAll("#modal .hrow6 .btn")].length, txt=document.querySelector("#modal").innerText;
           return {tag:t?t.textContent:"", tiles, cols:getComputedStyle(g).gridTemplateColumns.split(" ").length, row6, fun:/Mode fun/.test(txt), als:/alsacien/i.test(txt), lv3:!!document.querySelector('[data-lv="3"]'),
             col:getComputedStyle(document.querySelector('[data-m="contree"]'),"::before").backgroundImage}})()""")
-        check('accroche : tous les jeux comme au cafe, plus de Camille', all(w in r['tag'] for w in ['Belote','contr','manille','whist','barbu','tarot','sident','rami','huit','solitaire','caf']) and 'Camille' not in r['tag'], r['tag'])
+        check('accroche : tous les jeux comme au cafe, plus de Camille', all(w in r['tag'] for w in ['Belote','contr','manille','whist','barbu','tarot','sident','rami','huit','solitaire','easy']) and 'Camille' not in r['tag'], r['tag'])
         check('blackjack retire, echecs caches avant le niveau 5 : 2 lignes de 5', r['tiles'] == ['belote','contree','manille','whist','barbu','tarot','president','cinqrois','huit','solitaire'] and r['cols'] == 5, r)
         check('15/12 : plus de bouton Mode fun (le Chat fait les blagues), pas d\'alsacien avant le niveau 5', not r['fun'] and not r['als'] and not r['lv3'], r)
         check('logos de jeux en couleur (contree rouge)', '255, 77, 94' in r['col'], r['col'])
@@ -355,7 +356,7 @@ async def main():
         await pg.evaluate('(()=>{const G=window.SC_CORE.G();G.speed=0.03;G.autoPlay=true;if(G._autoWake){const w=G._autoWake;G._autoWake=null;w();}})()')
         for i in range(70):
             await pg.wait_for_timeout(1000)
-            if await pg.locator('#m_next').count(): await pg.click('#m_next')
+            if await pg.locator('#modal.on #m_next').count(): await pg.click('#modal.on #m_next')
             if await pg.locator('#m_again').count(): break
         r = await pg.evaluate('window.SC_CORE.G().scores')
         check('manille : partie complete jusqu\'a 101', max(r) >= 101 and not pg._errs, (r, pg._errs[:2]))
@@ -450,9 +451,7 @@ async def main():
         await pg.click('[data-lv="0"]'); await start(pg, 'belote'); await pg.wait_for_timeout(2500)
         r = await pg.evaluate('(()=>{const m=document.querySelector("#mePl"),a=document.querySelector("#autoB");const q=a&&a.getBoundingClientRect();return {me:m?m.innerText:"",lg:m&&m.querySelector(".lgn.lg2")?1:0,img:m&&m.querySelector("img,.mav")?1:0,auto:a?a.innerText:"",left:q?q.left<innerWidth/2:false}})()')
         check('table : ma photo et mon nom en bas, nom en relief argent (ligue de ce jeu)', 'Antoine' in r['me'] and r['lg'] and r['img'], r)
-        check('bouton jeu automatique a gauche', 'auto' in r['auto'].lower() and r['left'], r)
-        await pg.click('#autoB'); await pg.wait_for_timeout(200)
-        check('jeu automatique active', await pg.evaluate('window.SC_CORE.G().autoPlay === true') and 'activ' in (await pg.inner_text('#autoB')))
+        await pg.evaluate('(()=>{const G=window.SC_CORE.G();G.autoPlay=true;if(G._autoWake){const w=G._autoWake;G._autoWake=null;w();}})()'); await pg.wait_for_timeout(200)
         seen = [await pg.evaluate('(window.SC_CORE.G().hands||[[]])[0].length')]
         for i in range(80):
             await pg.wait_for_timeout(250)
@@ -465,8 +464,6 @@ async def main():
             drop = any(seen[i] >= 6 and seen[i] - seen[j] >= 2 for i in range(len(seen)) for j in range(i + 1, len(seen)))
             if drop: break
         check('jeu automatique : les cartes se jouent toutes seules', drop, seen[-12:])
-        await pg.click('#autoB'); await pg.wait_for_timeout(300)
-        check('jeu automatique : un clic repasse en manuel', await pg.evaluate('!window.SC_CORE.G().autoPlay'))
         check('mode automatique sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
         pg = await page(b)
         await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.tokens=0;P.freeDay=new Date().toISOString().slice(0,10);P.freeUsed=99;P.freeBonus=0;window.SC_CORE.save()})()')
@@ -487,12 +484,12 @@ async def main():
         check('ecran parrainage : mon code et le bouton d\'invitation', 'Testeur' in t and await pg.locator('#rf_share').count() == 1 and '5 parties en ligne' in t, t[:200])
         await pg.fill('#rf_code', 'Antoine'); await pg.click('#rf_ok'); await pg.wait_for_timeout(500)
         r = await pg.evaluate('[window.SC_CORE.P.netBonus, window.SC_CORE.P.refBy, window.EC_freeLeft("net"), window.EC_freeLeft("solo")]')
-        check('filleul : +5 parties en ligne (pas contre l\'ordinateur)', r[0] == 5 and r[1] == 'Antoine' and r[2] == 7 and r[3] >= 999, r)
+        check('filleul : +5 parties en ligne (pas contre l\'ordinateur)', r[0] == 5 and r[1] == 'Antoine' and r[2] == 8 and r[3] >= 999, r)
         await pg.evaluate('(()=>{document.querySelectorAll("#xpop,.ec-pop").forEach(e=>e.remove())})()')
         await pg.evaluate('window.EC_refPoll()'); await pg.wait_for_timeout(400)
         check('parrain : +5 parties en ligne quand un filleul arrive', await pg.evaluate('window.SC_CORE.P.netBonus') == 10)
-        r = await pg.evaluate('[window.EC_freeGame("net"),window.EC_freeGame("net"),window.EC_freeGame("net"),window.SC_CORE.P.netBonus]')
-        check('parties de parrainage utilisees apres les 2 gratuites du jour', r == [True, True, True, 9], r)
+        r = await pg.evaluate('[window.EC_freeGame("net"),window.EC_freeGame("net"),window.EC_freeGame("net"),window.EC_freeGame("net"),window.SC_CORE.P.netBonus]')
+        check('parties de parrainage utilisees apres les 3 gratuites du jour', r == [True, True, True, True, 9], r)
         check('parrainage sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
         # 20. retours Android du 13/12 soir : fond noir, encadres bleus, aucun flou (decor double), version visible
         pg = await page(b)
@@ -562,6 +559,7 @@ async def main():
         r = await pg.evaluate('window.SC_chessBest(4)')
         check('IA Chat aux echecs : coup trouve en moins de 3 s', r['ok'] and r['ms'] < 3000, r)
         # le defi du jour : 1 essai, partie offerte, victoire = 3 parties gratuites, niveau rendu ensuite
+        await pg.evaluate('window.SC_CORE.P.xp=Math.max(window.SC_CORE.P.xp||0,300)')  # defi debloque au niveau 2 (21/12)
         await pg.click('[data-lv="1"]'); await pg.click('[data-m="belote"]')
         check('bouton defi du jour bats le chat', await pg.locator('#ec_cat').count() == 1 and 'bats le chat' in (await pg.inner_text('#ec_cat')).lower())
         before = await pg.evaluate('[window.SC_CORE.P.tokens, window.EC_freeLeft()]')
@@ -578,9 +576,10 @@ async def main():
         lv = await pg.evaluate('[0,1,2,3].map(p=>window.SC_CORE.catLv(p))')
         check('defi belote : chats au niveau max, partenaire expert', lv == [4, 4, 2, 4], lv)
         fb = await pg.evaluate('window.SC_CORE.P.freeBonus||0')
+        lg0 = await pg.evaluate('(window.SC_CORE.P.lg||{}).belote||0')
         await pg.evaluate('window.SC_END(true,true)'); await pg.wait_for_timeout(300)
-        st = await pg.evaluate('(()=>{const G=window.SC_CORE.G(),P=window.SC_CORE.P;return [G.lvl,G.catRun,(P.freeBonus||0)]})()')
-        check('defi gagne : +1 partie gratuite et niveau d\'origine rendu', st == [1, False, fb + 1], st)
+        st = await pg.evaluate('(()=>{const G=window.SC_CORE.G(),P=window.SC_CORE.P;return [G.lvl,G.catRun,(P.freeBonus||0),(P.lg||{}).belote||0]})()')
+        check('defi gagne : +4 points de ligue (21/12), niveau d\'origine rendu', st == [1, False, fb, lg0 + 4], (st, lg0))
         savedP = await pg.evaluate('(()=>{const P=JSON.parse(localStorage.getItem("atout_p")||"{}");return [P.catDay,P.catWin,P.freeBonus]})()')
         # relance de l'appli : nouvelle page avec le meme stockage (le rechargement de Chrome perd parfois les ecritures recentes en test)
         raw = await pg.evaluate('JSON.stringify({p:localStorage.getItem("atout_p"),o:localStorage.getItem("atout")})')
@@ -594,7 +593,7 @@ async def main():
         check('defi : une seule tentative par jour', 'battu' in (await pg.inner_text('#ec_cat')).lower(), [await pg.inner_text('#ec_cat'), dbg, savedP])
         await pg.evaluate('window.SC_END(true,true)')
         v2 = await pg.evaluate('window.SC_CORE.P.freeBonus||0')
-        check('pas de 2e cadeau sans defi', v2 == fb + 1, (v2, fb))
+        check('pas de cadeau sans defi', v2 == fb, (v2, fb))
         # pack 10 parties : credit seulement via EC_addParties (appele par payments.js apres verification)
         n0 = await pg.evaluate('window.EC_freeLeft()')
         check('pack 10 parties : +10 parties', await pg.evaluate('window.EC_addParties(10)') and await pg.evaluate('window.EC_freeLeft()') == n0 + 10)
