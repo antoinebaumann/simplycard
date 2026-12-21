@@ -1391,6 +1391,7 @@ ${spots}</svg>`;
       const C = core(); const G = C.G(), N = C.net ? C.net() : null;
       await sync(false);
       const online = !!(N && N.role !== "solo");
+      rpc("ec_count_game", { p_game: String(G.mode || "?").slice(0, 20), p_mode: online ? "online" : "ia" }).catch(() => {}); /* 21/12 : compteur anonyme pour le rapport du soir */
       if (!online) return; /* 14/12 : classement seulement contre des humains */
       me = await rpc("report_result", { p_win: !!win, p_online: online, p_opp: me ? me.rating : 1000, p_lvl: G.lvl === 3 ? 1 : Math.min(2, G.lvl) });
       LS("ec_me", me);
