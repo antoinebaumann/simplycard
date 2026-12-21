@@ -622,7 +622,7 @@ async def main():
             check(f'defi {mode} sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
         # abandon du defi : le niveau choisi revient
         pg = await page(b)
-        await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.catDay="";P.catWin="";window.SC_CORE.save()})()'); await pg.evaluate('window.SC_CORE.home()'); await pg.wait_for_timeout(400)
+        await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.catDay="";P.catWin="";P.xp=Math.max(P.xp||0,300);window.SC_CORE.save()})()'); await pg.evaluate('window.SC_CORE.home()'); await pg.wait_for_timeout(400)
         await pg.click('[data-lv="2"]'); await pg.click('[data-m="belote"]'); await pg.click('#ec_cat'); await pg.wait_for_timeout(300); await pg.click('#xlvl [data-i="0"]'); await pg.wait_for_timeout(300); await pg.click('#ecintro'); await pg.wait_for_timeout(1200)
         await pg.click('#menuBtn'); await pg.wait_for_timeout(300); await pg.click('#m_quit'); await pg.wait_for_timeout(1800)
         await pg.wait_for_function('window.SC_CORE && document.querySelector("#m_go")', timeout=15000); await pg.wait_for_timeout(500)
