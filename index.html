@@ -68,8 +68,8 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
 #hand.big{overflow:visible}
 /* 14/12 mode Grand confort : grandes cartes, gros textes, gros boutons */
 body.comfort #app{--hw:clamp(72px,22vw,106px)}
-body.comfort #trick .card{--cw:clamp(72px,21vw,102px)}
-body.comfort #xg .xhand .xc{--w:66px!important}body.comfort #xg .xc{font-size:118%}
+body.comfort #trick .card{--cw:clamp(80px,24vw,112px)}
+body.comfort #xg .xhand .xc{--w:72px!important}body.comfort #xg .xc{font-size:118%}
 body.comfort{font-size:17px}
 body.comfort .btn{font-size:16px}
 body.comfort #panel .btn{min-height:52px;font-size:17px}
@@ -206,6 +206,12 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
 .bar{background:rgba(255,255,255,.1)}.bar b{background:var(--goldgrad)}
 #hand.play .card:not(.ok){filter:brightness(.55) saturate(.5)}
 .chip .suit[style*="var(--ink)"]{color:#f3ead6!important}
+/* 21/12 (Antoine) : plus de panneau bleu des plis a gauche (il cachait le joueur du haut) : infos sous le nom de chaque joueur */
+#live,#live.on{display:none!important}
+.seat .stag{background:rgba(9,16,34,.8);color:#ffe08a;border:1px solid rgba(232,198,106,.5);border-radius:99px;padding:0 8px;font:800 12px/18px Sora,system-ui,sans-serif;white-space:nowrap}
+.seat .stag.ok{color:#5fe39a}.seat .stag.ko{color:#ff8a8a}
+#contract .chip.meTag b{color:#ffe08a}
+.chip.wtr .mc{display:inline-block;background:#fffdf7;color:#1b2333;border-radius:5px;padding:0 5px;font:800 15px/20px Sora,system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.45)}.chip.wtr .mc.r{color:#e0414b}
 
 /* nouveaux jeux */
 .card.x{color:#b8860b}
@@ -229,7 +235,7 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
 /* ===== 14/12 : accueil façon maquette (bulle du chat, tuiles de jeux colorées, JOUER doré) ===== */
 .box.home{background:linear-gradient(rgba(6,9,14,.10),rgba(6,9,14,.28))!important;border-color:transparent!important;box-shadow:none!important;padding:16px 14px 14px;max-width:420px}
 #modal:has(.box.home){background:linear-gradient(rgba(0,10,12,.30),rgba(0,10,12,.42))}
-#app:has(#modal.on .box.home)>header,#app:has(#modal.on .box.home)>#contract,#app:has(#modal.on .box.home)>#table,#app:has(#modal.on .box.home)>#hand{visibility:hidden}
+#app:has(#modal.on .box.home)>header,#app:has(#modal.on .box.home)>#contract,#app:has(#modal.on .box.home)>#table,#app:has(#modal.on .box.home)>#hand,#app:has(#modal.on .box.home)>#panel,#app:has(#modal.on .box.home)>#tbar,#app:has(#modal.on .box.home)>#tnum,#app:has(#modal.on .box.home)>#live,#app:has(#modal.on .box.home)>#stand{visibility:hidden}
 .box.home .hglass,.box.home .ec-soc,.box.home .hrow6 .btn{background:linear-gradient(rgba(34,62,66,.62),rgba(12,28,32,.72))!important;border:1px solid rgba(170,225,215,.28)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 16px rgba(0,0,0,.35)!important}
 .finfo{display:inline-grid;place-items:center;width:20px;height:20px;padding:0;margin-left:4px;border-radius:50%;border:1px solid rgba(243,210,122,.7);background:rgba(243,210,122,.15);color:#f3d27a;font:700 12px/1 inherit;vertical-align:middle;cursor:pointer}
 .ftip{font-size:12.5px;margin:-2px 0 8px;padding:6px 10px;border-radius:10px;background:rgba(243,210,122,.12);color:#f6ecd4}
@@ -334,7 +340,7 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
   <div id="modal"></div>
 </div>
 <script>window.EC_DECORS=[["foret","For\u00eat enchant\u00e9e",1],["night","Nuit \u00e9toil\u00e9e",1],["noel","No\u00ebl (offert pour les f\u00eates)",Date.now()<Date.UTC(2027,0,7)?1:11],["couchant","Coucher de soleil",5],["plage","Plage de jour",6],["prairie","Prairie printani\u00e8re",7],["montagne","Montagnes et lac",8],["automne","Automne",10],["western","Western",12],["ville","Ville de nuit",13],["espace","Espace \u00e9toil\u00e9",14],["galaxie","La galaxie",15]];</script>
-<script>(function(){var V="2026.12.15e",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>(function(){var V="2026.12.21a",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -830,7 +836,7 @@ function botBidContree(hand, me, auction, lvl = 1) {
     const e = evalSuit(hand, s);
     if (!best || e.v > best.e.v) best = { s, e };
   }
-  let est = Math.round((best.e.v * 1 + 20) / 10) * 10;
+  let est = Math.round((best.e.v + 10) / 10) * 10; /* 21/12 (Antoine) : les ordis montaient trop haut et chutaient (68 % de contrats reussis, 53 % au-dela de 130) ; simule sur 4000 donnes : 87 % */
   if (!best.e.hasJ && !(best.e.has9 && best.e.n >= 3)) est -= 20;
   if (cur && team(cur.p) === team(me)) {
     const e = evalSuit(hand, cur.s);
@@ -838,7 +844,7 @@ function botBidContree(hand, me, auction, lvl = 1) {
     if (e.hasJ) add += 20;
     if (e.has9) add += 10;
     add += Object.values(hand).filter((c) => c.r === "A" && c.s !== cur.s).length * 10;
-    if (add >= 20 && cur.v + add - 10 <= 160 && cur.v < 130) return { type: "bid", v: Math.min(160, cur.v + (add >= 30 ? 20 : 10)), s: cur.s };
+    if (add >= 30 && cur.v < 110) return { type: "bid", v: Math.min(120, cur.v + (add >= 40 ? 20 : 10)), s: cur.s };
     return { type: "pass" };
   }
   if (!cur || team(cur.p) !== team(me)) {
@@ -848,15 +854,15 @@ function botBidContree(hand, me, auction, lvl = 1) {
       if (h("A")) { sa += 19; nA++; if (h("10")) { sa += 10; if (h("K")) sa += 4; } }
       if (h("J")) { ta += 14; nJ++; if (h("9")) { ta += 9; if (h("A")) ta += 6; } }
     }
-    const saE = nA >= 3 ? Math.min(160, Math.round((sa * 1.25 + 20) / 10) * 10) : 0;
-    const taE = nJ >= 3 ? Math.min(160, Math.round((ta * 1.25 + 20) / 10) * 10) : 0;
+    const saE = nA >= 3 ? Math.min(140, Math.round((sa * 1.1 + 10) / 10) * 10) : 0;
+    const taE = nJ >= 3 ? Math.min(140, Math.round((ta * 1.1 + 10) / 10) * 10) : 0;
     const mn = cur ? cur.v + 10 : 80;
     const bestE = Math.min(est, 160);
     if (saE >= 80 && saE >= mn && saE > bestE && saE >= taE) return { type: "bid", v: Math.max(mn, saE), s: "SA" };
     if (taE >= 80 && taE >= mn && taE > bestE) return { type: "bid", v: Math.max(mn, taE), s: "TA" };
   }
   if (false && best.e.hasJ && best.e.has9 && best.e.n >= 5 && best.e.v >= 110 && (!cur || cur.v < 250)) return { type: "bid", v: 250, s: best.s };
-  est = Math.min(est, 160);
+  est = Math.min(est, 140);
   const min = cur ? cur.v + 10 : 80;
   if (est >= 80 && est >= min) return { type: "bid", v: Math.max(min, Math.min(est, 160)), s: best.s };
   return { type: "pass" };
@@ -2086,7 +2092,30 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       el.style.opacity = "1";
       setTimeout(() => old.forEach((o) => o.remove()), 1300);
     }));
+  }, turnSecs2 = function() {
+    const sp = +G2.speed || 1, b = sp < 0.8 ? 10 : sp > 1.2 ? 20 : 15;
+    return G2.mode === "cinqrois" ? b + 10 : b;
+  }, seatTags2 = function() {
+    /* 21/12 : faits/annonce (whist) ou points de la donne (barbu) affiches sous chaque joueur, et les miens dans la barre du haut */
+    const wh = G2.mode === "whist" && G2.dp && G2.wr && G2.hands, bb = G2.mode === "barbu" && G2.dp && G2.bc !== "reussite" && G2.hands;
+    const txt = (k) => wh ? `${G2.dp[k]}/${G2.wb[k] != null ? G2.wb[k] : "?"} pli${(G2.wb[k] || 0) > 1 ? "s" : ""}` : bb ? `${G2.dp[k]} pts` : "";
+    const cls = (k) => wh && G2.wb[k] != null ? (G2.dp[k] === G2.wb[k] ? "ok" : G2.dp[k] > G2.wb[k] ? "ko" : "") : "";
+    for (const p of [1, 2, 3, 4]) {
+      const se = document.getElementById("s" + p); if (!se) continue;
+      let tg = se.querySelector(".stag");
+      const q = (() => { for (const k of OT()) if (seatEl2(k) === se) return k; return -1; })();
+      const t = q > 0 && (wh || bb) ? txt(q) : "";
+      if (!t) { if (tg) tg.remove(); continue; }
+      if (!tg) { tg = document.createElement("div"); tg.className = "stag"; const nm = se.querySelector(".nm"); (nm || se).after(tg); }
+      tg.textContent = t; tg.className = "stag " + cls(q);
+    }
+    const ct = $("#contract"); if (!ct) return;
+    let mt = ct.querySelector(".meTag");
+    if (!(wh || bb)) { if (mt) mt.remove(); return; }
+    if (!mt) { mt = document.createElement("span"); mt.className = "chip meTag"; ct.appendChild(mt); }
+    mt.innerHTML = `Toi : <b>${txt(0)}</b>`;
   }, renderLive2 = function() {
+    try { seatTags2(); } catch (e) {}
     const el = $("#live");
     if (G2.mode === "tarot") {
       if (!G2.dp || G2.taker == null) {
@@ -2193,7 +2222,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       return;
     }
     if (G2.mode === "whist") {
-      el.innerHTML = `<span class="chip"><span class="suit" style="color:${red(G2.t) ? "var(--red)" : "var(--ink)"}">${SYM[G2.t]}</span> Atout</span><span class="chip">Donne ${G2.wi + 1}/${G2.wr.length} \xB7 ${G2.wr[G2.wi].c} carte${G2.wr[G2.wi].c > 1 ? "s" : ""}${G2.wr[G2.wi].k ? " \xB7 " + WKN[G2.wr[G2.wi].k] : ""}</span>${G2.lastTrick ? '<button class="btn" id="lastBtn">Dernier pli</button>' : ""}`;
+      el.innerHTML = `<span class="chip wtr">${G2.wret && G2.wret.s === G2.t ? `<b class="mc ${red(G2.t) ? "r" : ""}">${LAB[G2.wret.r]}${SYM[G2.t]}</b>` : `<b class="mc ${red(G2.t) ? "r" : ""}">${SYM[G2.t]}</b>`} Atout ${NAMEF[G2.t]}</span><span class="chip">Donne ${G2.wi + 1}/${G2.wr.length} \xB7 ${G2.wr[G2.wi].c} carte${G2.wr[G2.wi].c > 1 ? "s" : ""}${G2.wr[G2.wi].k ? " \xB7 " + WKN[G2.wr[G2.wi].k] : ""}</span>${G2.lastTrick ? '<button class="btn" id="lastBtn">Dernier pli</button>' : ""}`;
       bindLast2();
       return;
     }
@@ -2286,14 +2315,15 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const cards = cardsArg || G2.hands[0];
     const wr = G2.mode === "cinqrois" && G2.x ? G2.x.wr : null;
     const W = h.clientWidth;
-    const cw = parseFloat(getComputedStyle(h).getPropertyValue("--hw")) || 80;
+    /* 21/12 : --hw est un clamp() que getComputedStyle ne resout pas (toujours 80) : le grand confort n'agrandissait presque pas la main */
+    const cw = document.body.classList.contains("comfort") ? Math.max(80, Math.min(120, innerWidth * 0.24)) : 80;
     const n = cards.length;
     const two = n > 8;
     const perRow = two ? Math.ceil(n / 2) : n;
     /* une seule rangée : grand éventail sur toute la largeur, le bas des cartes sort de l'écran (comme une vraie main) */
     const big = !two;
     const cmf = document.body.classList.contains("comfort");
-    const cwB = big ? Math.round(Math.min(cw * (cmf ? 1.3 : 1.22), W / (cmf ? 2.9 : 3.3), cmf ? 146 : 128)) : cmf ? Math.round(Math.min(cw * 1.22, 124)) : cw; /* 15/12 : grand confort aussi quand la main a plus de 8 cartes */
+    const cwB = big ? Math.round(Math.min(cw * (cmf ? 1.4 : 1.22), W / (cmf ? 2.6 : 3.3), cmf ? 160 : 128)) : cmf ? Math.round(Math.min(cw * 1.22, 130)) : cw; /* 15/12 : grand confort aussi quand la main a plus de 8 cartes */
     const ch = cwB * 1.42;
     const arc = Math.round(cwB * (big ? 0.3 : 0.2));
     const sink = big ? Math.round(ch * 0.24) : 0;
@@ -2317,7 +2347,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       if (blind) return `<div class="card back" style="${fan}position:absolute;left:${start + idx * step}px;bottom:${bottom}px;z-index:${row * 20 + idx}"></div>`;
       const ok = playable && playable.includes(c);
       return cardHTML2(c, (ok ? "ok " : "") + (G2.t && c.s === G2.t || wr && isWild5(c, wr) ? "trump" : ""), `${fan}left:${start + idx * step}px;bottom:${bottom}px;z-index:${row * 20 + idx}`).replace('<div class="card', '<div data-i="' + i + '" class="card');
-    }).join("") + (!cardsArg && n > 1 ? `<button id="sortB" class="btn" style="position:fixed;right:max(6px,calc(50vw - 254px));top:58%;padding:10px 8px;font-size:12px;z-index:5;white-space:normal;width:62px;line-height:1.2;text-align:center">\u21C5 ${({ auto: "Tri auto", suit: "Par couleur", value: "Par valeur", manual: "Mon ordre" })[(() => { try { return localStorage.getItem("ec_sort_" + G2.mode) || "auto"; } catch (e) { return "auto"; } })()]}</button>` : "");
+    }).join(""); /* 21/12 (Antoine) : plus de bouton « Tri auto » (le tri reste automatique, on peut toujours glisser une carte) */
     const mine = !cardsArg || G2.hands && cardsArg === G2.hands[0];
     if (mine && n > 0) {
       /* ma petite photo + mon nom (encadré aux couleurs de ma ligue dans ce jeu), en bas au centre */
@@ -2326,16 +2356,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       me.innerHTML = (P.avatar ? `<img src="${esc2(P.avatar)}" alt="">` : `<span class="mav">${esc2(nm.slice(0, 1).toUpperCase())}</span>`) + (window.EC_lgHTML ? window.EC_lgHTML(G2.mode, nm) : `<span class="lgn">${esc2(nm)}</span>`);
       h.appendChild(me);
     }
-    if (mine && n > 0 && NET.role !== "spectator") {
-      const ab = document.createElement("button");
-      ab.id = "autoB"; ab.className = "btn" + (G2.autoPlay ? " on" : "");
-      ab.setAttribute("aria-pressed", G2.autoPlay ? "true" : "false");
-      ab.innerHTML = G2.autoPlay ? "\u{1F916} Auto<br><small>activ\xE9</small>" : "\u{1F916} Jeu<br><small>auto</small>";
-      h.appendChild(ab);
-      const s3 = $("#s3"), r3 = s3 && s3.offsetParent ? s3.getBoundingClientRect() : null, hr0 = h.getBoundingClientRect();
-      let top = r3 && r3.bottom > 0 ? r3.bottom + 12 : innerHeight * 0.55; top = Math.min(top, hr0.top - 70); ab.style.top = Math.max(60, top) + "px";
-      ab.onclick = (e) => { e.stopPropagation(); G2.autoPlay = !G2.autoPlay; toast2(G2.autoPlay ? "Mode automatique : je joue pour toi \u{1F916}" : "Mode manuel : \xE0 toi de jouer"); renderHand2(G2.lastPl); if (G2.autoPlay && G2._autoWake) { const w = G2._autoWake; G2._autoWake = null; w(); } };
-    }
+    /* 21/12 (Antoine) : plus de bouton « Jeu auto » (G2.autoPlay reste utilisable par les tests) */
     if (mine && !$("#honB")) {
       const hb = document.createElement("button");
       hb.id = "honB"; hb.className = "btn"; hb.innerHTML = "\u{1F3B2}"; hb.title = "Donne honn\xEAte"; hb.setAttribute("aria-label", "Donne honn\xEAte");
@@ -2381,8 +2402,15 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       }, 0);
     }
     const m = $("#modal");
+    /* 21/12 (Antoine) : plus d'ecran des scores entre deux donnes : on enchaine directement (petit bandeau avec le resultat) */
+    const chain = !!html && /id="m_next"/.test(html);
     m.innerHTML = html ? `<div class="box">${html}</div>` : "";
-    m.classList.toggle("on", !!html);
+    m.classList.toggle("on", !!html && !chain);
+    if (chain) {
+      const h2 = m.querySelector("h2"), g0 = G2.gen;
+      if (h2 && h2.textContent.trim()) toast2(h2.textContent.trim());
+      setTimeout(() => { const b = $("#m_next"); if (b && G2.gen === g0 && !m.classList.contains("on")) b.click(); }, 1600);
+    }
   }, ask2 = function(html, bind) {
     return new Promise((res) => {
       panel2(html);
@@ -2459,27 +2487,37 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       };
       if (G2.timer && auto) {
         const bar = $("#tbar b"), num = $("#tnum");
-        const TT = G2.mode === "cinqrois" ? 20 : 10;
+        const TT = turnSecs2(); /* 21/12 (Antoine) : Rapide 10 s, Normal 15 s, Tranquille 20 s */
         let left = TT;
-        bar.style.transition = "none";
-        bar.style.width = "100%";
-        $("#tbar").classList.add("on");
-        num.textContent = left + " s";
-        num.classList.remove("hurry");
-        num.classList.add("on");
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          bar.style.transition = `width ${TT}s linear`;
-          bar.style.width = "0%";
-        }));
-        iv = setInterval(() => {
-          left--;
+        const arm = () => {
+          left = TT;
+          bar.style.transition = "none";
+          bar.style.width = "100%";
+          $("#tbar").classList.add("on");
           num.textContent = left + " s";
+          num.classList.remove("hurry");
+          num.classList.add("on");
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            bar.style.transition = `width ${TT}s linear`;
+            bar.style.width = "0%";
+          }));
+        };
+        arm();
+        let paused = false;
+        iv = setInterval(() => {
+          if (G2.susp && G2.gen === gen0) { paused = true; return; } /* 21/12 : partie en pause (Accueil) : le chrono s'arrete */
+          if (paused) { paused = false; arm(); clearTimeout(t1); t1 = setTimeout(fire, TT * 1e3); return; } /* au retour : le temps complet */
+          left--;
+          num.textContent = Math.max(0, left) + " s";
           num.classList.toggle("hurry", left <= 3);
         }, 1e3);
         t2 = setTimeout(() => {
           if (G2.alsa) als2("hurry", null, 1);
         }, 5e3);
-        t1 = setTimeout(() => {
+        function fire() {
+          if (done) return;
+          if (G2.susp && G2.gen === gen0) { t1 = setTimeout(fire, 500); return; }
+          if (paused) return; /* le chrono repart au prochain tic */
           if (G2.gen !== gen0 || !G2.hands) {
             clearInterval(iv);
             clearTimeout(t2);
@@ -2490,7 +2528,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
           if (!L.includes(c)) c = L[0];
           toast2("Temps \xE9coul\xE9 \u23F1\uFE0F");
           finish(c);
-        }, TT * 1e3);
+        }
+        t1 = setTimeout(fire, TT * 1e3);
       }
       /* mode automatique : l'ordinateur joue la carte à ta place (niveau expert) */
       const autoTick = () => {
@@ -2791,7 +2830,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       }
     );
   }, noTokens2 = function() {
-    modal2(`<h2>Plus assez de jetons</h2><p>Une partie co\xFBte 10 jetons. Reviens demain pour tes 30 jetons et tes parties gratuites du jour, ou prends un pack de parties.</p><div id="m_packs" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"></div><div class="row" style="margin-top:8px"><button class="btn" id="m_back">Retour</button></div>`);
+    modal2(`<h2>Plus assez de jetons</h2><p>Une partie co\xFBte 10 jetons. Reviens demain pour tes 3 parties gratuites du jour, ou prends un pack de parties.</p><div id="m_packs" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"></div><div class="row" style="margin-top:8px"><button class="btn" id="m_back">Retour</button></div>`);
     if (window.EC_buyPack) {
       [[5, "1,99"], [10, "2,99"], [20, "4,99"]].forEach(([n, pr]) => {
         const pk = document.createElement("button");
@@ -3235,9 +3274,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     if (!NET.activeId && G2.hands) { const hk = (G2.hands[0] || []).map(cs).join(",") + "|" + G2.mode; if (hk !== NET.handKey || !$("#hand .card")) { NET.handKey = hk; renderHand2(null); } }
     if (st.bn && st.bn.id !== NET.bnId) {
       NET.bnId = st.bn.id;
-      modal2(`<h2>Fin de la donne</h2><p id="bnT" style="white-space:pre-line"></p><button class="btn main" id="bnOk" style="width:100%">OK</button>`);
-      $("#bnT").textContent = st.bn.txt;
-      $("#bnOk").onclick = () => modal2("");
+      { const l1 = String(st.bn.txt || "").split("\n").map((x) => x.trim()).filter(Boolean)[0]; if (l1) toast2(l1.slice(0, 80)); } /* 21/12 : plus d'ecran entre deux donnes */
     }
     NET.lastPrId = st.pr ? st.pr.id : 0;
     if (st.end && st.end.id !== NET.endId) { NET.endId = st.end.id; guestEnd2(st.end); return; }
@@ -3268,54 +3305,60 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     $("#tbar").classList.remove("on");
     $("#tnum").classList.remove("on");
     if (G2.hands) renderHand2(null);
-  }, home2 = function() {
-    G2.autoPlay = false;
-    if (G2.dailyPrev != null) { G2.lvl = G2.dailyPrev; G2.dailyPrev = null; }
-    G2.daily = null;
-    DEAL_SEED = null;
-    G2.lastMargin = null;
-    if (G2.catRun) {
-      G2.catRun = false;
-      G2.lvl = G2.catPrev != null ? G2.catPrev : 2;
-    }
-    if (NET.role !== "solo") {
-      if (NET.role === "host" && NET.tbl) {
-        hostLobby2();
-        return;
+  }, home2 = function(soft) {
+    /* 21/12 (Antoine) : « Accueil » depuis la pause garde la partie en cours ; re-choisir le meme jeu puis Jouer la reprend */
+    const canSusp = soft === true && NET.role === "solo" && !G2.daily && !!G2.hands && !["huit", "blackjack", "echecs", "solitaire"].includes(G2.mode);
+    if (canSusp) { G2.susp = { gen: G2.gen, mode: G2.mode }; }
+    else {
+      G2.susp = null;
+      G2.autoPlay = false;
+      if (G2.dailyPrev != null) { G2.lvl = G2.dailyPrev; G2.dailyPrev = null; }
+      G2.daily = null;
+      DEAL_SEED = null;
+      G2.lastMargin = null;
+      if (G2.catRun) {
+        G2.catRun = false;
+        G2.lvl = G2.catPrev != null ? G2.catPrev : 2;
       }
-      if (NET.role === "guest" && NET.tbl) {
-        guestLobby2();
-        return;
+      if (NET.role !== "solo") {
+        if (NET.role === "host" && NET.tbl) {
+          hostLobby2();
+          return;
+        }
+        if (NET.role === "guest" && NET.tbl) {
+          guestLobby2();
+          return;
+        }
       }
+      setN2(4);
+      for (let k = 0; k < 5; k++) NAMES[k] = BOTN[k];
+      applyNames2();
+      paintBg2();
+      G2.gen = (G2.gen || 0) + 1; /* 14/12 : revenir a l accueil arrete proprement la partie en cours */
+      G2.hands = null;
+      G2.x = null;
+      renderShow2();
+      render52();
+      renderBoard2(null);
+      $("#stand").classList.remove("on");
+      G2.t = null;
+      $("#hand").innerHTML = "";
+      $("#trick").innerHTML = "";
+      renderBacks2();
+      panel2("");
     }
-    setN2(4);
-    for (let k = 0; k < 5; k++) NAMES[k] = BOTN[k];
-    applyNames2();
-    paintBg2();
-    G2.gen = (G2.gen || 0) + 1; /* 14/12 : revenir a l accueil arrete proprement la partie en cours */
-    G2.hands = null;
-    G2.x = null;
-    renderShow2();
-    render52();
-    renderBoard2(null);
-    $("#stand").classList.remove("on");
-    G2.t = null;
-    $("#hand").innerHTML = "";
-    $("#trick").innerHTML = "";
-    renderBacks2();
-    panel2("");
     if (!gameKeys2().includes(G2.mode)) G2.mode = "belote";
     const sel = { bt: G2.bt === 501 ? 501 : 1000, mode: G2.mode, speed: G2.speed, lvl: G2.lvl, als: G2.als ? 1 : 0, timer: G2.timer ? 1 : 0, np: Object.assign({}, G2.np), theme: G2.theme, snd: G2.snd === false ? 0 : 1 };
     let bonusMsg = "";
     if (UNLIMITED && P.tokens < 99999) { P.tokens = 99999; saveP2(); }
     if (!UNLIMITED && P.bonus !== today()) {
-      if (P.bonus) P.tokens += 30;
+      /* 21/12 (Antoine) : le cadeau du jour, ce sont 3 parties en ligne offertes (= 30 jetons), plus de +30 jetons en double */
       P.bonus = today();
       saveP2();
-      bonusMsg = P.games ? '<p style="color:#e0602f;font-weight:600;margin-top:0">Bonus du jour : +30 jetons offerts ! \u{1FA99}</p>' : '<p style="color:#e0602f;font-weight:600;margin-top:0">Bienvenue ! 100 jetons offerts pour commencer \u{1FA99}</p>';
+      bonusMsg = P.games ? '<p style="color:#e0602f;font-weight:600;margin-top:0">Cadeau du jour : 3 parties en ligne offertes ! \u{1F381}</p>' : '<p style="color:#e0602f;font-weight:600;margin-top:0">Bienvenue ! 100 jetons offerts pour commencer \u{1FA99}</p>';
     }
     const hero = [{ s: "S", r: "J" }, { s: "H", r: "9" }, { s: "D", r: "A" }, { s: "C", r: "10" }].map((c, i) => cardHTML2(c, "", `left:calc(50% - 35px + ${(i - 1.5) * 42}px);transform:rotate(${(i - 1.5) * 9}deg) translateY(${Math.abs(i - 1.5) * 8}px)`)).join("");
-    modal2(`<div class="hlogo"><img src="icon-192.png" alt="EasyCards"></div><h2 class="htitle">EasyCards</h2><p class="hglass htag">Belote, contr\xE9e, manille, whist, barbu, tarot, pr\xE9sident, rami royal, huit am\xE9ricain et solitaire\u2026 comme au caf\xE9 \u2615</p>
+    modal2(`<div class="hlogo"><img src="icon-192.png" alt="EasyCards"></div><h2 class="htitle">EasyCards</h2><p class="hglass htag">Belote, contr\xE9e, manille, whist, barbu, tarot, pr\xE9sident, rami royal, huit am\xE9ricain et solitaire : une application easy, simple et fun \u{1F603}</p>
   ${(() => {
       const L = level2();
       return `<div class="hglass hlv"><div class="lvl"><span><b>${L.name}</b> \xB7 <span id="m_lvls" style="text-decoration:underline;cursor:pointer">bonus</span></span><span>${P.wins} victoire${P.wins > 1 ? "s" : ""} / ${P.games} partie${P.games > 1 ? "s" : ""}</span></div><div class="bar"><b style="width:${Math.round(L.x / L.need * 100)}%"></b></div></div>`;
@@ -3331,14 +3374,14 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   <div class="row tg" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Grand confort \u{1F453} <button type="button" id="m_gcI" class="finfo" aria-label="C\u2019est quoi ?">i</button></span><button class="btn" data-gc="1">Oui</button><button class="btn" data-gc="0">Non</button></div>
   <p id="gcTip" class="ftip" style="display:none">Les cartes et les textes sont affich\xE9s plus grand, pour mieux voir \u{1F453}</p>
   <div class="row tg" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Sons \u{1F50A}</span><button class="btn" data-sn="1">Oui</button><button class="btn" data-sn="0">Non</button></div>
-  <div class="row seg"><button class="btn" data-sp="1.4">Tranquille</button><button class="btn" data-sp="1">Normal</button><button class="btn" data-sp=".6">Rapide</button></div>
+  <div class="row seg"><button class="btn" data-sp="1.4">Tranquille<br><small>20 s</small></button><button class="btn" data-sp="1">Normal<br><small>15 s</small></button><button class="btn" data-sp=".6">Rapide<br><small>10 s</small></button></div>
   </div>
   <button class="btn hplay hpc" id="m_go" style="width:100%"><svg class="hic" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gRb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".5" stop-color="#e8c66a"/><stop offset="1" stop-color="#a87724"/></linearGradient></defs><line x1="24" y1="4" x2="24" y2="11" stroke="url(#gRb)" stroke-width="3"/><circle cx="24" cy="4.5" r="3" fill="url(#gRb)"/><rect x="5" y="20" width="5" height="11" rx="2.5" fill="url(#gRb)"/><rect x="38" y="20" width="5" height="11" rx="2.5" fill="url(#gRb)"/><rect x="9" y="11" width="30" height="29" rx="9" fill="url(#gRb)"/><rect x="13" y="19" width="22" height="11" rx="5.5" fill="#1d2e55"/><circle cx="19" cy="24.5" r="2.6" fill="#e8eef7"/><circle cx="29" cy="24.5" r="2.6" fill="#e8eef7"/><rect x="19" y="34" width="10" height="2.4" rx="1.2" fill="#8a5d16"/></svg><b>JOUER AVEC L\u2019ORDI</b></button>
   <button class="btn main hplay hpn" id="m_friends" style="width:100%"><svg class="hic hgrp" viewBox="0 0 56 40" aria-hidden="true"><g fill="#1b2a52"><circle cx="12" cy="11" r="6"/><path d="M1 33c0-7 5-12 11-12s9 3 10 6c-2 2-3 4-3 6z"/><circle cx="44" cy="11" r="6"/><path d="M55 33c0-7-5-12-11-12s-9 3-10 6c2 2 3 4 3 6z"/><circle cx="28" cy="9.5" r="7.5"/><path d="M13 38c0-9 7-15 15-15s15 6 15 15z"/></g></svg><b>JOUER EN LIGNE<br><small>ou entre amis</small></b></button>
   <div class="hpair hp1"><button class="btn" id="m_rules">R\xE8gles et astuces \u{1F4D6}</button></div>
   <div class="hrow6"><button class="btn" id="m_rank"><b>\u{1F3C6}</b>Ligues & tournoi</button><button class="btn" id="m_prof"><b>\u{1F464}</b>Profil</button></div>
   <button class="btn" id="m_idea" style="width:100%;margin-top:8px">Bo\xEEte \xE0 id\xE9es \u{1F4A1}</button>
-  <ul class="perks" style="margin-top:12px"><li>Aucune pub pendant les parties</li><li>100 jetons pour commencer, 30 offerts chaque jour</li><li>Une partie = 10 jetons, une victoire en rapporte 20</li><li>Cartes distribu\xE9es au hasard, sans triche</li></ul>
+  <ul class="perks" style="margin-top:12px"><li>Aucune pub pendant les parties</li><li>3 parties en ligne offertes chaque jour (soit 30 jetons)</li><li>Contre l'ordinateur : gratuit et illimit\xE9</li><li>Cartes distribu\xE9es au hasard, sans triche</li></ul>
   `);
     const B = $("#modal");
     { const bx = B.querySelector(".box"); if (bx) bx.classList.add("home"); }
@@ -3456,6 +3499,21 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     $("#m_go").onclick = () => {
       const catCh = !!window.EC_catPending && sel.mode !== "blackjack";
       window.EC_catPending = false;
+      /* 21/12 : partie mise de cote par « Accueil » : meme jeu => on la reprend ; autre jeu => on l'arrete */
+      if (G2.susp) {
+        const su = G2.susp; G2.susp = null;
+        if (!catCh && su.gen === G2.gen && G2.hands && sel.mode === su.mode) {
+          G2.speed = sel.speed; G2.snd = !!sel.snd; saveOpts2();
+          modal2("");
+          renderHand2(G2.lastPl || null); renderBacks2(); renderContract2(); renderScores2(); renderLive2();
+          toast2("On reprend ta partie \u{1F0CF}");
+          return;
+        }
+        G2.gen = (G2.gen || 0) + 1; G2.hands = null; G2.x = null; G2.t = null;
+        if (G2.catRun) { G2.catRun = false; G2.lvl = G2.catPrev != null ? G2.catPrev : 2; }
+        $("#hand").innerHTML = ""; $("#trick").innerHTML = ""; panel2(""); $("#stand").classList.remove("on");
+        setN2(4); for (let k = 0; k < 5; k++) NAMES[k] = BOTN[k]; applyNames2();
+      }
       take();
       G2.catRun = catCh;
       if (catCh) {
@@ -3518,7 +3576,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   const tgt2 = (m) => m === "belote" && G2.bt === 501 ? 501 : TARGET[m]; /* 14/12 : belote en 501 ou 1000 points */
   const TARGET = { manille: 101, belote: 1e3, contree: 1e3, whist: 5, barbu: 7, tarot: 5, president: 100, cinqrois: 11 };
   const winnerOf = (L) => (G2.mode === "manille" ? mWinner : G2.mode === "tarot" ? tWin : G2.mode === "whist" || G2.mode === "barbu" ? win52 : trickWinner)(L, G2.t);
-  const sleep = (ms) => { const g = G2.gen || 0; return new Promise((r) => setTimeout(() => { if ((G2.gen || 0) === g) r(); }, ms * G2.speed)); };
+  /* 21/12 : partie mise en pause (Accueil) => le jeu attend le retour du joueur */
+  const sleep = (ms) => { const g = G2.gen || 0; return new Promise((r) => { const go = () => { if ((G2.gen || 0) !== g) return; if (G2.susp && G2.susp.gen === g) { setTimeout(go, 400); return; } r(); }; setTimeout(go, ms * G2.speed); }); };
   const G2 = { n: 4, np: {}, timer: true, mode: "belote", target: 1e3, bscores: [0, 0, 0, 0], speed: 1, lvl: 1, scores: [0, 0], dealer: 3, theme: "foret" };
   const red = (s) => s === "H" || s === "D";
   const LV = ["D\xE9butant", "Amateur", "Habitu\xE9", "Confirm\xE9", "Expert", "Ma\xEEtre", "L\xE9gende"];
@@ -3582,7 +3641,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       const m = document.querySelector("#modal"), x = document.querySelector("#xg");
       if ((m && m.classList.contains("on")) || (x && x.classList.contains("on"))) return;
       if (["huit", "blackjack", "echecs", "solitaire"].includes(G2.mode) || !G2.n) return;
-      if (Math.random() < 0.5) return;
+      if (Math.random() < 0.75) return; /* 21/12 (Antoine) : deux fois moins souvent (une blague par minute en moyenne) */
       const p = G2.n === 4 ? 2 : 1 + Math.floor(Math.random() * (G2.n - 1));
       if (NET.role === "host" && NET.seats && NET.seats[p] && NET.seats[p].type !== "bot") return;
       if (NET.role === "guest") { const L = NET.lobby, n = G2.n, a = (p + NET.mySeat) % n; if (!L || !L.seats || !L.seats[a] || L.seats[a].type !== "bot") return; }
@@ -3974,6 +4033,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       await sleep(2700);
     } else G2.t = ret ? ret.s : rand(SUITS);
     sortAll();
+    G2.wret = ret && kind !== "auc" ? ret : null; /* 21/12 : la carte d'atout reste affichee en haut pendant toute la donne (invisible sur iPhone sous le panneau des annonces) */
     if (kind === "blind") G2.x = { wk: "blind", blind: 1 };
     renderHand2(null);
     renderBacks2();
@@ -5332,9 +5392,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   $("#menuBtn").onclick = () => {
     modal2(`<h2>Pause</h2><p>Partie en cours : ${G2.scores[0]} \xE0 ${G2.scores[1]}.</p><div class="row"><button class="btn main" id="m_res">Reprendre</button><button class="btn" id="m_quit">Nouvelle partie</button></div>`);
     $("#m_res").onclick = () => modal2("");
+    if (NET.role === "solo" && !G2.daily && G2.hands) { const bx0 = $("#modal .box"); const hb = document.createElement("button"); hb.className = "btn"; hb.id = "m_home"; hb.style.cssText = "width:100%;margin-top:8px"; hb.textContent = "\u{1F3E0} Accueil (la partie reste en pause)"; bx0.appendChild(hb); hb.onclick = () => home2(true); }
     $("#m_quit").onclick = () => { if (NET.role !== "solo") return leaveTable(); home2(); try { saveOpts2(); saveP2(); } catch (e) {} }; /* 15/12 : retour a l'accueil sans recharger la page (le rechargement perdait parfois les reglages) */
     { const bx = $("#modal .box"); const pr = document.createElement("button"); pr.className = "btn"; pr.id = "m_pf"; pr.style.cssText = "width:100%;margin-top:8px"; pr.textContent = "\u{1F464} Mon profil"; bx.appendChild(pr); pr.onclick = () => { modal2(""); window.EC_ON && window.EC_ON.profileUI(true); };
-      const pv = document.createElement("a"); pv.href = "privacy.html"; pv.target = "_blank"; pv.rel = "noopener"; pv.className = "btn"; pv.id = "m_pv"; pv.style.cssText = "width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;text-decoration:none"; pv.textContent = "\u{1F512} Confidentialit\xE9 et contact"; bx.appendChild(pv); }
+      /* 21/12 (Antoine) : plus de lien confidentialite dans la pause (un seul lien discret en bas de l'accueil) */ }
     if (window.SC_rulesHTML) { const rb = document.createElement("button"); rb.className = "btn"; rb.id = "m_rl"; rb.style.cssText = "width:100%;margin-top:8px"; rb.textContent = "R\xE8gles et astuces \u{1F4D6}"; $("#modal .box").appendChild(rb); rb.onclick = () => { modal2(window.SC_rulesHTML(G2.mode) + '<button class="btn main" id="r_back" style="width:100%">Reprendre la partie</button>'); $("#r_back").onclick = () => modal2(""); }; }
   };
   addEventListener("resize", () => {
@@ -5555,8 +5616,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}</script>
-<script src="extra.js?v=2026.12.15e"></script>
-<script src="social.js?v=2026.12.15e"></script>
-<script src="payments.js?v=2026.12.15e"></script>
+<script src="extra.js?v=2026.12.21a"></script>
+<script src="social.js?v=2026.12.21a"></script>
+<script src="payments.js?v=2026.12.21a"></script>
 </body>
 </html>

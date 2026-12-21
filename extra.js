@@ -133,7 +133,131 @@
     "Le cœur a ses raisons que la raison ignore ♥",
     "Pique, nique, douille… c'est toi l'andouille 😄",
     "J'ai dit à mes cartes de bien se tenir 🧐",
-    "Coup de maître ou coup de chance ? Les deux ! ✨"
+    "Coup de maître ou coup de chance ? Les deux ! ✨",
+    /* 21/12 (Antoine) : deux fois plus de blagues, deux fois moins souvent */
+    "Miaou ! Traduction : je vais gagner 😼",
+    "Je retombe toujours sur mes pattes… et sur mes atouts 🐾",
+    "Ce pli, je le ronronne d'avance 😽",
+    "J'ai des griffes, mais je joue proprement 🐱",
+    "Une souris m'a soufflé ta carte 🐭",
+    "Neuf vies, et autant de remontées 😸",
+    "Je fais ma toilette et je reviens au jeu 🧼",
+    "Mes moustaches frémissent : bon signe ! 🐈",
+    "Je ne dors pas, je réfléchis les yeux fermés 😴",
+    "Pelote de laine ou pelote d'atouts ? Les deux 🧶",
+    "J'aurais préféré une partie de croquettes 🥣",
+    "Un chat ne perd jamais, il fait une sieste stratégique 💤",
+    "Ce n'est pas un bluff, c'est un regard félin 👀",
+    "Je joue cette carte avec la patte gauche, pour le style 🐾",
+    "Le chien d'en face n'a qu'à bien se tenir 🐶",
+    "Je garde l'as sous mon coussin 🛋️",
+    "Ronron… pardon, je calculais 🧮",
+    "J'ai miaulé trop tôt, je reprends 😹",
+    "Cette donne sent le poisson frais 🐟",
+    "On m'appelle le Chat Botté des cartes 👢",
+    "Je pourrais jouer les yeux fermés. D'ailleurs, je le fais 😌",
+    "Mon arme secrète ? La patience du chat devant le trou de souris 🕳️",
+    "Je griffe les plis, pas les joueurs 😇",
+    "Laisse-moi deviner ta carte… un cœur ? Raté ? 😹",
+    "J'ai senti cette coupe venir avec mes coussinets 🐾",
+    "Je suis le roi de la gouttière et du tapis vert 👑",
+    "On joue, on gagne, on fait la sieste. Le programme 📋",
+    "Un petit lait chaud après ce pli ? 🥛",
+    "Je ne triche pas, j'ai juste de très bonnes oreilles 👂",
+    "Le dernier qui a battu un chat est encore en train de le raconter 😼",
+    "La belote, c'est comme le ronron : ça vient du cœur ❤️",
+    "Atout ou pas atout, telle est la question 🎭",
+    "Je compte les points comme je compte les moutons 🐑",
+    "Encore un pli et j'achète un château en Alsace 🏰",
+    "Tu as joué ça exprès ? Respect 🙇",
+    "J'ai le jeu d'un champion… de belote du dimanche 🏅",
+    "Mes cartes ont pris l'apéro sans moi 🥂",
+    "Pas de pitié… mais beaucoup de gentillesse 🤗",
+    "Cette carte vaut de l'or. Enfin, du cuivre 🪙",
+    "Je l'avais vu venir, comme le facteur 📬",
+    "Ma mamie jouait comme ça, et elle gagnait ! 👵",
+    "On respire, on se concentre… et on joue n'importe quoi 😅",
+    "Je suis tellement concentré que j'ai oublié l'atout 🙃",
+    "Petit pli deviendra grand 🌱",
+    "Cette donne mérite un tonnerre d'applaudissements ⛈️",
+    "Je joue rapide, j'ai un gratin au four 🧀",
+    "Je vous préviens : je suis invaincu depuis… ce matin 🌅",
+    "C'est mon jour de chance, j'ai trouvé une pièce par terre 🍀",
+    "Plus doux qu'un câlin, plus fort qu'un atout 🤗",
+    "On se fait une petite revanche après ? 🔁",
+    "Mes cartes sont rangées comme mes chaussettes : au hasard 🧦",
+    "Allez les cartes, on y croit ! 📣",
+    "Ce pli, c'est du sur-mesure ✂️",
+    "Je viens de voir passer une étoile filante. Vœu : gagner 🌠",
+    "Un vrai coup de génie… ou de bol 🎳",
+    "Je ne suis pas têtu, je suis déterminé 🐐",
+    "Joli ! Tu as pris des cours ? 🎓",
+    "Je serais toi, je me méfierais… de moi 😏",
+    "Ça, c'est ce que j'appelle une carte de collection 🗂️",
+    "Mes adversaires tremblent… ah non, c'est le chauffage 🔥",
+    "Ma stratégie est simple : n'avoir aucune stratégie 🤷",
+    "Si ce pli était un gâteau, ce serait un kouglof 🎂",
+    "Je joue cette carte avec toute ma dignité 🎩",
+    "Tenez-vous bien, j'ai une idée 💡",
+    "Bon, j'avoue, je n'avais pas d'idée 💡❌",
+    "Je ne crie pas victoire, je chuchote 🤫",
+    "Les cartes sont comme les pâtes : il faut les surveiller 🍝",
+    "J'aurais dû écouter mon horoscope 🌙",
+    "Cette main est plus mélangée que ma salade 🥗",
+    "Encore une donne et je passe pro 📈",
+    "On ne m'arrête plus ! Sauf pour le goûter 🍪",
+    "Je garde mon calme. Intérieurement, je danse 🕺",
+    "La partie de l'année, rien que ça 🗓️",
+    "Mes atouts font la grasse matinée 🛌",
+    "Tu as vu ce pli ? Moi non plus, j'avais les yeux fermés 🙈",
+    "Le hasard et moi, on est cousins 🎲",
+    "Elle est jolie, ta carte. Je la prends 🤲",
+    "On ne juge pas un joueur à sa première carte 🧐",
+    "Je fais confiance à mon instinct… et à mon chat 🐱",
+    "Ce valet a un petit air de famille 🤵",
+    "Ma dame de cœur est partie faire les courses 🛒",
+    "Le roi de carreau m'a promis une promotion 👑",
+    "Je sens l'odeur de la victoire. Ou du croissant 🥐",
+    "C'est le moment ou jamais. Plutôt jamais 😬",
+    "Je crois que le paquet m'aime bien 💌",
+    "Petite carte, gros effet ✨",
+    "Je joue pour l'honneur… et pour les points 🎖️",
+    "On a dit pas de chamailleries, seulement des cartes 🤝",
+    "Quelle tension ! On se croirait en finale 🏟️",
+    "Le silence est d'or, mon jeu est de bronze 🥉",
+    "Pas de stress, on est là pour s'amuser 🎈",
+    "Cette carte, je l'ai gardée au chaud 🧣",
+    "Un pli de plus pour ma collection 📚",
+    "Un jour je gagnerai sans réfléchir. Aujourd'hui peut-être 🤞",
+    "Mon partenaire et moi, on est comme les doigts de la main ✋",
+    "Je suis lent, mais je vais loin 🐢",
+    "Ça, c'était du grand art ! 🎨",
+    "Même mon chat n'aurait pas fait mieux. Ah, c'est moi le chat 😼",
+    "Je joue cette carte comme on lance une fléchette 🎯",
+    "J'ai un as dans la manche. Non, je plaisante. Quoique 😇",
+    "La patience est la mère de toutes les belotes 🧘",
+    "J'ai les cartes en main et le sourire aux lèvres 😃",
+    "Tout est sous contrôle. Plus ou moins 🎢",
+    "Je prends mon temps, la donne ne va pas s'envoler 🕊️",
+    "On dit que je joue bien… surtout ma maman 👩",
+    "Ce pli a été validé par un comité d'experts 🧑‍⚖️",
+    "Les champions ne lâchent rien, même pas un cœur 💪",
+    "Un, deux, trois, soleil ! Oups, mauvais jeu ☀️",
+    "J'ai prévu ce coup depuis 1998 📼",
+    "Je suis plus rusé qu'un renard, mais plus poli 🦊",
+    "Je vous laisse un pli, c'est Noël 🎄",
+    "Mon jeu est comme le fromage : il s'améliore avec le temps 🧀",
+    "Je vais faire comme si c'était prévu 😎",
+    "La carte est jouée, les dés sont jetés 🎲",
+    "Qui ne tente rien n'a pas d'atout 🃏",
+    "Je ne suis pas superstitieux, ça porte malheur 🐈‍⬛",
+    "Allez, un sourire pour la photo de fin de partie 📸",
+    "Mes moustaches ont deviné ta main. Chut 🤫",
+    "Je prends ce pli et je le range avec mes jouets 🧸",
+    "Une carte pour toi, deux pour moi, c'est équitable non ? 😹",
+    "On n'a jamais vu un chat aussi chanceux 🍀",
+    "La victoire, je la flaire comme une boîte de thon 🥫",
+    "J'ai vu le loup, le renard et ton as 🐺"
   ];
   window.SC_JOKES = JOKES;
 
@@ -181,6 +305,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
 #xg .xc.r{color:#e0414b}
 #xg .xslot{background:rgba(255,255,255,.08)!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)!important;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-size:calc(var(--w,54px)*.45)}
 #xg .xcol{position:relative;flex:0 0 auto}
+#xg .xarea.solx .xc{height:calc(var(--w,54px)*1.58)}
 #xg .xarea.solx{background:linear-gradient(rgba(10,50,28,.55),rgba(6,30,16,.7));border:1.5px solid rgba(232,198,106,.55);border-radius:18px;padding:10px 6px;box-shadow:inset 0 0 30px rgba(0,0,0,.45);margin-bottom:8px}
 #xg .xmsg,#xg .xlab,#xg .xbub{text-shadow:0 1px 3px rgba(0,0,0,.9)}
 #xg .xpos{position:absolute;left:0}
@@ -209,7 +334,9 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
     if (CATON() && title === "Échecs") title = '<img src="icon-192.png" alt="" class="xcat" style="width:30px;height:30px;vertical-align:middle;margin-right:6px">Échecs contre le Chat';
     root.innerHTML = `<div class="xtop"><button class="xbtn" id="xq">← Menu</button><b>${title}</b><button class="xbtn" id="xr">📖</button></div><div class="xarea" id="xa"></div>`;
     root.classList.remove("bjmode");
-    root.querySelector("#xq").onclick = () => { RUN++; root.classList.remove("on", "bjmode"); document.body.classList.remove("xgon"); EXIT(); };
+    /* 21/12 (Antoine) : « Menu » garde la partie de cote ; re-choisir le meme jeu puis Jouer la reprend (sauf donne du jour) */
+    const run0 = RUN, mode0 = curMode, keep = SUSPOK;
+    root.querySelector("#xq").onclick = () => { if (keep && RUN === run0 && !root.querySelector(".xdlg")) SUSP = { mode: mode0, run: run0 }; else { SUSP = null; RUN++; } root.classList.remove("on"); document.body.classList.remove("xgon"); EXIT(); };
     root.querySelector("#xr").onclick = () => dlg(window.SC_rulesHTML(curMode), [["OK", () => {}]]);
     root.classList.add("on"); document.body.classList.add("xgon");
     return root.querySelector("#xa");
@@ -221,7 +348,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
     d.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => { d.remove(); btns[+b.dataset.i][1](); });
     return d;
   }
-  let curMode = "";
+  let curMode = "", SUSP = null, SUSPOK = true;
 
   /* ================= HUIT AMÉRICAIN ================= */
   const PTS8 = (c) => c.r === "8" ? 50 : ["J", "Q", "K"].includes(c.r) ? 10 : c.r === "A" ? 1 : +c.r;
@@ -399,7 +526,10 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
         const endD = dlg(`<h3>${win ? "🏆 Tu gagnes la partie !" : "Partie terminée"}</h3><p>${lines}</p>`, [["Menu", () => { RUN++; root.classList.remove("on"); document.body.classList.remove("xgon"); EXIT(); }], ["Rejouer", () => { const C = window.SC_CORE; if (C && C.P.tokens < 10) { RUN++; root.classList.remove("on"); document.body.classList.remove("xgon"); EXIT(); return; } if (C) { C.P.tokens -= 10; C.save(); } scores = [0, 0, 0, 0]; newRound(0); }]]);
         /* 15/12 (Antoine) : fin de partie => retour automatique au menu */
         const t0 = Date.now(), r0 = RUN, iv = setInterval(() => { if (!endD.isConnected || RUN !== r0) { clearInterval(iv); return; } if (Date.now() - t0 < 4500 || document.querySelector("#xcel,#xxp,#xlvl")) return; clearInterval(iv); const mb = endD.querySelector('[data-i="0"]'); if (mb) mb.click(); }, 400);
-      } else dlg(`<h3>${w === 0 ? "🎉 Tu as posé toutes tes cartes !" : NAMES[w] + " a fini la manche"}</h3><p>${lines}</p>`, [["Manche suivante", () => newRound((w + 1) % N)]]);
+      } else { /* 21/12 (Antoine) : plus d'ecran des scores entre deux manches */
+        try { if (window.EC_toast) window.EC_toast(w === 0 ? "🎉 Tu as posé toutes tes cartes !" : NAMES[w] + " a fini la manche"); } catch (e) {}
+        const r0 = RUN; setTimeout(() => { if (RUN === r0) newRound((w + 1) % N); }, 1800);
+      }
     }
     newRound(0);
   }
@@ -595,8 +725,8 @@ ${spots}</svg>`;
   /* ================= ÉCHECS ================= */
   const CHCSS = document.createElement("style");
   CHCSS.textContent = `
-#xg .chb{display:grid;grid-template-columns:repeat(8,1fr);width:min(96vw,440px);aspect-ratio:1;margin:0 auto;border:6px solid #6b4a2b;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
-#xg .chb div{display:flex;align-items:center;justify-content:center;font-size:min(9.5vw,46px);line-height:1;position:relative;cursor:pointer;user-select:none}
+#xg .chb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:min(96vw,440px);height:min(96vw,440px);aspect-ratio:1;box-sizing:border-box;margin:0 auto;border:6px solid #6b4a2b;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#xg .chb div{display:flex;align-items:center;justify-content:center;font-size:min(9.5vw,46px);line-height:1;min-width:0;min-height:0;overflow:hidden;position:relative;cursor:pointer;user-select:none}
 #xg .chb .l{background:#f0d9b5}#xg .chb .d{background:#b58863}
 #xg .chb .w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 2px 3px rgba(0,0,0,.6)}#xg .chb .b{color:#1b1b1b;text-shadow:0 1px 1px rgba(255,255,255,.35)}
 #xg .chb .sel{box-shadow:inset 0 0 0 4px #ffc93c}
@@ -847,6 +977,7 @@ ${spots}</svg>`;
     function check() {
       if (done || nF() < 52) return;
       done = true; const sec = Math.round((Date.now() - t0) / 1000);
+      window.EC_solFast = sec < 300;
       if (daily) STATS = () => {};
       msg = `Bravo ! Réussi en ${Math.floor(sec / 60)} min ${sec % 60} s 🏆`; render();
       setTimeout(() => { if (run === RUN) { STATS(true); dlg(`<h2>Solitaire réussi ! 🏆</h2><p>${S.moves} coups · ${Math.floor(sec / 60)} min ${sec % 60} s</p>`, daily ? [["Voir mon score", () => root.querySelector("#xq").click()]] : [["Menu", () => root.querySelector("#xq").click()], ["Nouvelle donne", () => startSolitaire()]]); } }, 900);
@@ -857,14 +988,18 @@ ${spots}</svg>`;
     }
     function render() {
       if (run !== RUN) return;
+      /* 21/12 (Antoine) : cartes plus longues (x1,58) et colonnes calculees pour ne plus chevaucher le message et les boutons */
       const W = Math.min(innerWidth, 520) - 16, cw = Math.max(36, Math.min(78, Math.floor((W - 6 * 5) / 7)));
-      const H = Math.max(260, innerHeight - 250);
+      const ch = Math.round(cw * 1.58);
+      const avail = (A.clientHeight || innerHeight - 90) - 20;
+      const H = Math.max(ch + 120, avail - (ch + 10) - 150 - (render._cut || 0));
       const maxLen = Math.max(...S.tab.map((t) => t.length), 1);
-      const ch = Math.round(cw * 1.42), upO = Math.max(14, Math.min(Math.round(cw * 0.6), Math.floor((H - ch) / Math.max(1, maxLen - 1)))), dnO = Math.max(6, Math.round(upO * 0.35));
+      const upO = Math.max(14, Math.min(Math.round(cw * 0.6), Math.floor((H - ch) / Math.max(1, maxLen - 1)))), dnO = Math.max(6, Math.round(upO * 0.35));
       const st = `--w:${cw}px`;
       const fnd = SUITS.map((s) => { const f = S.fnd[s]; return f.length ? card(f[f.length - 1], "", `data-f="${s}" style="${st}"`) : `<div class="xc xslot" data-f="${s}" style="${st}"><span>${SYM[s]}</span></div>`; }).join("");
       const wtop = S.waste[S.waste.length - 1];
-      const cols = S.tab.map((t, k) => { let y = 0; return `<div class="xcol" style="width:${cw}px;height:${H}px">${t.length ? t.map((x, i) => { const h = `<div class="xpos" style="top:${y}px">${x.up ? card(x.c, "", `data-t="${k}" data-i="${i}" style="${st}"`) : back(`" style="${st}`)}</div>`; y += x.up ? upO : dnO; return h; }).join("") : `<div class="xc xslot" data-t="${k}" data-i="0" style="${st}"><span>R</span></div>`}</div>`; }).join("");
+      const colH = (t) => t.reduce((y, x, i) => i < t.length - 1 ? y + (x.up ? upO : dnO) : y, 0) + ch;
+      const cols = S.tab.map((t, k) => { let y = 0; return `<div class="xcol" style="width:${cw}px;height:${Math.min(H, Math.max(ch, colH(t)))}px">${t.length ? t.map((x, i) => { const h = `<div class="xpos" style="top:${y}px">${x.up ? card(x.c, "", `data-t="${k}" data-i="${i}" style="${st}"`) : back(`" style="${st}`)}</div>`; y += x.up ? upO : dnO; return h; }).join("") : `<div class="xc xslot" data-t="${k}" data-i="0" style="${st}"><span>R</span></div>`}</div>`; }).join("");
       A.innerHTML = `<div class="xrow xsolt" style="justify-content:space-between;width:100%;gap:4px">
         <div style="display:flex;gap:5px">${S.stock.length ? `<div id="xstk">${back(`" style="${st}`)}</div>` : `<div class="xc xslot" id="xstk" style="${st}"><span>↺</span></div>`}${wtop ? card(wtop.c, "", `id="xwst" style="${st}"`) : `<div class="xc xslot" style="${st}"></div>`}</div>
         <div style="display:flex;gap:5px">${fnd}</div></div>
@@ -880,13 +1015,19 @@ ${spots}</svg>`;
       on("#xun", () => { if (undo.length) { S = JSON.parse(undo.pop()); msg = ""; render(); } });
       on("#xauto", () => autoFinish());
       on("#xnew", () => dlg("<p>Abandonner cette donne et en commencer une nouvelle ?</p>", [["Non", () => {}], ["Oui", () => startSolitaire()]]));
+      /* si ca deborde encore (petit ecran), on resserre les colonnes une fois */
+      const over = A.scrollHeight - A.clientHeight;
+      if (over > 2 && !render._fix && (render._cut || 0) < 400) { render._fix = 1; render._cut = (render._cut || 0) + over + 4; render(); render._fix = 0; }
     }
     render();
   }
 
   window.SCX = {
     modes: ["huit", "blackjack", "echecs", "solitaire"],
-    start(mode, lvl, exit, stats) { NAMES[2] = CATON() || (mode === "huit" && lvl >= 4) ? "Le Chat" : "Camille"; curMode = mode; LVL = lvl; EXIT = exit || (() => {}); STATS = stats || (() => {}); (mode === "huit" ? startHuit : mode === "echecs" ? startChess : mode === "solitaire" ? startSolitaire : startBJ)(); }
+    start(mode, lvl, exit, stats) {
+      if (SUSP && SUSP.mode === mode && SUSP.run === RUN && !window.EC_solRng && root.innerHTML) { SUSP = null; EXIT = exit || EXIT; STATS = stats || STATS; root.classList.add("on"); document.body.classList.add("xgon"); try { if (window.EC_toast) window.EC_toast("On reprend ta partie 🃏"); } catch (e) {} return; }
+      SUSP = null; SUSPOK = !window.EC_solRng;
+      NAMES[2] = CATON() || (mode === "huit" && lvl >= 4) ? "Le Chat" : "Camille"; curMode = mode; LVL = lvl; EXIT = exit || (() => {}); STATS = stats || (() => {}); (mode === "huit" ? startHuit : mode === "echecs" ? startChess : mode === "solitaire" ? startSolitaire : startBJ)(); }
   };
 })();
 
@@ -1114,8 +1255,12 @@ ${spots}</svg>`;
        et 1 fois par adversaire dans les jeux chacun pour soi (1 contre 3 au barbu, whist, president, rami, 8 americain = 3 fois) */
     const G0 = core.G(), md = G0.mode, nP = G0.n || 4;
     const TEAMG = ["belote", "contree", "manille", "tarot"], SOLOG = ["echecs", "solitaire"];
-    const mult = TEAMG.includes(md) || SOLOG.includes(md) ? 2 : Math.max(2, Math.min(3, nP - 1));
-    let xp = win ? 20 * mult : -20;
+    /* 21/12 (Antoine) : victoire = 50 XP en 2 contre 2 et a 3 joueurs, 60 XP a 4 joueurs (1 contre 3).
+       Solitaire (plus facile seul, annulation illimitee) : +15 XP par reussite, +5 si moins de 5 minutes, rien perdu en cas d'abandon. */
+    let xp;
+    if (md === "solitaire") xp = win ? 15 + (window.EC_solFast ? 5 : 0) : 0;
+    else xp = win ? (TEAMG.includes(md) || SOLOG.includes(md) || nP <= 3 ? 50 : 60) : -20;
+    window.EC_solFast = false;
     const floor = floorXp(Math.max(P.lvlMax || 0, before));
     if (P.xp + xp < floor) xp = floor - P.xp;
     P.xp += xp;
@@ -1174,11 +1319,11 @@ ${spots}</svg>`;
   window.EC_lgHTML = (mode, name) => { const L = lgInfo(mode); return `<span class="${L.cls}" title="${L.name}">${String(name == null ? "" : name).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";")}</span>`; };
 
   /* ---------- bonus par niveau ---------- */
-  const PERKS = (() => { const p = [[3, "📸 Mettre une photo de profil"], [5, "♞ Les échecs et le mode alsacien 🥨"], [5, "💬 Écrire librement dans le chat des tables"], [10, "🤖 Choisir le nom des joueurs ordinateur"]]; (window.EC_DECORS || []).forEach((d) => { if (d[2] > 1) p.push([d[2], "🎨 Nouveau décor : " + d[1]]); }); return p.sort((a, b) => a[0] - b[0]); })();
+  const PERKS = (() => { const p = [[2, "😼 Le défi du jour : affronter le Chat (XP + 4 points de ligue)"], [3, "📸 Mettre une photo de profil"], [5, "♞ Les échecs et le mode alsacien 🥨"], [5, "💬 Écrire librement dans le chat des tables"], [10, "🤖 Choisir le nom des joueurs ordinateur"]]; (window.EC_DECORS || []).forEach((d) => { if (d[2] > 1) p.push([d[2], "🎨 Nouveau décor : " + d[1]]); }); return p.sort((a, b) => a[0] - b[0]); })();
   window.SC_PERKS = PERKS;
   window.SC_perksHTML = function () {
     const core = C(); const L = core ? core.level() : { n: 1 }; if (core && core.dev && core.dev()) L.n = 99;
-    return `<h2>Bonus de niveau ⭐</h2><p style="font-size:13px;opacity:.8">Tu gagnes de l'XP à chaque partie (+40 en cas de victoire, −20 en cas de défaite). Un niveau atteint est acquis pour toujours.</p><ul style="list-style:none;padding:0;margin:8px 0">${PERKS.map(([n, t]) => `<li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;gap:8px"><span>${t}</span><b style="white-space:nowrap">${L.n >= n ? "✅" : "Niv. " + n}</b></li>`).join("")}</ul><p style="font-size:12px;opacity:.6">Certains bonus arrivent avec les prochaines mises à jour.</p>`;
+    return `<h2>Bonus de niveau ⭐</h2><p style="font-size:13px;opacity:.8">Tu gagnes de l'XP à chaque partie : +50 par victoire (+60 à 4 joueurs chacun pour soi), +15 au solitaire, −20 par défaite. Un niveau atteint est acquis pour toujours.</p><ul style="list-style:none;padding:0;margin:8px 0">${PERKS.map(([n, t]) => `<li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;gap:8px"><span>${t}</span><b style="white-space:nowrap">${L.n >= n ? "✅" : "Niv. " + n}</b></li>`).join("")}</ul><p style="font-size:12px;opacity:.6">Certains bonus arrivent avec les prochaines mises à jour.</p>`;
   };
   /* ---------- parchemin de règles au lancement d'une partie ---------- */
   window.SC_intro = function (mode, go) {

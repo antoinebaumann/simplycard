@@ -54,12 +54,12 @@ def apply():
     age.update({'messagingAndChat': True, 'userGeneratedContent': True})
     for k in ('alcoholTobaccoOrDrugUseOrReferences','contests','gunsOrOtherWeapons','horrorOrFearThemes','matureOrSuggestiveThemes','medicalOrTreatmentInformation','profanityOrCrudeHumor','sexualContentGraphicAndNudity','sexualContentOrNudity','violenceCartoonOrFantasy','violenceRealistic','violenceRealisticProlongedGraphicOrSadistic'):
         age[k] = 'NONE'
-    age['gamblingSimulated'] = 'FREQUENT_OR_INTENSE'
+    age['gamblingSimulated'] = 'NONE'
     age['contests'] = 'INFREQUENT_OR_MILD'
     if patch('ageRatingDeclarations', iid, age) is None:
         for k in list(age):
             patch('ageRatingDeclarations', iid, {k: age[k]})
-    v = get(f'/v1/apps/{aid}/appStoreVersions?filter[appStoreState]=PREPARE_FOR_SUBMISSION')['data'][0]; vid = v['id']
+    v = get(f'/v1/apps/{aid}/appStoreVersions?filter[appStoreState]=PREPARE_FOR_SUBMISSION,REJECTED,DEVELOPER_REJECTED,METADATA_REJECTED')['data'][0]; vid = v['id']
     patch('appStoreVersions', vid, {'copyright': M['copyright']})
     vl = get(f'/v1/appStoreVersions/{vid}/appStoreVersionLocalizations')['data'][0]['id']
     patch('appStoreVersionLocalizations', vl, {k: M[k] for k in ('description','keywords','promotionalText','supportUrl','marketingUrl')})
@@ -147,7 +147,7 @@ def shots():
     gid = get(f'/v1/apps/{aid}/subscriptionGroups')['data'][0]['id']
     sub = [x for x in get(f'/v1/subscriptionGroups/{gid}/subscriptions')['data'] if x['attributes']['productId'] == 'easycards_vip_monthly'][0]
     for sl in get(f"/v1/subscriptions/{sub['id']}/subscriptionLocalizations")['data']:
-        patch('subscriptionLocalizations', sl['id'], {'description': '3 parties gratuites par jour, +50 % de récompenses'})
+        patch('subscriptionLocalizations', sl['id'], {'description': '5 parties gratuites par jour, +50 % de récompenses'})
     old = get(f"/v1/subscriptions/{sub['id']}/appStoreReviewScreenshot")
     if old and old.get('data'): req('DELETE', f"/v1/subscriptionAppStoreReviewScreenshots/{old['data']['id']}")
     upload('subscriptionAppStoreReviewScreenshots', 'subscription', 'subscriptions', sub['id'], os.path.join(D, 'shots', 'vip_review.png'))
@@ -199,12 +199,233 @@ def parties():
         r = post('inAppPurchaseAvailabilities', {'availableInNewTerritories': True}, {'inAppPurchase': {'data': {'type': 'inAppPurchases', 'id': iid}},
              'availableTerritories': {'data': [{'type': 'territories', 'id': t['id']} for t in get('/v1/territories?limit=200')['data']]}})
         print('DISPONIBILITE', bool(r))
-    shot = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots', 'parties_review.png')
+    shot = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots', shotname)
     if not os.path.exists(shot): shot = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots', 'vip_review.png')
     rs = get(f'/v2/inAppPurchases/{iid}/appStoreReviewScreenshot')
+    if rs and rs.get('data') and rs['data']['attributes'].get('fileName') != os.path.basename(shot):
+        req('DELETE', f"/v1/inAppPurchaseAppStoreReviewScreenshots/{rs['data']['id']}")
+        print('ANCIENNE CAPTURE SUPPRIMEE', rs['data']['attributes'].get('fileName'))
+        rs = None
     if not (rs and rs.get('data')):
         upload('inAppPurchaseAppStoreReviewScreenshots', 'inAppPurchaseV2', 'inAppPurchases', iid, shot)
     print('ETAT IAP', get(f'/v2/inAppPurchases/{iid}')['data']['attributes'].get('state'))
 
+def _fra_point(path, price):
+    url = path
+    while url:
+        pp = get(url)
+        if not pp: return None
+        for p in pp['data']:
+            if p['attributes']['customerPrice'] in (price, price.rstrip('0').rstrip('.')): return p
+        nxt = (pp.get('links') or {}).get('next'); url = nxt.replace(API, '') if nxt else None
+    return None
+
+def pack(aid, pid, n, price, name=None, desc=None, note=None, shotname='parties_review.png'):
+    """Consommable « n parties » (ou VIP cadeau) au prix FRA donne (cree ou met a jour)."""
+    lst = get(f'/v1/apps/{aid}/inAppPurchasesV2?limit=200') or {'data': []}
+    iap = next((x for x in lst['data'] if x['attributes']['productId'] == pid), None)
+    if not iap:
+        r = req('POST', '/v2/inAppPurchases', json={'data': {'type': 'inAppPurchases', 'attributes': {
+            'name': name or f'{n} parties', 'productId': pid, 'inAppPurchaseType': 'CONSUMABLE', 'familySharable': False,
+            'reviewNote': note or f'Consumable: adds {n} extra games to the player balance. Packs 5 / 10 / 20 games in the free games screen (crown) and when the player runs out of tokens.'},
+            'relationships': {'app': {'data': {'type': 'apps', 'id': aid}}}}})
+        if not r: return
+        iap = r['data']
+    iid = iap['id']; print('\n== PACK', pid, iid, iap['attributes'].get('state'))
+    locs = get(f'/v2/inAppPurchases/{iid}/inAppPurchaseLocalizations') or {'data': []}
+    if not locs['data']:
+        print('LOC', bool(post('inAppPurchaseLocalizations', {'name': name or f'{n} parties', 'locale': 'fr-FR',
+            'description': desc or f'{n} parties en plus de vos parties gratuites'}, {'inAppPurchaseV2': {'data': {'type': 'inAppPurchases', 'id': iid}}})))
+    sched = get(f'/v2/inAppPurchases/{iid}/iapPriceSchedule')
+    cur = None
+    if sched and sched.get('data'):
+        mp = get(f"/v1/inAppPurchasePriceSchedules/{sched['data']['id']}/manualPrices?include=inAppPurchasePricePoint&limit=50")
+        for x in (mp or {}).get('included', []):
+            if x['type'] == 'inAppPurchasePricePoints': cur = x['attributes'].get('customerPrice')
+    print('PRIX ACTUEL', cur)
+    if cur is None or float(cur) != float(price):
+        fra = _fra_point(f'/v2/inAppPurchases/{iid}/pricePoints?filter[territory]=FRA&limit=200', price)
+        if not fra: print('PRIX FRA introuvable', price); return
+        r = req('POST', '/v1/inAppPurchasePriceSchedules', json={'data': {'type': 'inAppPurchasePriceSchedules', 'relationships': {
+            'inAppPurchase': {'data': {'type': 'inAppPurchases', 'id': iid}},
+            'baseTerritory': {'data': {'type': 'territories', 'id': 'FRA'}},
+            'manualPrices': {'data': [{'type': 'inAppPurchasePrices', 'id': '${p1}'}]}}},
+            'included': [{'type': 'inAppPurchasePrices', 'id': '${p1}', 'attributes': {'startDate': None},
+                'relationships': {'inAppPurchasePricePoint': {'data': {'type': 'inAppPurchasePricePoints', 'id': fra['id']}}}}]})
+        print('NOUVEAU PRIX', price, bool(r), fra['attributes'].get('proceeds'))
+    av = get(f'/v2/inAppPurchases/{iid}/inAppPurchaseAvailability')
+    if not (av and av.get('data')):
+        print('DISPONIBILITE', bool(post('inAppPurchaseAvailabilities', {'availableInNewTerritories': True}, {'inAppPurchase': {'data': {'type': 'inAppPurchases', 'id': iid}},
+             'availableTerritories': {'data': [{'type': 'territories', 'id': t['id']} for t in get('/v1/territories?limit=200')['data']]}})))
+    shot = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots', shotname)
+    rs = get(f'/v2/inAppPurchases/{iid}/appStoreReviewScreenshot')
+    if not (rs and rs.get('data')): upload('inAppPurchaseAppStoreReviewScreenshots', 'inAppPurchaseV2', 'inAppPurchases', iid, shot)
+    print('ETAT', get(f'/v2/inAppPurchases/{iid}')['data']['attributes'].get('state'))
+
+def grille():
+    """Grille du 13/12 soir : VIP 1,99 EUR/mois ; packs 5 = 1,99, 10 = 2,99, 20 = 4,99."""
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    for pid, n, pr in (('easycards_parties_5', 5, '1.99'), ('easycards_parties_10', 10, '2.99'), ('easycards_parties_20', 20, '4.99')):
+        pack(aid, pid, n, pr)
+    gid = get(f'/v1/apps/{aid}/subscriptionGroups')['data'][0]['id']
+    sub = next(x for x in get(f'/v1/subscriptionGroups/{gid}/subscriptions')['data'] if x['attributes']['productId'] == 'easycards_vip_monthly')
+    sid = sub['id']; print('\n== VIP', sid, sub['attributes'].get('state'))
+    for sl in get(f'/v1/subscriptions/{sid}/subscriptionLocalizations')['data']:
+        patch('subscriptionLocalizations', sl['id'], {'description': '5 parties gratuites par jour, +50 % de récompenses'})
+    have = get(f'/v1/subscriptions/{sid}/prices?include=subscriptionPricePoint,territory&filter[territory]=FRA&limit=50')
+    cur = [x['attributes'].get('customerPrice') for x in (have or {}).get('included', []) if x['type'] == 'subscriptionPricePoints']
+    print('PRIX VIP FRA ACTUEL', cur)
+    if '1.99' in cur: print('VIP deja a 1,99'); return
+    fra = _fra_point(f'/v1/subscriptions/{sid}/pricePoints?filter[territory]=FRA&limit=200', '1.99')
+    if not fra: print('PRIX VIP 1.99 introuvable'); return
+    pts = [fra] + ((get(f"/v1/subscriptionPricePoints/{fra['id']}/equalizations?limit=200") or {}).get('data') or [])
+    ok = err = 0
+    for p in pts:
+        r = post('subscriptionPrices', {'preserveCurrentPrice': False, 'startDate': None}, {'subscription': {'data': {'type': 'subscriptions', 'id': sid}},
+             'subscriptionPricePoint': {'data': {'type': 'subscriptionPricePoints', 'id': p['id']}}})
+        if r: ok += 1
+        else: err += 1
+        if err >= 3 and ok == 0: print('ARRET : refus en serie'); break
+    print('PRIX VIP POSES', ok, '/', len(pts), 'refus', err)
+    have = get(f'/v1/subscriptions/{sid}/prices?include=subscriptionPricePoint&filter[territory]=FRA&limit=50')
+    print('PRIX VIP FRA APRES', [(x['attributes'].get('customerPrice'), x['attributes'].get('proceeds')) for x in (have or {}).get('included', []) if x['type'] == 'subscriptionPricePoints'])
+
+def testflight():
+    """Groupe TestFlight externe avec lien public, build le plus recent, envoi en revue beta."""
+    M = json.load(open(os.path.join(os.path.dirname(__file__), 'meta.json')))
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    # infos beta de l'appli
+    loc = get(f'/v1/apps/{aid}/betaAppLocalizations')
+    if not (loc and loc['data']):
+        print('BETA LOC', bool(post('betaAppLocalizations', {'locale': 'fr-FR', 'feedbackEmail': M['review']['contactEmail'],
+            'description': 'EasyCards : belote, tarot, whist, barbu, president... Testez les parties contre l ordinateur et entre amis.',
+            'privacyPolicyUrl': M['privacyPolicyUrl']}, {'app': {'data': {'type': 'apps', 'id': aid}}})))
+    rd = get(f'/v1/apps/{aid}/betaAppReviewDetail')
+    if rd and rd.get('data'):
+        r = M['review']
+        patch('betaAppReviewDetails', rd['data']['id'], {'contactFirstName': r['contactFirstName'], 'contactLastName': r['contactLastName'],
+            'contactEmail': r['contactEmail'], 'contactPhone': r['contactPhone'], 'demoAccountRequired': False, 'notes': r.get('notes', '')})
+    # build le plus recent traite
+    b = get(f'/v1/builds?filter[app]={aid}&sort=-uploadedDate&limit=5')['data']
+    b = next(x for x in b if x['attributes'].get('processingState') == 'VALID')
+    bid = b['id']; print('BUILD', b['attributes']['version'], bid)
+    if b['attributes'].get('usesNonExemptEncryption') is None: patch('builds', bid, {'usesNonExemptEncryption': False})
+    bl = get(f'/v1/builds/{bid}/betaBuildLocalizations')
+    if not (bl and bl['data']):
+        print('WHATS NEW', bool(post('betaBuildLocalizations', {'locale': 'fr-FR', 'whatsNew': 'Jeu dans le sens des aiguilles d une montre, nouvel accueil, barre d XP et paliers de ligue, le Chat fait les blagues, retour auto au menu. Dites-nous ce qui cloche !'},
+            {'build': {'data': {'type': 'builds', 'id': bid}}})))
+    gs = get(f'/v1/apps/{aid}/betaGroups')['data']
+    g = next((x for x in gs if x['attributes']['name'] == 'Testeurs EasyCards'), None)
+    if not g:
+        g = post('betaGroups', {'name': 'Testeurs EasyCards', 'publicLinkEnabled': True, 'publicLinkLimitEnabled': False, 'feedbackEnabled': True},
+                 {'app': {'data': {'type': 'apps', 'id': aid}}})['data']
+    elif not g['attributes'].get('publicLinkEnabled'):
+        patch('betaGroups', g['id'], {'publicLinkEnabled': True, 'publicLinkLimitEnabled': False})
+    gid = g['id']
+    print('AJOUT BUILD AU GROUPE', req('POST', f'/v1/betaGroups/{gid}/relationships/builds', json={'data': [{'type': 'builds', 'id': bid}]}) is not None)
+    st = get(f'/v1/builds/{bid}/buildBetaDetail')
+    print('ETAT BETA', st and st['data']['attributes'])
+    sub = post('betaAppReviewSubmissions', {}, {'build': {'data': {'type': 'builds', 'id': bid}}})
+    print('ENVOI REVUE BETA', bool(sub), sub and sub['data']['attributes'])
+    g = get(f'/v1/betaGroups/{gid}')['data']['attributes']
+    print('LIEN PUBLIC', g.get('publicLink'), 'actif', g.get('publicLinkEnabled'))
+
+def cadeaux():
+    """21/12 : « Offrir EasyCards » = VIP cadeau, achats uniques (consommables) 1 mois 1,99 EUR et 1 an 19,99 EUR."""
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    note = ('Consumable gift: the buyer receives a gift code (EC-XXXXXX) to send to a relative. The relative enters the code in the '
+            'gift screen (top-left gift button > "J\'ai un code cadeau") and gets VIP for the period. No auto-renewal. '
+            'To test: top-left gift button > "Offrir EasyCards".')
+    pack(aid, 'easycards_cadeau_vip_1m', 1, '1.99', name='VIP offert 1 mois', desc='Offrez 1 mois de VIP à un proche (code cadeau)', note=note, shotname='cadeau_review.png')
+    pack(aid, 'easycards_cadeau_vip_12m', 12, '19.99', name='VIP offert 1 an', desc='Offrez 1 an de VIP à un proche (code cadeau)', note=note, shotname='cadeau_review.png')
+
+def etat():
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    for v in get(f'/v1/apps/{aid}/appStoreVersions')['data']:
+        print('VERSION', v['attributes']['versionString'], v['attributes']['appStoreState'])
+    for b in get(f'/v1/builds?filter[app]={aid}&sort=-uploadedDate&limit=3&include=buildBetaDetail,betaAppReviewSubmission')['data']:
+        bd = get(f"/v1/builds/{b['id']}/buildBetaDetail")['data']['attributes']
+        rs = get(f"/v1/builds/{b['id']}/betaAppReviewSubmission")
+        print('BUILD', b['attributes']['version'], b['attributes'].get('processingState'), bd.get('externalBuildState'), rs and rs.get('data') and rs['data']['attributes'].get('betaReviewState'))
+    gid = get('/v1/subscriptionGroups?filter[app]=' + aid) if False else None
+
+def _terr(p):
+    try: return p['relationships']['territory']['data']['id']
+    except Exception: return None
+
+def vipan():
+    """VIP annuel easycards_vip_yearly, 19,99 EUR/an, meme groupe que le mensuel."""
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    gid = get(f'/v1/apps/{aid}/subscriptionGroups')['data'][0]['id']
+    subs = get(f'/v1/subscriptionGroups/{gid}/subscriptions')['data']
+    sub = next((x for x in subs if x['attributes']['productId'] == 'easycards_vip_yearly'), None)
+    if not sub:
+        r = post('subscriptions', {'name': 'VIP annuel', 'productId': 'easycards_vip_yearly', 'subscriptionPeriod': 'ONE_YEAR',
+            'familySharable': False, 'groupLevel': 1, 'reviewNote': 'Yearly VIP (same benefits as the monthly VIP): 5 free online games per day, +50% tokens, all backgrounds. Purchase button in the VIP screen (crown on the home screen).'},
+            {'group': {'data': {'type': 'subscriptionGroups', 'id': gid}}})
+        if not r: return
+        sub = r['data']
+    sid = sub['id']; print('VIP ANNUEL', sid, sub['attributes'].get('state'))
+    sl = get(f'/v1/subscriptions/{sid}/subscriptionLocalizations')['data']
+    if not sl: print('LOC', bool(post('subscriptionLocalizations', {'name': 'EasyCards VIP annuel', 'locale': 'fr-FR', 'description': '5 parties en ligne par jour, +50 % de jetons'}, {'subscription': {'data': {'type': 'subscriptions', 'id': sid}}})))
+    have = get(f'/v1/subscriptions/{sid}/prices?limit=200&include=territory') or {}
+    done = {x['relationships']['territory']['data']['id'] for x in have.get('data', []) if x.get('relationships', {}).get('territory', {}).get('data')}
+    print('PRIX DEJA', len(done))
+    if len(done) < 170:
+        fra = _fra_point(f'/v1/subscriptions/{sid}/pricePoints?filter[territory]=FRA&limit=200', '19.99')
+        if not fra: print('PRIX 19.99 introuvable'); return
+        pts = [fra] + ((get(f"/v1/subscriptionPricePoints/{fra['id']}/equalizations?limit=200&include=territory") or {}).get('data') or [])
+        ok = 0
+        for p in pts:
+            if p['id'] and _terr(p) in done: continue
+            ok += bool(post('subscriptionPrices', {'preserveCurrentPrice': False}, {'subscription': {'data': {'type': 'subscriptions', 'id': sid}},
+                 'subscriptionPricePoint': {'data': {'type': 'subscriptionPricePoints', 'id': p['id']}}}))
+        print('PRIX POSES', ok, '/', len(pts), fra['attributes'])
+    av = get(f'/v1/subscriptions/{sid}/subscriptionAvailability')
+    if not (av and av.get('data')):
+        print('DISPONIBILITE', bool(post('subscriptionAvailabilities', {'availableInNewTerritories': True}, {'subscription': {'data': {'type': 'subscriptions', 'id': sid}},
+             'availableTerritories': {'data': [{'type': 'territories', 'id': t['id']} for t in get('/v1/territories?limit=200')['data']]}})))
+    rs = get(f'/v1/subscriptions/{sid}/appStoreReviewScreenshot')
+    if not (rs and rs.get('data')): upload('subscriptionAppStoreReviewScreenshots', 'subscription', 'subscriptions', sid, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots', 'vip_review.png'))
+    print('ETAT', get(f'/v1/subscriptions/{sid}')['data']['attributes'].get('state'))
+
+def renvoi():
+    """Apres refus 2.3.6 : age (pas de jeu d'argent simule), textes, dernier build valide, description VIP."""
+    apply()
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    v = get(f'/v1/apps/{aid}/appStoreVersions?filter[appStoreState]=PREPARE_FOR_SUBMISSION,REJECTED,DEVELOPER_REJECTED,METADATA_REJECTED&include=build')['data'][0]
+    vid = v['id']; print('VERSION', v['attributes']['versionString'], v['attributes']['appStoreState'])
+    b = [x for x in get(f'/v1/builds?filter[app]={aid}&sort=-uploadedDate&limit=10')['data'] if x['attributes']['processingState'] == 'VALID'][0]
+    print('DERNIER BUILD', b['attributes']['version'], b['id'])
+    patch('builds', b['id'], {'usesNonExemptEncryption': False})
+    r = req('PATCH', f'/v1/appStoreVersions/{vid}/relationships/build', json={'data': {'type': 'builds', 'id': b['id']}})
+    print('BUILD ATTACHE', r is not None)
+    gid = get(f'/v1/apps/{aid}/subscriptionGroups')['data'][0]['id']
+    for sub in get(f'/v1/subscriptionGroups/{gid}/subscriptions')['data']:
+        if sub['attributes']['productId'] == 'easycards_vip_monthly':
+            for sl in get(f"/v1/subscriptions/{sub['id']}/subscriptionLocalizations")['data']:
+                patch('subscriptionLocalizations', sl['id'], {'description': '5 parties gratuites par jour, +50 % de récompenses'})
+        print('ABO', sub['attributes']['productId'], sub['attributes'].get('state'))
+    vb = get(f'/v1/appStoreVersions/{vid}/build')
+    print('BUILD DE LA VERSION', (vb or {}).get('data', {}).get('attributes', {}).get('version'))
+
+def vipdesc():
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    gid = get(f'/v1/apps/{aid}/subscriptionGroups')['data'][0]['id']
+    for sub in get(f'/v1/subscriptionGroups/{gid}/subscriptions')['data']:
+        if sub['attributes']['productId'] == 'easycards_vip_monthly':
+            for sl in get(f"/v1/subscriptions/{sub['id']}/subscriptionLocalizations")['data']:
+                print('AVANT', sl['attributes'].get('description'))
+                patch('subscriptionLocalizations', sl['id'], {'description': '5 parties gratuites par jour, +50 % de récompenses'})
+
+def testeurs():
+    aid = get('/v1/apps?filter[bundleId]=fr.cartes.simples')['data'][0]['id']
+    r = get(f'/v1/betaTesters?filter[apps]={aid}&limit=200&fields[betaTesters]=firstName,lastName,email,inviteType,state')
+    for t in (r or {}).get('data', []):
+        a = t['attributes']
+        nom = ((a.get('firstName') or '') + ' ' + (a.get('lastName') or '')).strip()
+        print('TESTEUR', nom or '-', '|', a.get('email') or '(lien public, email masque)', '|', a.get('inviteType'), '|', a.get('state'))
+    print('TOTAL', len((r or {}).get('data', [])))
+
 if __name__ == '__main__':
-    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep, 'parties': parties}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
+    {'status': status, 'apply': apply, 'vip': vip, 'shots': shots, 'prep': prep, 'parties': parties, 'grille': grille, 'testflight': testflight, 'etat': etat, 'vipan': vipan, 'renvoi': renvoi, 'vipdesc': vipdesc, 'testeurs': testeurs, 'cadeaux': cadeaux}[sys.argv[1] if len(sys.argv) > 1 else 'status']()
