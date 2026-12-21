@@ -100,6 +100,39 @@ async def net_tests(b):
         check('en ligne : l\'invite voit la fin de partie et progresse (XP + ligue)', g1[0] == g0[0] + 1 and g1[1] > g0[1] and g1[2] > g0[2] and g1[3] and 'Victoire' in g1[4], (g0, g1))
         check('fin de partie en ligne sans erreur', not H._errs and not I._errs, (H._errs + I._errs)[:2])
         await H.context.close(); await I.context.close()
+        # 21/12 soir (testeur Android) : « Jouer en ligne » marche aussi quand un jeu contre l'ordinateur est choisi
+        for m in ('huit', 'solitaire', 'echecs'):
+            H = await net_page(b, 'Hote', url)
+            if m == 'echecs':
+                await H.evaluate('(()=>{const P=window.SC_CORE.P;P.xp=1200;P.lvlMax=5;window.SC_CORE.save();window.SC_CORE.home()})()'); await H.wait_for_timeout(300)
+            await H.click(f'[data-m="{m}"]'); await H.click('#m_friends'); await H.wait_for_timeout(1000)
+            r = await H.evaluate('[!!document.querySelector("#codeI"),document.querySelectorAll("#ng_l [data-ng]").length,document.querySelector("#modal").innerText.includes("arrive bient")]')
+            check(f'jouer en ligne depuis {m} : menu ouvert, jeux en ligne proposes', r[0] and r[1] == 8 and not r[2], r)
+            await H.click('#m_back'); await H.wait_for_timeout(400)
+            sel = await H.evaluate('(document.querySelector("#modal [data-m].sel")||{dataset:{}}).dataset.m')
+            check(f'jouer en ligne depuis {m} : retour garde le jeu choisi', sel == m, sel)
+            if m == 'huit':
+                await H.click('#m_friends'); await H.wait_for_timeout(1000); await H.click('[data-ng="contree"]'); await H.fill('#codeI', 'ZH88'); await H.click('#m_create'); await H.wait_for_timeout(4000)
+                I = await net_page(b, 'Invite', url); await I.click('[data-m="solitaire"]'); await net_open(I, 'ZH88', False); await I.wait_for_timeout(4000)
+                await H.click('#m_start'); await H.wait_for_timeout(4000)
+                gm = [await x.evaluate('[window.SC_CORE.net().inGame,window.SC_CORE.G().mode]') for x in (H, I)]
+                check('jouer en ligne depuis huit : la partie de contree demarre chez les deux joueurs', gm == [[True, 'contree']] * 2 and not I._errs, (gm, I._errs[:2]))
+                await I.context.close()
+            check(f'jouer en ligne depuis {m} sans erreur', not H._errs, H._errs[:2])
+            await H.context.close()
+        # sans jetons mais avec des parties gratuites : la recherche de joueurs marche
+        two = []
+        for n in ('Anna', 'Bruno'):
+            q = await net_page(b, n, url); await q.evaluate('(()=>{window.SC_CORE.P.tokens=0;window.SC_CORE.save()})()')
+            await q.click('[data-m="belote"]'); await q.click('#m_friends'); await q.wait_for_timeout(800); await q.click('#m_online'); two.append(q)
+        await two[0].wait_for_timeout(1500)
+        t = await two[0].inner_text('#modal')
+        check('recherche en ligne sans jetons : les parties gratuites suffisent', 'Plus assez de jetons' not in t, t[:80])
+        await two[0].wait_for_timeout(38000)
+        ig = [await q.evaluate('[window.SC_CORE.net().inGame,window.SC_CORE.net().role]') for q in two]
+        check('recherche en ligne : les deux joueurs se trouvent et la partie demarre', all(x[0] for x in ig) and sorted(x[1] for x in ig) == ['guest', 'host'], ig)
+        check('recherche en ligne sans erreur', not two[0]._errs and not two[1]._errs, (two[0]._errs + two[1]._errs)[:2])
+        for q in two: await q.context.close()
         # hote qui part plus tard (chrono en cours) : plus d'erreur apres coup
         for code, w in (('ZY71', 7000), ('ZY72', 9500)):
             H = await net_page(b, 'Hote', url); I = await net_page(b, 'Invite', url)

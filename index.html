@@ -3542,11 +3542,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       $("#r_back").onclick = () => home2();
     };
     $("#m_friends").onclick = () => {
-      if (["huit", "blackjack", "echecs", "solitaire"].includes(sel.mode)) {
-        modal2('<h2>Bient\xF4t en ligne</h2><p>Ce jeu se joue pour l\'instant contre l\'ordinateur. Le mode entre amis arrive bient\xF4t !</p><button class="btn main" id="r_back" style="width:100%">Retour</button>');
-        $("#r_back").onclick = () => home2();
-        return;
-      }
+      /* 21/12 soir (testeur Android) : plus de message bloquant avec le 8 am\xE9ricain, le solitaire ou les \xE9checs, friendsMenu propose les jeux en ligne */
       take();
       sfx2("tap");
       friendsMenu();
@@ -4999,7 +4995,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     }
   }
   async function quickMatch(name) {
-    if (!UNLIMITED && P.tokens < COST) {
+    /* 21/12 soir : les parties gratuites du jour comptent aussi (avant : bloqu\xE9 sans jetons) */
+    if (!UNLIMITED && P.tokens < COST && !(window.EC_freeLeft && window.EC_freeLeft("net") > 0)) {
       noTokens2();
       return;
     }
@@ -5022,9 +5019,18 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       MM.seen.set(m.peer, { t0: +m.data.t0 || 0, at: Date.now(), host: !!m.data.host });
     });
     MM.tbl.on("inv", async (m) => {
-      if (m.isMe || MM.state !== "seek" || !m.data || !/^[A-Z0-9]{4}$/.test(m.data.code || "")) return;
+      if (m.isMe || !m.data || !/^[A-Z0-9]{4}$/.test(m.data.code || "")) return;
+      /* 21/12 soir : deux tables ouvertes en m\xEAme temps => la plus r\xE9cente, encore vide, rejoint la plus ancienne */
+      const merge = MM.state === "host" && NET.role === "host" && NET.tbl && NET.seats && !NET.inGame && !NET.seats.some((x) => x.type === "remote") && +m.data.t0 > 0 && +m.data.t0 < MM.t0;
+      if (MM.state !== "seek" && !merge) return;
       MM.state = "join";
       await mmStop();
+      if (merge) {
+        const old = NET.tbl;
+        clearInterval(NET.iv); clearTimeout(NET.idleT);
+        NET.mm = null; NET.tbl = null; NET.seats = null; NET.role = "solo";
+        try { await old.leave(); } catch (e) {}
+      }
       joinTable(name, m.data.code);
     });
     const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -5060,12 +5066,16 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
             home2();
           }
         }
-      } else if (MM.state === "host" && NET.tbl && NET.seats) {
+      } else if (MM.state === "host" && !(NET.role === "host" && NET.tbl && NET.seats)) {
+        /* table en cours de cr\xE9ation (3 s) : rester visible, sinon l'autre joueur ouvre la sienne et on ne se trouve jamais */
+        MM.tbl.emit("seek", { t0: MM.t0, host: 1 }).catch(() => {});
+        mmModal2(left, 0);
+      } else if (MM.state === "host") {
         const hum = NET.seats.filter((x) => x.type === "remote").length;
         const full = hum >= NET.seats.length - 1;
         if (!full) MM.tbl.emit("seek", { t0: MM.t0, host: 1 }).catch(() => {
         });
-        if (!full && code) MM.tbl.emit("inv", { code }).catch(() => {
+        if (!full && code) MM.tbl.emit("inv", { code, t0: MM.t0 }).catch(() => {
         });
         mmModal2(left, hum, hum ? `${hum} joueur${hum > 1 ? "s" : ""} \xE0 ta table !` : "");
         if (left <= 0 || full) {
@@ -5085,16 +5095,20 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     return L.find((c) => cs(c) === v) || L[0];
   }
   let roomP = null;
+  const SOLOG = ["huit", "blackjack", "echecs", "solitaire"]; /* jeux sans mode en ligne */
   async function friendsMenu() {
+    const solo0 = SOLOG.includes(G2.mode) ? G2.mode : null;
+    if (solo0) G2.mode = "belote";
+    const back = () => { if (solo0) G2.mode = solo0; home2(); };
     modal2(`<h2>Table entre amis \u{1F465}</h2><p>Connexion\u2026</p>`);
     const room = await getRoom2();
     if (!room) {
       modal2(`<h2>Table entre amis \u{1F465}</h2><p>La connexion n'est pas disponible. V\xE9rifie ta connexion internet et recharge la page.</p><button class="btn main" id="m_back" style="width:100%">Retour</button>`);
-      $("#m_back").onclick = home2;
+      $("#m_back").onclick = back;
       return;
     }
     NET.room = room;
-    modal2(`<h2>Table entre amis \u{1F465}</h2><p style="font-size:11px;opacity:.6;margin:-6px 0 6px">Version 10 \xB7 tous les joueurs doivent avoir la m\xEAme version</p><p>1. Tape ton pr\xE9nom.<br>2. Tape un code de 4 lettres ou chiffres, le m\xEAme pour tous les joueurs.<br>3. Le premier touche \xAB Cr\xE9er une table \xBB, les autres touchent \xAB Rejoindre \xBB.</p><p style="font-size:12px;opacity:.7">Sans code, le jeu en invente un. Les places libres sont prises par l'ordinateur.</p>
+    modal2(`<h2>Table entre amis \u{1F465}</h2>${solo0 ? `<p id="ng_t">\xAB ${(MODES[solo0] || {}).n || "Ce jeu"} \xBB se joue contre l'ordinateur. Pour jouer en ligne, choisis un de ces jeux :</p><div class="opt" id="ng_l" style="gap:6px">${Object.keys(MODES).filter((k) => !SOLOG.includes(k)).map((k) => `<button class="btn ${k === G2.mode ? "sel" : ""}" type="button" data-ng="${k}" style="min-height:42px;height:42px;padding:0 8px"><span>${MODES[k].n}</span></button>`).join("")}</div>` : ""}<p style="font-size:11px;opacity:.6;margin:-6px 0 6px">Version 10 \xB7 tous les joueurs doivent avoir la m\xEAme version</p><p>1. Tape ton pr\xE9nom.<br>2. Tape un code de 4 lettres ou chiffres, le m\xEAme pour tous les joueurs.<br>3. Le premier touche \xAB Cr\xE9er une table \xBB, les autres touchent \xAB Rejoindre \xBB.</p><p style="font-size:12px;opacity:.7">Sans code, le jeu en invente un. Les places libres sont prises par l'ordinateur.</p>
   <div class="free" style="margin-bottom:10px"><input id="nmI" maxlength="12" placeholder="Ton pr\xE9nom" aria-label="Ton pr\xE9nom"></div>
   <form id="joinF"><div class="free" style="margin-bottom:10px"><input id="codeI" maxlength="4" placeholder="Code de la table" autocomplete="off" style="text-transform:uppercase" aria-label="Code de la table"></div>
   <div style="display:flex;gap:8px"><button class="btn main" type="button" id="m_create" style="flex:1">Cr\xE9er une table</button><button class="btn main" type="submit" id="m_join" style="flex:1">Rejoindre</button></div></form>
@@ -5102,6 +5116,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   <p style="margin:12px 0 6px;font-size:12px;opacity:.7;text-align:center">\u2014 ou, sans code \u2014</p><button class="btn" id="m_online" style="width:100%">\u{1F50E} Chercher des joueurs en ligne \xB7 30 s</button>
   <button class="btn" id="m_fam" style="width:100%;margin-top:6px">\u{1F468}\u200D\u{1F469}\u200D\u{1F467} Table famille (avec les petits-enfants)</button>
   <button class="btn" id="m_back" style="width:100%;margin-top:6px">Retour</button>`);
+    $("#modal").querySelectorAll("[data-ng]").forEach((b) => b.onclick = () => {
+      G2.mode = b.dataset.ng;
+      $("#modal").querySelectorAll("[data-ng]").forEach((x) => x.classList.toggle("sel", x === b));
+    });
     $("#m_online").onclick = () => {
       const n = getName();
       if (n) quickMatch(n);
@@ -5128,7 +5146,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       saveP2();
       return n;
     };
-    $("#m_back").onclick = home2;
+    $("#m_back").onclick = back;
     $("#m_create").onclick = () => {
       const n = getName();
       if (!n) return;
@@ -5199,7 +5217,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       if (m.isMe || NET.role !== "host" || NET.inGame) return;
       if ((m.data || {}).name === NET.name) leaveTable();
     });
-    NET.mode = G2.mode;
+    NET.mode = SOLOG.includes(G2.mode) ? "belote" : G2.mode;
     NET.seats = [{ type: "me", name }, { type: "bot", name: "Sarah" }, { type: "bot", name: "Camille" }, { type: "bot", name: "Lucas" }];
     resizeSeats2(nFor2(NET.mode));
     NET.tbl.presence({ role: "host", name, code }).catch(() => {
