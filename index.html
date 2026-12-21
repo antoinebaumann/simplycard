@@ -211,6 +211,9 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
 .seat .stag{background:rgba(9,16,34,.8);color:#ffe08a;border:1px solid rgba(232,198,106,.5);border-radius:99px;padding:0 8px;font:800 12px/18px Sora,system-ui,sans-serif;white-space:nowrap}
 .seat .stag.ok{color:#5fe39a}.seat .stag.ko{color:#ff8a8a}
 #contract .chip.meTag b{color:#ffe08a}
+#dealPts{position:absolute;left:10px;top:6px;z-index:2;pointer-events:none;display:flex;flex-direction:column;background:rgba(9,16,34,.8);color:#f3ead6;border:1px solid rgba(232,198,106,.5);border-radius:12px;padding:4px 10px 5px;font:600 13px/19px Sora,system-ui,sans-serif;width:92px;box-sizing:border-box}
+#dealPts small{font-size:10px;line-height:14px;opacity:.8;white-space:nowrap}#dealPts span{display:flex;justify-content:space-between}#dealPts b{font-weight:800;font-size:15px}#dealPts .us b{color:#ffe08a}#dealPts .them b{color:#ff9d7e}
+body.comfort #dealPts{width:106px;font-size:15px}body.comfort #dealPts b{font-size:17px}
 .chip.wtr .mc{display:inline-block;background:#fffdf7;color:#1b2333;border-radius:5px;padding:0 5px;font:800 15px/20px Sora,system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.45)}.chip.wtr .mc.r{color:#e0414b}
 
 /* nouveaux jeux */
@@ -382,7 +385,7 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
   <div id="modal"></div>
 </div>
 <script>window.EC_DECORS=[["foret","For\u00eat enchant\u00e9e",1],["night","Nuit \u00e9toil\u00e9e",1],["noel","No\u00ebl (offert pour les f\u00eates)",Date.now()<Date.UTC(2027,0,7)?1:11],["couchant","Coucher de soleil",5],["plage","Plage de jour",6],["prairie","Prairie printani\u00e8re",7],["montagne","Montagnes et lac",8],["automne","Automne",10],["western","Western",12],["ville","Ville de nuit",13],["espace","Espace \u00e9toil\u00e9",14],["galaxie","La galaxie",15]];</script>
-<script>(function(){var V="2026.12.21d",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>(function(){var V="2026.12.21e",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -1137,7 +1140,8 @@ function reussitePlace(board, c) {
   else b.hi = k;
 }
 const REUSSITE_PTS = [500, 250, 100, 0];
-const NP = () => typeof G !== "undefined" && G.n || 4;
+let NPN = 4; /* 21/12 : nombre de joueurs de la table (l'ancien test lisait une variable disparue : a 3 ou 5 joueurs, les ordis se croyaient toujours 4) */
+const NP = () => NPN;
 const FUN = () => false;
 function botReussite(hand, board, lvl) {
   const L = reussiteLegal(hand, board);
@@ -1614,81 +1618,6 @@ function botPres(hand, top, lvl, others, sq) {
   }
   return null;
 }
-/* President, niveau Chat : il imagine des dizaines de fins de manche avant chaque coup (Monte-Carlo) */
-function presCands(hand, top, sq) {
-  const jk = hand.filter(isJk), nat = hand.filter((c) => !isJk(c)), by = {};
-  for (const c of nat) (by[c.r] = by[c.r] || []).push(c);
-  const out = [];
-  const mk = (r, k) => { const t = (by[r] || []).slice(0, k), need = k - t.length; return need > jk.length || need < 0 ? null : { cards: t.concat(jk.slice(0, need)), rank: r }; };
-  if (!top) {
-    for (const r of Object.keys(by)) for (let k = 1; k <= Math.min(4, by[r].length + jk.length); k++) { const m = mk(r, k); if (m && (k <= by[r].length || k === by[r].length + 1)) out.push(m); }
-    if (!nat.length && jk.length) out.push({ cards: jk.slice(0, Math.min(4, jk.length)), rank: "2" });
-    return out;
-  }
-  const n = top.n;
-  for (const r of PRK) {
-    if (sq ? r !== top.rank : POI[r] < POI[top.rank]) continue;
-    const have = (by[r] || []).length;
-    if (have + jk.length < n || (have === 0 && r !== "2" && jk.length < n)) continue;
-    const m = mk(r, n); if (m) out.push(m);
-  }
-  if (!sq && jk.length >= n && !out.some((m) => m.rank === "2")) out.push({ cards: jk.slice(0, n), rank: "2" });
-  out.push(null);
-  return out;
-}
-function presSim(hands, st, me, first) {
-  const H = hands, order = st.order.slice();
-  const active = () => [0, 1, 2, 3].filter((p) => !order.includes(p));
-  const nextA = (p) => { let q = (p + 1) % 4; while (order.includes(q)) q = (q + 1) % 4; return q; };
-  let leader = st.leader, firstUse = true, guard = 0;
-  let trickSt = { top: st.top, cur: st.cur, last: st.last, passes: st.passes, run: st.run, sq: st.sq };
-  while (active().length > 1 && guard++ < 200) {
-    let { top, cur, last, passes, run, sq } = trickSt || { top: null, cur: leader, last: null, passes: 0, run: 0, sq: false };
-    trickSt = null;
-    for (let g2 = 0; g2 < 200; g2++) {
-      if (order.includes(cur)) { cur = (cur + 1) % 4; continue; }
-      const mv = firstUse && cur === me ? first : botPres(H[cur], top, 2, active().length, sq);
-      firstUse = false;
-      if (mv && mv.cards && mv.cards.length) {
-        const eq = !!top && mv.rank === top.rank;
-        for (const c of mv.cards) H[cur].splice(H[cur].indexOf(c), 1);
-        run = eq ? run + mv.cards.length : mv.cards.length;
-        top = { p: cur, rank: mv.rank, n: mv.cards.length }; last = cur; passes = 0; sq = eq;
-        if (!H[cur].length) { order.push(cur); if (cur === me) return [10, 5, 2, 0][order.length - 1]; }
-        if (active().length <= 1) break;
-        if (mv.rank === "2" || run >= 4) { leader = order.includes(cur) ? nextA(cur) : cur; break; }
-      } else { passes++; if (sq) sq = false; }
-      const need = active().length - (order.includes(last) ? 0 : 1);
-      if (top && passes >= need) { leader = order.includes(last) ? nextA(last) : last; break; }
-      cur = (cur + 1) % 4;
-    }
-  }
-  order.push(...active());
-  const pos = order.indexOf(me);
-  return [10, 5, 2, 0][pos] - H[me].length * 0.05;
-}
-function catPres(hands, me, st, played) {
-  const C = presCands(hands[me], st.top, st.sq);
-  if (C.length <= 1) return C[0] || null;
-  const key = (c) => c.s + "|" + c.r;
-  const deck = []; for (const su of SUITS) for (const r of PRK) deck.push({ s: su, r }); deck.push({ s: "W", r: "J" }, { s: "W", r: "J" });
-  const known = hands[me].concat(played); const cnt = {};
-  for (const c of known) cnt[key(c)] = (cnt[key(c)] || 0) + 1;
-  const pool = []; for (const c of deck) { const k = key(c); if (cnt[k]) cnt[k]--; else pool.push(c); }
-  const tot = C.map(() => 0), t0 = Date.now(); let n = 0;
-  while (n < 300 && (n < 8 || Date.now() - t0 < 280)) {
-    const P = shuf(pool.slice(), Math.random); const W = [];
-    for (let q = 0; q < 4; q++) W[q] = q === me ? null : P.splice(0, hands[q].length);
-    for (let i = 0; i < C.length; i++) {
-      const Hh = W.map((h, q) => q === me ? hands[me].slice() : h.slice());
-      const mv = C[i] ? { cards: C[i].cards.map((c) => Hh[me][hands[me].indexOf(c)]), rank: C[i].rank } : null;
-      tot[i] += presSim(Hh, st, me, mv);
-    }
-    n++;
-  }
-  let b = 0; for (let i = 1; i < C.length; i++) if (tot[i] > tot[b]) b = i;
-  return C[b];
-}
 const PRES_TITLES = ["Pr\xE9sident \u{1F451}", "Vice-pr\xE9sident", "Vice-trou", "Trou du cul \u{1F4A9}"];
 const PRES_PTS = [10, 5, 2, 0];
 const PRES_GOAL = 100;
@@ -1803,39 +1732,6 @@ function bot5Discard(hand, wr, lvl, banned) {
   }
   return best;
 }
-/* Rami royal, niveau Chat : il imagine toutes les cartes qu'il pourrait piocher ensuite (tirees parmi les cartes encore cachees)
-   et garde la pioche et la carte jetee qui le rapprochent le plus de la sortie (mesure : -9 % de points contre l'Expert) */
-function rami5Pool(my, disc) {
-  const key = (c) => c.s + "|" + c.r, cnt = {};
-  for (const c of my.concat(disc)) cnt[key(c)] = (cnt[key(c)] || 0) + 1;
-  const pool = [];
-  for (let k = 0; k < 2; k++) for (const su of S5) for (const r of R5) { const c = { s: su, r }, kk = key(c); if (cnt[kk]) cnt[kk]--; else pool.push(c); }
-  for (let k = 0; k < 6; k++) { const c = { s: "W", r: "J" }, kk = key(c); if (cnt[kk]) cnt[kk]--; else pool.push(c); }
-  return shuf(pool, Math.random).slice(0, 24);
-}
-function catRami(hands, me, st, phase, taken) {
-  const wr = st.wr, my = hands[me], disc = st.disc;
-  const best = (h) => { let m = 1e9; for (const y of h) { const v = minDead5(h.filter((z) => z !== y), wr); if (v < m) m = v; } return m; };
-  if (phase === "draw") {
-    const top = disc[disc.length - 1];
-    if (!top) return "pile";
-    if (isWild5(top, wr)) return "disc";
-    const smp = rami5Pool(my, disc), vd = best(my.concat([top]));
-    let tp = 0; for (const x of smp) tp += best(my.concat([x]));
-    return vd < tp / smp.length - 0.5 ? "disc" : "pile";
-  }
-  const smp = rami5Pool(my, disc);
-  let bc = null, bv = 1e9;
-  for (const c of my) {
-    if (c === taken) continue;
-    const rest = my.filter((x) => x !== c), now = minDead5(rest, wr);
-    if (now === 0) return c;
-    let tot = 0; for (const x of smp) tot += best(rest.concat([x]));
-    const v = tot / smp.length * 0.7 + now * 0.3 + (isWild5(c, wr) ? 30 : 0);
-    if (v < bv) { bv = v; bc = c; }
-  }
-  return bc;
-}
 function bot5Draw(hand, top, wr, lvl) {
   if (!top) return "pile";
   if (isWild5(top, wr)) return "disc";
@@ -1846,202 +1742,14 @@ function bot5Draw(hand, top, wr, lvl) {
   const after = minDead5(h2.filter((x) => x !== d), wr);
   return after < cur - (FUN() ? 0 : Math.max(2, V5[top.r] / 2)) ? "disc" : FUN() && after <= cur && Math.random() < 0.35 ? "disc" : "pile";
 }
-/* ===== Niveau « Chat » (lvl 4) : avant chaque carte, le chat imagine des dizaines de r\xE9partitions
-   plausibles des cartes cach\xE9es (sans jamais regarder les vraies mains), joue chaque fin de donne
-   avec l'IA experte et garde la carte qui rapporte le plus en moyenne. ===== */
+/* ===== Niveau « Chat » (lvl 4) : tout son cerveau est dans cat.js (21/12) ; il ne regarde jamais les vraies mains ===== */
 const CAT_LV = 4;
-const catKey = (c) => c.s + "|" + c.r;
-function catTry(f, fb) {
-  try {
-    const c = f();
-    if (c) return c;
-  } catch (e) {
-  }
-  return fb();
-}
 function catNoteVoid(voids, trick, p, c, t) {
   if (!voids || !trick.length || !c) return;
   const lead = trick.find((x) => x.c.s !== "E");
   if (!lead || c.s === "E" || c.s === lead.c.s) return;
   voids[p].add(lead.c.s);
   if (t && c.s !== t && lead.c.s !== t) voids[p].add(t);
-}
-function catDeal(pool, sizes, voids) {
-  const ps = Object.keys(sizes).map(Number);
-  for (let tries = 0; tries < 40; tries++) {
-    const strict = tries < 30;
-    const ok = (p, c) => !(strict && voids && voids[p] && voids[p].has(c.s));
-    const P = shuf(pool.slice(), Math.random);
-    const H = {}, cap = {};
-    for (const p of ps) {
-      H[p] = [];
-      cap[p] = sizes[p];
-    }
-    const nc = (c) => ps.filter((p) => ok(p, c)).length;
-    P.sort((a, b) => nc(a) - nc(b));
-    for (const c of P) {
-      const el = ps.filter((p) => cap[p] > 0 && ok(p, c));
-      if (!el.length) continue;
-      let tot = 0;
-      for (const p of el) tot += cap[p];
-      let r = Math.random() * tot, pick = el[el.length - 1];
-      for (const p of el) {
-        r -= cap[p];
-        if (r < 0) {
-          pick = p;
-          break;
-        }
-      }
-      H[pick].push(c);
-      cap[pick]--;
-    }
-    if (ps.every((p) => cap[p] === 0)) return H;
-  }
-  return null;
-}
-function catSearch(L, sample, roll, budget = 220, maxN = 160) {
-  if (L.length <= 1) return L[0];
-  const tot = L.map(() => 0);
-  const t0 = Date.now();
-  let n = 0;
-  while (n < maxN && (n < 6 || Date.now() - t0 < budget)) {
-    const W = sample();
-    if (!W) break;
-    for (let i = 0; i < L.length; i++) tot[i] += roll(W, L[i]);
-    n++;
-  }
-  if (!n) return null;
-  let b = 0;
-  for (let i = 1; i < L.length; i++) if (tot[i] > tot[b]) b = i;
-  return L[b];
-}
-function catWorld(deck, known, hands, me, voids) {
-  const kn = new Set(known.map(catKey));
-  const pool = deck.filter((c) => !kn.has(catKey(c)));
-  const sizes = {};
-  hands.forEach((h, p) => {
-    if (p !== me) sizes[p] = h.length;
-  });
-  return () => {
-    const D = catDeal(pool, sizes, voids);
-    if (!D) return null;
-    D[me] = hands[me].slice();
-    return D;
-  };
-}
-function catPlayOut(W, N, trick, me, card, played, vd, t, play, win, onTrick) {
-  const H = [];
-  for (let p = 0; p < N; p++) H[p] = W[p].slice();
-  let tr = trick.slice(), lead = trick.length ? trick[0].p : me, first = true;
-  const pl = played.slice();
-  for (let guard = 0; guard < 40; guard++) {
-    while (tr.length < N) {
-      const p = tr.length ? (tr[tr.length - 1].p + 1) % N : lead;
-      const c = first && p === me ? card : play(H[p], tr, p, pl, vd);
-      first = false;
-      if (!c) throw new Error("cat");
-      catNoteVoid(vd, tr, p, c, t);
-      H[p].splice(H[p].indexOf(c), 1);
-      tr = tr.concat([{ p, c }]);
-    }
-    const w = win(tr);
-    const last = !H[me].length;
-    onTrick(tr, w, last, Math.round(pl.length / N));
-    pl.push(...tr.map((x) => x.c));
-    if (last) return;
-    tr = [];
-    lead = w;
-  }
-}
-const catVd = (voids) => voids ? voids.map((s) => new Set(s)) : null;
-/* Belote / contr\xE9e : \xE9cart de points + gros bonus si le contrat passe (ou chute en d\xE9fense) */
-function catBelote(hands, trick, t, me, played, takerTeam, voids, need) {
-  const L = legal(hands[me], trick, t, me);
-  if (L.length === 1) return L[0];
-  const sample = catWorld(newDeck(), hands[me].concat(played, trick.map((x) => x.c)), hands, me, voids);
-  return catSearch(L, sample, (W, card) => {
-    const sc = [0, 0];
-    catPlayOut(W, 4, trick, me, card, played, catVd(voids), null, (h, tr, p, pl, vd) => botPlay(h, tr, t, p, pl, takerTeam, 2, vd), (tr) => trickWinner(tr, t), (tr, w, last) => {
-      sc[w % 2] += tr.reduce((a, x) => a + pts(x.c, t), 0) + (last ? 10 : 0);
-    });
-    const mt = me % 2;
-    return sc[mt] - sc[1 - mt] + (sc[takerTeam] >= need ? 90 : -90) * (mt === takerTeam ? 1 : -1);
-  });
-}
-/* Manille : marquer le plus de points pour son equipe (plus de 30 pour gagner la donne) */
-function catManille(hands, trick, t, me, played, voids) {
-  const L = mLegal(hands[me], trick, t, me);
-  if (L.length === 1) return L[0];
-  const sample = catWorld(newDeck32(), hands[me].concat(played, trick.map((x) => x.c)), hands, me, voids);
-  return catSearch(L, sample, (W, card) => {
-    const sc = [0, 0];
-    catPlayOut(W, 4, trick, me, card, played, catVd(voids), t, (h, tr, p, pl) => mBot(h, tr, t, p, pl, 2), (tr) => mWinner(tr, t), (tr, w) => {
-      sc[w % 2] += tr.reduce((a, x) => a + M_PTS[x.c.r], 0);
-    });
-    const mt = me % 2;
-    return sc[mt] - sc[1 - mt];
-  });
-}
-/* Whist \xE0 l'annonce : faire pile son annonce (+10 par pli annonc\xE9), en g\xEAnant les autres */
-function catWhist(hands, trick, t, me, played, wb, won, voids, N) {
-  const L = legal52(hands[me], trick, "whist", t);
-  if (L.length === 1) return L[0];
-  const f = (w, b) => w === b ? 10 * Math.max(1, b) : -10 * Math.abs(w - b);
-  const sample = catWorld(newDeck32(), hands[me].concat(played, trick.map((x) => x.c)), hands, me, voids);
-  return catSearch(L, sample, (W, card) => {
-    const wn = won.slice();
-    catPlayOut(W, N, trick, me, card, played, catVd(voids), t, (h, tr, p, pl) => botWhistPlay(h, tr, t, p, pl, wb[p] - wn[p], 2), (tr) => win52(tr, t), (tr, w) => {
-      wn[w]++;
-    });
-    let o = 0;
-    for (let p = 0; p < N; p++) if (p !== me) o += f(wn[p], wb[p]);
-    return f(wn[me], wb[me]) * 1.5 - o / (N - 1);
-  });
-}
-/* Barbu : prendre le moins de p\xE9nalit\xE9s possible */
-function catBarbu(hands, trick, ch, t, me, played, LI, voids, N) {
-  const L = legal52(hands[me], trick, ch);
-  if (L.length === 1) return L[0];
-  const sample = catWorld(newDeck32(), hands[me].concat(played, trick.map((x) => x.c)), hands, me, voids);
-  return catSearch(L, sample, (W, card) => {
-    const sc = [];
-    for (let p = 0; p < N; p++) sc[p] = 0;
-    catPlayOut(W, N, trick, me, card, played, catVd(voids), null, (h, tr, p, pl) => botBarbu(h, tr, ch, t, p, pl, Math.round(pl.length / N), 2, LI), (tr) => win52(tr, t), (tr, w, last, i) => {
-      sc[w] += barbuTrickScore(ch, tr, i, LI);
-    });
-    let o = 0;
-    for (let p = 0; p < N; p++) if (p !== me) o += sc[p];
-    return sc[me] - o / (N - 1);
-  });
-}
-/* Tarot : faire passer (ou chuter) le contrat avec la plus grosse marge */
-function catTarot(hands, trick, me, tk, played, N, o) {
-  const L = tLegal(hands[me], trick);
-  if (L.length === 1) return L[0];
-  const known = hands[me].concat(played, trick.map((x) => x.c), o.ecart || []);
-  const sample = catWorld(newDeckTarot(), known, hands, me, o.voids);
-  return catSearch(L, sample, (W, card) => {
-    let pa = o.partner;
-    if (pa == null) {
-      pa = -1;
-      if (o.call) for (let p = 0; p < N; p++) if (p !== tk && W[p] && W[p].some((c) => c.s === o.call && c.r === "K")) pa = p;
-    }
-    const camp = (x) => x === tk || x === pa ? 0 : 1;
-    const atk = pa >= 0 ? [tk, pa] : [tk];
-    const P = [0, 0];
-    let b = 0;
-    catPlayOut(W, N, trick, me, card, played, catVd(o.voids), "T", (h, tr, p, pl) => botTarot(h, tr, p, tk, pl, 2, atk), (tr) => tWin(tr), (tr, w) => {
-      for (const x of tr) {
-        const to = x.c.s === "E" ? camp(x.p) : camp(w);
-        P[to] += tPts(x.c);
-        if (to === 0 && tBout(x.c)) b++;
-      }
-    });
-    const ap = (o.tp || 0) + P[0] + (o.extra || 0);
-    const d = ap - [56, 51, 41, 36][Math.min(3, (o.bouts || 0) + b)];
-    const v = d >= 0 ? 25 + d : d - 25;
-    return camp(me) === 0 ? v : -v;
-  }, 260, 60);
 }
 if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotBid, botTarotEcart, botTarot, tarotScore, tEcartAllowed, sortTarot, tHandValue, newDeckPres, presMoveValid, botPres, sortPres, POI, isJk, newDeck5, minDead5, bot5Discard, bot5Draw, isWild5, val5, sort5, R5, S5 };
 {
@@ -2051,7 +1759,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const v = (G2.np || {})[m];
     return o.includes(v) ? v : 4;
   }, setN2 = function(n) {
-    G2.n = n;
+    G2.n = NPN = n || 4;
     const t = $("#table");
     t.classList.remove("n3", "n4", "n5");
     t.classList.add("n" + n);
@@ -2156,8 +1864,15 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     if (!(wh || bb)) { if (mt) mt.remove(); return; }
     if (!mt) { mt = document.createElement("span"); mt.className = "chip meTag"; ct.appendChild(mt); }
     mt.innerHTML = `Toi : <b>${txt(0)}</b>`;
+  }, dealPts2 = function() {
+    /* 21/12 (Antoine) : belote et contree, points de la donne en cours en haut a gauche, a cote du joueur d'en face (ne couvre ni cartes ni joueurs) */
+    let el = document.getElementById("dealPts"); const on = (G2.mode === "belote" || G2.mode === "contree") && G2.dp && G2.t != null && G2.hands;
+    if (!on) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("div"); el.id = "dealPts"; el.setAttribute("aria-live", "polite"); $("#table").appendChild(el); }
+    el.innerHTML = `<small>Cette donne</small><span class="us">Nous <b>${G2.dp[0]}</b></span><span class="them">Eux <b>${G2.dp[1]}</b></span>`;
   }, renderLive2 = function() {
     try { seatTags2(); } catch (e) {}
+    try { dealPts2(); } catch (e) {}
     const el = $("#live");
     if (G2.mode === "tarot") {
       if (!G2.dp || G2.taker == null) {
@@ -3745,6 +3460,17 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     G2.coVol = false;
     b.style.display = au && au.cur && team(au.cur.p) === 1 && au.coinche === 0 && p !== 0 ? "block" : "none";
   }
+  /* le Chat reflechit PENDANT le temps d'attente habituel ; en cas de souci, l'ordi expert joue a sa place */
+  async function catAsk2(think, fb, ms, okf) {
+    const t0 = Date.now(), sp = +G2.speed || 1; let r = null;
+    try { window.CATAI.CAT.ms = sp < 0.2 ? 60 : 750; r = await think(window.CATAI); } catch (e) { if (window.CATAI) window.CATAI.CAT.why = String(e && e.stack || e).slice(0, 300); r = undefined; }
+    const good = !(r === undefined || okf && !okf(r));
+    if (window.CATAI) window.CATAI.CAT[good ? "ok" : "fail"]++;
+    if (!good) { if (window.CATAI && r !== undefined) window.CATAI.CAT.why = G2.mode + " : reponse refusee " + JSON.stringify(r) + " / " + String(think).slice(0, 60); r = fb(); }
+    await sleep(Math.max(40, ms - (Date.now() - t0) / sp));
+    return r;
+  }
+  const sizes2 = () => G2.hands.map((h) => h.length);
   async function sleepVol2(ms) {
     for (let t = 0; t < ms && !G2.coVol; t += 50) await sleep(50);
   }
@@ -3779,6 +3505,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const dl = G2.dealer;
     const order = (k) => (dl + 1 + k) % 4;
     const MN = G2.mode === "manille";
+    let known = []; /* cartes que tout le monde a vues partir chez quelqu'un (la retourne) */
     if (MN) {
       for (let k = 0; k < 4; k++) G2.hands[order(k)] = d.splice(0, 8);
       const ret = G2.hands[dl][7];
@@ -3791,6 +3518,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       $("#trick").innerHTML = "";
       G2.t = ret.s;
       G2.taker = dl;
+      known = [{ p: dl, c: ret }];
     } else if (G2.mode === "belote") {
       for (let k = 0; k < 4; k++) G2.hands[order(k)] = d.splice(0, 5);
       const ret = d.shift();
@@ -3805,6 +3533,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         let s;
         if (p === 0 && !G2.autoPlay) s = await humanBelote2(round, ret);
         else if (isRemote2(p)) s = await askRemote2(p, "belote", { round, ret: cs(ret) }, () => botTakeBelote(G2.hands[p], ret, round, opts, G2.lvl), (v) => v === null || opts.includes(v));
+        else if (catLv2(p) >= CAT_LV) s = await catAsk2((A) => A.beloteTake({ me: p, hand: G2.hands[p], ret, suits: opts, round, lead: order(0) }), () => botTakeBelote(G2.hands[p], ret, round, opts, 2), 800, (v) => v === null || opts.includes(v));
         else {
           await sleep(650);
           s = botTakeBelote(G2.hands[p], ret, round, opts, G2.lvl);
@@ -3825,6 +3554,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         return;
       }
       G2.hands[G2.taker].push(ret, ...d.splice(0, 2));
+      known = [{ p: G2.taker, c: ret }];
       for (let k = 0; k < 4; k++) {
         const p = order(k);
         if (p !== G2.taker) G2.hands[p].push(...d.splice(0, 3));
@@ -3834,7 +3564,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       for (let q = 0; q < 4; q++) G2.hands[q] = sortHand(G2.hands[q], null); /* 15/12 : toutes les mains rangees des la donne */
       renderHand2(null);
       renderBacks2();
-      const au = { cur: null, coinche: 0 };
+      const au = { cur: null, coinche: 0 }, said = [];
       let passes = 0, p = order(0);
       while (true) {
         setTurn2(p);
@@ -3843,14 +3573,17 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         if (p === 0 && !G2.autoPlay) a = await humanContree2(au);
         else if (isRemote2(p)) a = await askRemote2(p, "contree", { au: { cur: au.cur, coinche: au.coinche } }, () => botBidContree(G2.hands[p], p, au, G2.lvl), (v) => validBid2(v, au, p));
         else {
-          await sleepVol2(750);
+          let ca = null;
+          if (catLv2(p) >= CAT_LV) ca = await catAsk2((A) => A.contreeBid({ me: p, hand: G2.hands[p], cur: au.cur, coinche: au.coinche, said, lead: order(0) }), () => botBidContree(G2.hands[p], p, au, 2), 750, (v) => !!v && (v.type !== "bid" || v.v > (au.cur ? au.cur.v : 70)));
+          else await sleepVol2(750);
           if (G2.coVol) { G2.coVol = false; p = 0; a = { type: "coinche" }; }
-          else a = botBidContree(G2.hands[p], p, au, G2.lvl);
+          else a = ca || botBidContree(G2.hands[p], p, au, G2.lvl);
           if (a.type === "coinche" && au.coinche) a = { type: "pass" };
         }
         if (G2.coVol && a.type !== "coinche" && !(a.type === "bid" && team(p) === 0) && !(a.type !== "bid" && !au.cur)) { G2.coVol = false; if (a.type === "bid") { au.cur = { p, v: a.v, s: a.s, capot: a.v === 250 }; say2(p, `${a.v === 250 ? "Capot" : a.v} ${SYM[a.s]}`); } p = 0; a = { type: "coinche" }; }
         if (a.type === "bid") {
           au.cur = { p, v: a.v, s: a.s, capot: a.v === 250 };
+          said.push(au.cur);
           passes = 0;
           say2(p, `${a.v === 250 ? "Capot" : a.v} ${SYM[a.s]}`);
           if (team(p) === 0 && au.coinche === 0 && SUITS.includes(a.s)) {
@@ -3919,7 +3652,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     renderBacks2();
     const voids = [/* @__PURE__ */ new Set(), /* @__PURE__ */ new Set(), /* @__PURE__ */ new Set(), /* @__PURE__ */ new Set()];
     let lead = order(0);
-    const played = [];
+    const played = [], hist = [];
     const tp = [0, 0], tw = [0, 0];
     for (let i = 0; i < 8; i++) {
       const trick = [];
@@ -3930,12 +3663,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         let c;
         if (p === 0) c = await humanPlay2(L, () => MN ? mBot(G2.hands[0], trick, G2.t, 0, played, 2) : botPlay(G2.hands[0], trick, G2.t, 0, played, G2.taker % 2, 2, voids));
         else if (isRemote2(p)) c = await askCard(p, L, () => MN ? mBot(G2.hands[p], trick, G2.t, p, played, 2) : botPlay(G2.hands[p], trick, G2.t, p, played, G2.taker % 2, 2, voids));
-        else if (MN) {
+        else if (catLv2(p) >= CAT_LV) c = await catAsk2((A) => A.team4({ game: G2.mode, t: G2.t, me: p, hand: G2.hands[p], sizes: sizes2(), trick, hist, voids, taker: G2.taker, contract: G2.contract, known, tp, tw }), () => MN ? mBot(G2.hands[p], trick, G2.t, p, played, 2) : botPlay(G2.hands[p], trick, G2.t, p, played, G2.taker % 2, 2, voids), 800, (x) => L.includes(x));
+        else {
           await sleep(600);
-          c = catLv2(p) >= CAT_LV ? catTry(() => catManille(G2.hands, trick, G2.t, p, played, voids), () => mBot(G2.hands[p], trick, G2.t, p, played, 2)) : mBot(G2.hands[p], trick, G2.t, p, played, Math.min(2, G2.lvl));
-        } else {
-          await sleep(600);
-          c = catLv2(p) >= CAT_LV ? catTry(() => catBelote(G2.hands, trick, G2.t, p, played, G2.taker % 2, voids, G2.mode === "contree" && G2.contract ? Math.min(162, G2.contract.v) : 82), () => botPlay(G2.hands[p], trick, G2.t, p, played, G2.taker % 2, 2, voids)) : botPlay(G2.hands[p], trick, G2.t, p, played, G2.taker % 2, Math.min(2, G2.lvl), voids, { won: tw.slice(), n: i });
+          c = MN ? mBot(G2.hands[p], trick, G2.t, p, played, Math.min(2, G2.lvl)) : botPlay(G2.hands[p], trick, G2.t, p, played, G2.taker % 2, Math.min(2, G2.lvl), voids, { won: tw.slice(), n: i });
         }
         if (trick.length && c.s !== trick[0].c.s) {
           voids[p].add(trick[0].c.s);
@@ -3982,6 +3713,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       }
       tw[w % 2]++;
       played.push(...trick.map((x) => x.c));
+      hist.push(...trick);
       if (G2.alsa && !MN && !G2.schm && i >= 2 && i < 7) {
         const tk = G2.taker % 2;
         const have = tp[tk] + (bt === tk ? 20 : 0);
@@ -4079,6 +3811,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
             await sleep(300);
           } else if (p === 0 && !G2.autoPlay) b = await humanWhistAuc2(cur, n);
           else if (isRemote2(p)) b = await askRemote2(p, "wauc", { cur, n }, () => botWhistAuc(G2.hands[p], cur, n, 2), (v) => v === null || !!v && Number.isInteger(v.v) && v.v > cur.v && v.v <= n && SUITS.includes(v.s));
+          else if (catLv2(p) >= CAT_LV) b = await catAsk2((A) => A.whistAuc({ N, n, me: p, hand: G2.hands[p], cur }), () => botWhistAuc(G2.hands[p], cur, n, 2), 800, (v) => v === null || v.v > cur.v && v.v <= n);
           else {
             await sleep(700);
             b = botWhistAuc(G2.hands[p], cur, n, lv, fun);
@@ -4136,6 +3869,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       const fb = () => bl ? botBlindBid(n, isD, sum) : botWhistBid(G2.hands[p], G2.t, n, isD, sum, 2);
       if (p === 0 && !G2.autoPlay) b = await humanWhistBid2(n, sum, isD, bl);
       else if (isRemote2(p)) b = await askRemote2(p, "wbid", { n, sum, isD, bl }, fb, (v) => Number.isInteger(v) && v >= 0 && v <= n && !(isD && sum + v === n));
+      else if (catLv2(p) >= CAT_LV) b = await catAsk2((A) => A.whistBid({ N, n, t: G2.t, me: p, hand: bl ? null : G2.hands[p], blind: bl, wb: G2.wb, no: isD ? n - sum : -1, lead }), fb, 800, (v) => Number.isInteger(v) && v >= 0 && v <= n && !(isD && sum + v === n));
       else {
         await sleep(650);
         b = bl ? botBlindBid(n, isD, sum) : botWhistBid(G2.hands[p], G2.t, n, isD, sum, lv, fun);
@@ -4153,7 +3887,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     }
     await sleep(700);
     $("#trick").innerHTML = "";
-    const played = [];
+    const played = [], hist = [];
     const won = SE().map(() => 0);
     const wvd = SE().map(() => /* @__PURE__ */ new Set());
     for (let i = 0; i < n; i++) {
@@ -4165,9 +3899,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         let c;
         if (p === 0) c = await humanPlay2(L, () => botWhistPlay(G2.hands[0], trick, G2.t, 0, played, G2.wb[0] - won[0], 2));
         else if (isRemote2(p)) c = await askCard(p, L, () => botWhistPlay(G2.hands[p], trick, G2.t, p, played, G2.wb[p] - won[p], 2));
+        else if (catLv2(p) >= CAT_LV) c = await catAsk2((A) => A.solo({ game: "whist", N, t: G2.t, me: p, hand: G2.hands[p], sizes: sizes2(), trick, hist, voids: wvd, wb: G2.wb, won }), () => botWhistPlay(G2.hands[p], trick, G2.t, p, played, G2.wb[p] - won[p], 2), 750, (x) => L.includes(x));
         else {
           await sleep(550);
-          c = catLv2(p) >= CAT_LV ? catTry(() => catWhist(G2.hands, trick, G2.t, p, played, G2.wb, won, wvd, N), () => botWhistPlay(G2.hands[p], trick, G2.t, p, played, G2.wb[p] - won[p], 2)) : botWhistPlay(G2.hands[p], trick, G2.t, p, played, G2.wb[p] - won[p], Math.min(2, lv));
+          c = botWhistPlay(G2.hands[p], trick, G2.t, p, played, G2.wb[p] - won[p], Math.min(2, lv));
         }
         catNoteVoid(wvd, trick, p, c, G2.t);
         G2.hands[p].splice(G2.hands[p].indexOf(c), 1);
@@ -4181,6 +3916,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       await sleep(900);
       won[w]++;
       played.push(...trick.map((x) => x.c));
+      hist.push(...trick);
       if (fun && w !== 0 && won[w] === G2.wb[w] + 1) say2(rand(OT().filter((q) => q !== w)), "Un de trop ! \u{1F60F}");
       else if (fun && w !== 0 && won[w] === G2.wb[w] && Math.random() < 0.5) say2(w, "Pile poil \u{1F60E}");
       if (G2.alsa && !G2.schm) {
@@ -4215,11 +3951,11 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     });
   }
   const ORDR = ["7", "8", "9", "10", "J", "Q", "K", "A"];
-  async function playReussite(dl) {
+  async function playReussite(dl, deck) {
     const N = G2.n;
     const board = {};
     G2.board = board;
-    const order = [];
+    const order = [], passed = SE().map(() => 0);
     let p = dl, guard = 0;
     renderBoard2(board);
     while (order.length < N - 1 && guard++ < 500) {
@@ -4227,6 +3963,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         setTurn2(p);
         const L = reussiteLegal(G2.hands[p], board);
         if (!L.length) {
+          for (const x of reussiteLegal(SUITS.flatMap((s) => R32.map((r) => ({ s, r }))), board)) passed[p] |= 1 << "SHDC".indexOf(x.s) * 8 + R32.indexOf(x.r); /* il n'a aucune de ces cartes */
           if (p === 0) {
             toast2("Aucune carte jouable : tu passes");
             await sleep(900);
@@ -4238,6 +3975,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
           let c;
           if (p === 0) c = await humanPlay2(L, () => botReussite(G2.hands[0], board, 2) || L[0]);
           else if (isRemote2(p)) c = await askCard(p, L, () => botReussite(G2.hands[p], board, 2) || L[0]);
+          else if (catLv2(p) >= CAT_LV) c = await catAsk2((A) => A.reussite({ N, me: p, hand: G2.hands[p], sizes: sizes2(), board, passed, deck }), () => botReussite(G2.hands[p], board, 2) || L[0], 750, (x) => L.includes(x));
           else {
             await sleep(600);
             c = botReussite(G2.hands[p], board, G2.lvl === 3 ? 1 : G2.lvl);
@@ -4279,6 +4017,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     let d = newDeck32();
     if (N === 3) d = d.filter((c2) => !(c2.r === "7" && (c2.s === "S" || c2.s === "C")));
     const NC = d.length / N;
+    const deck = d.reduce((m, c2) => m | 1 << "SHDC".indexOf(c2.s) * 8 + R32.indexOf(c2.r), 0);
     G2.hands = SE().map((k) => d.slice(k * NC, k * NC + NC));
     const dl = G2.dealer;
     G2.taker = dl;
@@ -4298,12 +4037,12 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     renderLive2();
     renderHand2(null);
     let lead = dl;
-    const played = [];
+    const played = [], hist = [];
     let sc = SE().map(() => 0);
     const blv = G2.lvl === 3 ? 1 : G2.lvl;
     const LI = NC - 1;
     const bvd = SE().map(() => /* @__PURE__ */ new Set());
-    if (ch === "reussite") sc = await playReussite(dl);
+    if (ch === "reussite") sc = await playReussite(dl, deck);
     else for (let i = 0; i < NC; i++) {
       const trick = [];
       for (let k = 0; k < N; k++) {
@@ -4313,9 +4052,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         let c2;
         if (p === 0) c2 = await humanPlay2(L, () => botBarbu(G2.hands[0], trick, ch, t, 0, played, i, 2, LI));
         else if (isRemote2(p)) c2 = await askCard(p, L, () => botBarbu(G2.hands[p], trick, ch, t, p, played, i, 2, LI));
+        else if (catLv2(p) >= CAT_LV) c2 = await catAsk2((A) => A.solo({ game: "barbu", N, t: null, ch, me: p, hand: G2.hands[p], sizes: sizes2(), trick, hist, voids: bvd, deck }), () => botBarbu(G2.hands[p], trick, ch, t, p, played, i, 2, LI), 750, (x) => L.includes(x));
         else {
           await sleep(550);
-          c2 = catLv2(p) >= CAT_LV && ch !== "atout" ? catTry(() => catBarbu(G2.hands, trick, ch, t, p, played, LI, bvd, N), () => botBarbu(G2.hands[p], trick, ch, t, p, played, i, 2, LI)) : botBarbu(G2.hands[p], trick, ch, t, p, played, i, Math.min(2, blv), LI);
+          c2 = botBarbu(G2.hands[p], trick, ch, t, p, played, i, Math.min(2, blv), LI);
         }
         catNoteVoid(bvd, trick, p, c2, null);
         G2.hands[p].splice(G2.hands[p].indexOf(c2), 1);
@@ -4330,6 +4070,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       const v = barbuTrickScore(ch, trick, i, LI);
       sc[w] += v;
       played.push(...trick.map((x) => x.c));
+      hist.push(...trick);
       if (ch === "barbu" && trick.some((x) => x.c.s === "H" && x.c.r === "K")) say2(rand(OT().filter((q) => q !== w)), G2.lvl === 3 ? "Barbu ! \u{1F9D4}\u{1F602}" : "Barbu ! \u{1F9D4}");
       else if (G2.lvl === 3 && v <= -50 && w !== 0 && Math.random() < 0.5) {
         const giver = trick.find((x) => x.p !== w && (x.c.r === "Q" || x.c.r === "K" || x.c.s === "H"));
@@ -4408,6 +4149,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       let b;
       if (p === 0 && !G2.autoPlay) b = await humanTarotBid2(bid);
       else if (isRemote2(p)) b = await askRemote2(p, "tbid", { cur: bid }, () => botTarotBid(G2.hands[p], bid, 2), (v) => Number.isInteger(v) && (v === 0 || v > bid && v <= 4));
+      else if (catLv2(p) >= CAT_LV) b = await catAsk2((A) => A.tarotBid({ N, me: p, hand: G2.hands[p], cur: bid, lead: (dl + 1) % N }), () => botTarotBid(G2.hands[p], bid, 2), 850, (v) => Number.isInteger(v) && (v === 0 || v > bid && v <= 4));
       else {
         await sleep(750);
         b = botTarotBid(G2.hands[p], bid, lv, fun);
@@ -4460,6 +4202,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       setTurn2(tk);
       if (tk === 0 && !G2.autoPlay) ec = await humanPick2(CH, A, T);
       else if (isRemote2(tk)) ec = await askPick(tk, CH, A, T, () => botTarotEcart(G2.hands[tk], CH));
+      else if (catLv2(tk) >= CAT_LV) ec = await catAsk2((A) => A.tarotEcart({ N, me: tk, hand: G2.hands[tk], n: CH, lead: (dl + 1) % N, call }), () => botTarotEcart(G2.hands[tk], CH), 1100, (v) => Array.isArray(v) && v.length === CH && v.every((c) => A.includes(c)));
       else {
         await sleep(1e3);
         ec = botTarotEcart(G2.hands[tk], CH);
@@ -4483,7 +4226,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     G2.nTrick = 0;
     renderLive2();
     let lead = (dl + 1) % N;
-    const played = [];
+    const played = [], hist = [];
     let pb = 0;
     const LI = NC - 1;
     const camp = (x) => x === tk || x === partner2 ? 0 : 1;
@@ -4498,9 +4241,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         let c;
         if (p === 0) c = await humanPlay2(L, () => botTarot(G2.hands[0], trick, 0, tk, played, 2, atkFor(0)));
         else if (isRemote2(p)) c = await askCard(p, L, () => botTarot(G2.hands[p], trick, p, tk, played, 2, atkFor(p)));
+        else if (catLv2(p) >= CAT_LV) c = await catAsk2((A) => A.tarot({ N, me: p, hand: G2.hands[p], sizes: sizes2(), trick, hist, voids: tvd, taker: tk, bid, call: N === 5 ? call : null, partner: N !== 5 ? -1 : shown || p === partner2 ? partner2 : null, chien: bid <= 2 ? chien : null, ecart: p === tk ? catEc : null, tp0: tp[0], bouts, legal: L }), () => botTarot(G2.hands[p], trick, p, tk, played, 2, atkFor(p)), 800, (x) => L.includes(x));
         else {
           await sleep(600);
-          c = catLv2(p) >= CAT_LV ? catTry(() => catTarot(G2.hands, trick, p, tk, played, N, { voids: tvd, call: N === 5 ? call : null, partner: N !== 5 || shown || p === partner2 ? (N === 5 ? partner2 : -1) : null, tp: tp[0], bouts, ecart: p === tk ? catEc : null, extra: bid === 4 ? 0 : p === tk && catEc ? catEc.reduce((a, x) => a + tPts(x), 0) : (N === 5 ? 3 : 6) * 1.2 }), () => botTarot(G2.hands[p], trick, p, tk, played, 2, atkFor(p))) : botTarot(G2.hands[p], trick, p, tk, played, Math.min(2, lv), atkFor(p));
+          c = botTarot(G2.hands[p], trick, p, tk, played, Math.min(2, lv), atkFor(p));
         }
         catNoteVoid(tvd, trick, p, c, "T");
         G2.hands[p].splice(G2.hands[p].indexOf(c), 1);
@@ -4534,6 +4278,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         if (fun && w !== 0) say2(w, rand(["Miam \u{1F60B}", "Merci pour le Petit \u{1F60F}", "Par ici la monnaie \u{1F4B0}"]), 1500);
       }
       played.push(...trick.map((x) => x.c));
+      hist.push(...trick);
       G2.lastTrick = trick.slice();
       renderContract2();
       const exq = trick.find((x) => x.c.s === "E");
@@ -4564,7 +4309,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     });
     return true;
   }
-  async function presGive(from, to, n, best) {
+  async function presGive(from, to, n, best, lead0) {
     let cards;
     const h = G2.hands[from];
     if (best) {
@@ -4577,6 +4322,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       setTurn2(from);
       if (from === 0 && !G2.autoPlay) cards = await humanPick2(n, h, T);
       else if (isRemote2(from)) cards = await askPick(from, n, h, T, () => sortPres(h).slice(0, n));
+      else if (catLv2(from) >= CAT_LV) cards = await catAsk2((A) => A.presGive(G2.hands, from, to, n, lead0), () => sortPres(h).slice(0, n), 800, (v) => Array.isArray(v) && v.length === n && v.every((c) => h.includes(c)));
       else {
         await sleep(700);
         cards = sortPres(h).slice(0, n);
@@ -4612,11 +4358,11 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       toast2("\xC9change des cartes");
       await sleep(800);
       await presGive(prev[3], prev[0], 2, true);
-      await presGive(prev[0], prev[3], 2, false);
+      await presGive(prev[0], prev[3], 2, false, prev[3]);
       await presGive(prev[2], prev[1], 1, true);
-      await presGive(prev[1], prev[2], 1, false);
+      await presGive(prev[1], prev[2], 1, false, prev[3]);
     }
-    const order = [], presPlayed = [];
+    const order = [], presPlayed = [], noP = [];
     const active = () => [0, 1, 2, 3].filter((p) => !order.includes(p));
     const nextA = (p) => {
       let q = (p + 1) % 4;
@@ -4654,9 +4400,11 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
             (x) => x === null ? !!top : !!x && Array.isArray(x.c) && presMoveValid({ cards: codesToCards2(x.c, G2.hands[cur]) || [], rank: x.r }, G2.hands[cur], top, isSq)
           );
           mv = v ? { cards: codesToCards2(v.c, G2.hands[cur]), rank: v.r } : null;
+        } else if (catLv2(cur) >= CAT_LV) {
+          mv = await catAsk2((A) => A.president(G2.hands, cur, { top, sq: isSq, cur, last, passes, run, leader, order, noP }, presPlayed), () => botPres(G2.hands[cur], top, 2, active().length, isSq), 900, (v) => v === null ? !!top : presMoveValid(v, G2.hands[cur], top, isSq));
         } else {
           await sleep(800);
-          mv = catLv2(cur) >= CAT_LV ? catTry(() => { const r = catPres(G2.hands, cur, { top, sq: isSq, cur, last, passes, run, leader, order }, presPlayed); return r === null ? { cards: [] } : r; }, () => botPres(G2.hands[cur], top, 2, active().length, isSq)) : botPres(G2.hands[cur], top, Math.min(2, lv), active().length, isSq);
+          mv = botPres(G2.hands[cur], top, Math.min(2, lv), active().length, isSq);
         }
         if (mv && mv.cards && mv.cards.length) {
           const eq = !!top && mv.rank === top.rank;
@@ -4690,6 +4438,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
             break;
           }
         } else {
+          if (top) noP.push({ p: cur, r: POI[top.rank], n: top.n, sq: isSq });
           passes++;
           say2(cur, isSq ? "Squeez\xE9 \u{1F635}" : "Je passe", 800);
           if (isSq) {
@@ -4812,9 +4561,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       let ch;
       if (p === 0 && !G2.autoPlay) ch = await humanDraw52(top);
       else if (isRemote2(p)) ch = await askRemote2(p, "draw5", { top: top ? cs(top) : null }, () => bot5Draw(G2.hands[p], top, wr, 2), (v) => v === "pile" || v === "disc" && !!top);
+      else if (catLv2(p) >= CAT_LV) ch = await catAsk2((A) => A.rami({ hand: G2.hands[p], wr, disc, phase: "draw", last: out >= 0 }), () => bot5Draw(G2.hands[p], top, wr, 2), 750, (v) => v === "pile" || v === "disc" && !!top);
       else {
         await sleep(700);
-        ch = catLv2(p) >= CAT_LV ? catTry(() => catRami(G2.hands, p, { wr, disc, out, fin }, "draw"), () => bot5Draw(G2.hands[p], top, wr, 2)) : bot5Draw(G2.hands[p], top, wr, Math.min(2, lv));
+        ch = bot5Draw(G2.hands[p], top, wr, Math.min(2, lv));
       }
       let taken = null;
       if (ch === "disc" && top) {
@@ -4842,9 +4592,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       let c;
       if (p === 0) c = await humanDiscard5(L, () => bot5Discard(H, wr, 2, taken));
       else if (isRemote2(p)) c = await askCard(p, L, () => bot5Discard(H, wr, 2, taken));
+      else if (catLv2(p) >= CAT_LV) c = await catAsk2((A) => A.rami({ hand: H, wr, disc, phase: "discard", taken, last: out >= 0 }), () => bot5Discard(H, wr, 2, taken), 750, (x) => L.includes(x));
       else {
         await sleep(650);
-        c = catLv2(p) >= CAT_LV ? catTry(() => catRami(G2.hands, p, { wr, disc, out, fin }, "discard", taken), () => bot5Discard(H, wr, 2, taken)) : bot5Discard(H, wr, Math.min(2, lv), taken);
+        c = bot5Discard(H, wr, Math.min(2, lv), taken);
       }
       H.splice(H.indexOf(c), 1);
       disc.push(c);
@@ -5717,8 +5468,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}</script>
-<script src="extra.js?v=2026.12.21d"></script>
-<script src="social.js?v=2026.12.21d"></script>
-<script src="payments.js?v=2026.12.21d"></script>
+<script src="cat.js?v=2026.12.21e"></script>
+<script src="extra.js?v=2026.12.21e"></script>
+<script src="social.js?v=2026.12.21e"></script>
+<script src="payments.js?v=2026.12.21e"></script>
 </body>
 </html>

@@ -152,6 +152,38 @@ async def net_tests(b):
     finally:
         proc.kill()
 
+async def cat_run(pg, mode, n=None):
+    """21/12 : partie acceleree au niveau Chat ; le cerveau (cat.js) doit repondre a CHAQUE coup sans que l'ordi expert le remplace"""
+    await pg.evaluate('(()=>{const G=window.SC_CORE.G();G.speed=0.03;G.autoPlay=true;CATAI.CAT.ok=CATAI.CAT.fail=0;window.__iv=setInterval(()=>{if(G._autoWake){const w=G._autoWake;G._autoWake=null;w()}const x=document.querySelector("#m_next");if(x)x.click()},60)})()')
+    seen = 0
+    for i in range(40):
+        await pg.wait_for_timeout(500)
+        await pg.evaluate('(()=>{const L=[...document.querySelectorAll("#panel button")].filter(x=>x.offsetParent&&!x.disabled),b=L.find(x=>/pass/i.test(x.textContent))||L[0];if(b)b.click()})()')
+        seen = max(seen, await pg.evaluate('CATAI.CAT.ok'))
+        if seen >= 25: break
+    f = await pg.evaluate('CATAI.CAT.fail')
+    check(f'niveau Chat, {mode}{" a " + str(n) if n else ""} : le cerveau repond a chaque coup', seen >= 5 and f == 0, [seen, f, pg._errs[:2], await pg.evaluate('CATAI.CAT.why')])
+
+async def cat_tests(b):
+    L = [('belote', None), ('contree', None), ('manille', None), ('whist', 4), ('whist', 3), ('barbu', 4), ('barbu', 3), ('tarot', 4), ('tarot', 3), ('tarot', 5), ('president', None), ('cinqrois', None)]
+    async def one(mode, n):
+        pg = await page(b)
+        await pg.click(f'[data-m="{mode}"]'); await pg.click('[data-lv="4"]')
+        if n: await pg.click(f'#npRow [data-np="{n}"]')
+        await pg.click('#m_go'); await pg.wait_for_timeout(900)
+        if n: check(f'{mode} a {n} : les ordis savent combien ils sont (21/12)', await pg.evaluate('[window.SC_CORE.G().n, NPN]') == [n, n], n)
+        await cat_run(pg, mode, n)
+        if mode in ('belote', 'contree', 'whist'):
+            r = None
+            for i in range(60):
+                r = await pg.evaluate('(()=>{const e=document.querySelector("#dealPts"),G=window.SC_CORE.G();if(!e)return G.mode==="whist"&&G.dp?"rien":null;const a=e.getBoundingClientRect(),hit=[...document.querySelectorAll("#table .seat .av,#table .seat .nm,#table .seat .backs i,#hand .card,#contract .chip,#lastBtn")].filter(q=>{const r=q.getBoundingClientRect();return r.width&&r.left<a.right&&r.right>a.left&&r.top<a.bottom&&r.bottom>a.top}).length;return {left:a.left<innerWidth/3,top:a.top<innerHeight/3,hit,ok:e.innerText.includes(String(G.dp[0]))&&e.innerText.includes(String(G.dp[1]))}})()')
+                if r: break
+                await pg.wait_for_timeout(100)
+            if mode == 'whist': check('whist : aucun panneau en haut a gauche', r == 'rien', r)
+            else: check(f'{mode} : points de la donne en cours en haut a gauche, sans rien couvrir (21/12)', r == {'left': True, 'top': True, 'hit': 0, 'ok': True}, r)
+        await pg.close()
+    for k in range(0, len(L), 3): await asyncio.gather(*[one(m, n) for m, n in L[k:k + 3]])
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**({'executable_path': os.environ['PW_CHROME']} if os.environ.get('PW_CHROME') else {}))
@@ -444,7 +476,7 @@ async def main():
         await pg.click('#alsRow [data-as="1"]')
         r = await pg.evaluate('(()=>{const G=window.SC_CORE.G();return [G.alsa,G.als,JSON.parse(localStorage.getItem("atout")).alsa]})()')
         check('mode alsacien (option niveau 5) enregistre, sans mode fun', r[0] is True and not r[1] and r[2] == 1, r)
-        r = await pg.evaluate("""(()=>{let ok=true;for(let g=0;g<4;g++){const d=newDeck32();const H=[0,1,2,3].map(k=>d.slice(k*8,k*8+8));const V=[0,1,2,3].map(()=>new Set());const c=catManille(H,[],"H",1,[],V);ok=ok&&mLegal(H[1],[],"H",1).includes(c);}return ok})()""")
+        r = await pg.evaluate("""(async()=>{let ok=true;for(let g=0;g<4;g++){const d=newDeck32();const H=[0,1,2,3].map(k=>d.slice(k*8,k*8+8));const c=await CATAI.team4({game:"manille",t:"H",me:1,hand:H[1],sizes:[8,8,8,8],trick:[],hist:[],taker:0,tp:[0,0],tw:[0,0]},{ms:120});ok=ok&&mLegal(H[1],[],"H",1).includes(c);}return ok})()""")
         check('IA Chat a la manille : coups legaux', r)
         await pg.evaluate("""(()=>{window.__dl=null;window.EC_dailyEnd=(d,s)=>{window.__dl={s,k:window.SC_CORE.G().dailyK}};const C=window.SC_CORE;C.dailyStart("contree","2026-12-14");const G=C.G();G.speed=0.03;G.autoPlay=true;window.__iv=setInterval(()=>{const G=C.G();if(G._autoWake){const w=G._autoWake;G._autoWake=null;w();}},300)})()""")
         dl = None
@@ -457,13 +489,21 @@ async def main():
         check('retours du 14/12 soir sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
         # 16e. IA Chat au niveau maximum dans tous les jeux (14/12 soir)
         pg = await page(b)
-        r = await pg.evaluate("""(()=>{let bad=0,n=0;for(let g=0;g<3;g++){const d=newDeckPres();const H=[[],[],[],[]];d.forEach((c,i)=>H[i%4].push(c));
+        r = await pg.evaluate("""(async()=>{let bad=0,n=0;for(let g=0;g<3;g++){const d=newDeckPres();const H=[[],[],[],[]];d.forEach((c,i)=>H[i%4].push(c));
           const tops=[null,{p:0,rank:"5",n:1},{p:0,rank:"9",n:2},{p:0,rank:"Q",n:1}];
-          for(const top of tops)for(const sq of [false,true]){if(sq&&!top)continue;const mv=catPres(H,1,{top,sq,cur:1,last:top?0:null,passes:0,run:top?top.n:0,leader:top?0:1,order:[]},[]);n++;if(mv&&!presMoveValid(mv,H[1],top,sq))bad++;if(!mv&&!top)bad++;}}return [n,bad]})()""")
+          for(const top of tops)for(const sq of [false,true]){if(sq&&!top)continue;const mv=await CATAI.president(H,1,{top,sq,cur:1,last:top?0:null,passes:0,run:top?top.n:0,leader:top?0:1,order:[],noP:[]},[],{ms:80});n++;if(mv&&!presMoveValid(mv,H[1],top,sq))bad++;if(!mv&&!top)bad++;}}return [n,bad]})()""")
         check('IA Chat au president : toujours un coup valide', r[1] == 0, r)
-        r = await pg.evaluate("""(()=>{let ok=true;for(let g=0;g<4;g++){const d=newDeck5();const n=3+g*3;const h=[0,1,2,3].map(()=>d.splice(0,n));const disc=[d.shift()];const st={wr:R5[g*3],disc,out:-1,fin:0};const a=catRami(h,1,st,"draw");h[1].push(d.shift());const c=catRami(h,1,st,"discard",null);ok=ok&&(a==="pile"||a==="disc")&&h[1].includes(c);}return ok})()""")
+        # 21/12 (Antoine) : le Chat jouait une paire de 2 alors qu'il avait deja la main
+        r = await pg.evaluate("""(async()=>{const C=(t)=>t.split(" ").map(x=>x==="J*"?{s:"W",r:"J"}:{s:x.slice(-1),r:x.slice(0,-1)});const bad=[];
+          const L=["JH QH 9H 6C KD AS 8H AD KS 10D 2C 9S 5S","JH QD 2S 6S 5C 5H","KD QC 2S 2H","3H 4D 2S 2H J*","7H 7D 9C 9S 2H 2D"];
+          for(const t of L)for(let k=0;k<4;k++){const me=C(t),d=newDeckPres().filter(c=>!me.some(m=>m.s===c.s&&m.r===c.r));const H=[d.splice(0,6),me,d.splice(0,6),d.splice(0,6)],pl=d;const mv=await CATAI.president(H,1,{top:null,sq:false,cur:1,last:null,passes:0,run:0,leader:1,order:[],noP:[]},pl,{ms:60});if(!mv||mv.rank==="2")bad.push(t)}
+          const f=C("KD 2S 2H"),d=newDeckPres().filter(c=>!f.some(m=>m.s===c.s&&m.r===c.r));const w=await CATAI.president([d.splice(0,3),f,d.splice(0,3),d.splice(0,3)],1,{top:null,sq:false,cur:1,last:null,passes:0,run:0,leader:1,order:[],noP:[]},d,{ms:60});
+          return {bad,fin:w&&w.rank+w.cards.length}})()""")
+        check('president : le Chat ne gaspille jamais ses 2 quand il a la main (21/12)', r['bad'] == [], r)
+        check('president : sauf pour finir a coup sur (2-2 puis roi)', r['fin'] == '22', r)
+        r = await pg.evaluate("""(async()=>{let ok=true;for(let g=0;g<4;g++){const d=newDeck5();const n=3+g*3;const h=[0,1,2,3].map(()=>d.splice(0,n));const disc=[d.shift()];const wr=R5[g*3];const a=await CATAI.rami({hand:h[1],wr,disc,phase:"draw"},{ms:150});h[1].push(d.shift());const c=await CATAI.rami({hand:h[1],wr,disc,phase:"discard",taken:null},{ms:150});ok=ok&&(a==="pile"||a==="disc")&&h[1].includes(c);}return ok})()""")
         check('IA Chat au rami royal : pioche et defausse valides', r)
-        r = await pg.evaluate('(()=>{window.SCX.start("huit",2,()=>{},()=>{});const v=window.SC_huitBench(3,true);document.querySelector("#xq").click();return v})()')
+        r = await pg.evaluate('(async()=>{window.SCX.start("huit",2,()=>{},()=>{});const v=await window.SC_huitBench(3,true,{ms:40});document.querySelector("#xq").click();return v})()')
         check('IA Chat au 8 americain : parties simulees sans erreur', isinstance(r, (int, float)) and r >= 0, r)
         await pg.click('[data-lv="4"]'); await start(pg, 'belote'); await pg.wait_for_timeout(1200)
         r = await pg.evaluate('(()=>{const C=window.SC_CORE;return [[1,2,3].map(p=>C.catLv(p)),document.querySelector("#s2 .nm").textContent,!!document.querySelector("#s2.catseat"),document.querySelector("#s1 .nm").textContent!=="Le Chat"]})()')
@@ -596,21 +636,29 @@ async def main():
         # 19. niveau Chat (plus fort que l'expert), defi du jour, pack 10 parties
         pg = await page(b)
         check('niveau Chat propose a l\'accueil', await pg.locator('[data-lv="4"]').count() == 1)
-        r = await pg.evaluate("""(()=>{ let ok=true, tm=0; const T=(f)=>{const t=Date.now(); const c=f(); tm=Math.max(tm,Date.now()-t); return c;};
-          const V=()=>[0,1,2,3].map(()=>new Set());
+        r = await pg.evaluate("""(async()=>{ let ok=true, tm=0, why=[]; const T=async(n,f)=>{const t=Date.now(); const v=await f(); tm=Math.max(tm,Date.now()-t); if(!v){ok=false;why.push(n)}};
+          const V=(n)=>Array.from({length:n},()=>new Set()), A=CATAI, N0=NPN;
           for (let g=0; g<4; g++){
-            let d=newDeck(), H=[0,1,2,3].map(k=>d.slice(k*8,k*8+8));
-            let c=T(()=>catBelote(H,[],"H",1,[],0,V(),82)); ok=ok&&legal(H[1],[],"H",1).includes(c);
-            const tr=[{p:0,c:H[0][0]}]; H[0]=H[0].slice(1); c=T(()=>catBelote(H,tr,"SA",1,[],1,V(),110)); ok=ok&&legal(H[1],tr,"SA",1).includes(c);
-            d=newDeck32(); H=[0,1,2,3].map(k=>d.slice(k*8,k*8+8));
-            c=T(()=>catWhist(H,[],"S",1,[],[2,2,2,2],[0,0,0,0],V(),4)); ok=ok&&H[1].includes(c);
-            c=T(()=>catBarbu(H,[],["plis","coeurs","dames","rois","barbu","dernier","tout"][g],null,1,[],7,V(),4)); ok=ok&&H[1].includes(c);
-            d=newDeckTarot(); H=[0,1,2,3].map(k=>d.slice(k*18,k*18+18));
-            c=T(()=>catTarot(H,[],1,0,[],4,{voids:V(),partner:-1,tp:0,bouts:0,extra:7})); ok=ok&&tLegal(H[1],[]).includes(c);
+            let d=newDeck(), H=[0,1,2,3].map(k=>d.slice(k*8,k*8+8)); const S8=[8,8,8,8], z={tp:[0,0],tw:[0,0]};
+            await T("belote",async()=>legal(H[1],[],"H",1).includes(await A.team4({game:"belote",t:"H",me:1,hand:H[1],sizes:S8,trick:[],hist:[],voids:V(4),taker:0,...z})));
+            const tr=[{p:0,c:H[0][0]}], H0=H[0].slice(1); await T("contree",async()=>legal(H[1],tr,"SA",1).includes(await A.team4({game:"contree",t:"SA",me:1,hand:H[1],sizes:[7,8,8,8],trick:tr,hist:[],voids:V(4),taker:1,contract:{v:100,coinche:0},...z})));
+            await T("encheres",async()=>["pass","bid","coinche"].includes((await A.contreeBid({me:1,hand:H[1],cur:g%2?{p:0,v:90,s:"S"}:null,coinche:0,said:g%2?[{p:0,v:90,s:"S"}]:[],lead:0})).type));
+            await T("prise",async()=>[null,"S","H","D","C"].includes(await A.beloteTake({me:1,hand:H[1].slice(0,5),ret:H[2][0],suits:[H[2][0].s],round:1,lead:0})));
+            for(const n of [3,4]){NPN=n;const w=newDeck32().slice(0,n*5),h=Array.from({length:n},(_,k)=>w.slice(k*5,k*5+5)),sz=h.map(x=>x.length);
+              await T("whist"+n,async()=>h[1].includes(await A.solo({game:"whist",N:n,t:"S",me:1,hand:h[1],sizes:sz,trick:[],hist:[],voids:V(n),wb:h.map(()=>2),won:h.map(()=>0)})));
+              await T("annonce"+n,async()=>{const b=await A.whistBid({N:n,n:5,t:"S",me:1,hand:h[1],wb:h.map(()=>null),no:2,lead:0});return b>=0&&b<=5&&b!==2});
+              await T("aveugle"+n,async()=>{const b=await A.whistBid({N:n,n:5,t:"S",me:1,hand:null,blind:true,wb:h.map(()=>null),no:-1,lead:0});return b>=0&&b<=5});
+              await T("barbu"+n,async()=>h[1].includes(await A.solo({game:"barbu",N:n,t:null,ch:["plis","coeurs","dames","rois","barbu","dernier","tout"][g+(n-3)*3],me:1,hand:h[1],sizes:sz,trick:[],hist:[],voids:V(n)})))}
+            for(const n of [3,4,5]){NPN=n;const nc={3:24,4:18,5:15}[n],CH=n===5?3:6,x=newDeckTarot(),h=Array.from({length:n},()=>x.splice(0,nc)),ch=x.slice();
+              await T("tarot"+n,async()=>h[1].includes(await A.tarot({N:n,me:1,hand:h[1],sizes:h.map(q=>q.length),trick:[],hist:[],voids:V(n),taker:0,bid:2,call:n===5?"S":null,partner:n===5?null:-1,chien:ch,ecart:null,tp0:0,bouts:0,legal:tLegal(h[1],[])})));
+              await T("tenchere"+n,async()=>{const b=await A.tarotBid({N:n,me:1,hand:h[1],cur:1,lead:0});return b===0||b>1&&b<5});
+              await T("ecart"+n,async()=>{const all=h[1].concat(ch),e=await A.tarotEcart({N:n,me:1,hand:all,n:CH,lead:0,call:n===5?"S":null});return new Set(e).size===CH&&e.every(c=>all.includes(c)&&!tBout(c)&&c.r!=="K")})}
           }
-          return {ok, tm}; })()""")
-        check('IA Chat : cartes legales en belote, contree, whist, barbu, tarot', r['ok'], r)
+          NPN=N0; return {ok, tm, why}; })()""")
+        check('IA Chat : cartes, annonces, encheres et ecarts valides en belote, contree, whist, barbu, tarot (3, 4 et 5 joueurs)', r['ok'], r)
         check('IA Chat : reflexion rapide (< 1,5 s par carte)', r['tm'] < 1500, r)
+        r = await pg.evaluate('(()=>{const S={b:Array(64).fill(null),turn:"w",cs:{},ep:-1,half:0};const K="RNBQKBNR";for(let i=0;i<8;i++){S.b[i]={c:"b",t:K[i]};S.b[8+i]={c:"b",t:"P"};S.b[48+i]={c:"w",t:"P"};S.b[56+i]={c:"w",t:K[i]}}S.cs={wK:1,wQ:1,bK:1,bQ:1};return [1,2,3].map(d=>CATAI._.perft(S,d))})()')
+        check('echecs : le nouveau moteur connait toutes les regles (nombre exact de positions)', r == [20, 400, 8902], r)
         r = await pg.evaluate('window.SC_chessBest(4)')
         check('IA Chat aux echecs : coup trouve en moins de 3 s', r['ok'] and r['ms'] < 3000, r)
         # le defi du jour : 1 essai, partie offerte, victoire = 3 parties gratuites, niveau rendu ensuite
@@ -688,7 +736,9 @@ async def main():
         for mode in ['belote', 'whist', 'tarot']:
             pg = await page(b)
             await pg.click('[data-lv="4"]'); await start(pg, mode); await autoplay(pg, 25)
-            check(f'partie {mode} au niveau Chat sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
+            check(f'partie {mode} au niveau Chat sans erreur', not pg._errs, pg._errs[:2])
+            await pg.close()
+        await cat_tests(b)
         import subprocess
         pt = subprocess.run(['node', os.path.join(os.path.dirname(__file__), 'payments_test.js')], capture_output=True, text=True)
         check('paiements : achat 10 parties, rattrapage, pas de double credit', pt.returncode == 0 and 'restore2 parties (pas de double) 20' in pt.stdout, (pt.stdout + pt.stderr)[-300:])
