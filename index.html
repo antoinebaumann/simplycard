@@ -307,6 +307,29 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
 #hand{isolation:isolate}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+/* 21/12 soir : pause des scores entre deux donnes (nuit bleue + le Chat + compte a rebours) */
+#modal.pzm{background:radial-gradient(ellipse at 50% 45%,rgba(10,30,70,.55),rgba(0,0,0,.72))}
+#modal .box.pz{max-width:380px;padding:16px 18px 14px;text-align:center;border-radius:26px;background:linear-gradient(170deg,#0b1a3a 0%,#050a18 60%,#02040a 100%) padding-box,linear-gradient(135deg,#7fb4ff,#2f6bff 45%,#9fd0ff 75%,#2a56d8) border-box!important;box-shadow:0 0 0 1px rgba(120,170,255,.25),0 0 36px rgba(47,107,255,.45),0 22px 50px rgba(0,0,0,.7)!important;animation:pzIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pzIn{from{transform:translateY(18px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.pzcat{display:flex;align-items:center;gap:10px;margin:0 0 10px;text-align:left}
+.pzcat img{width:64px;height:64px;border-radius:50%;flex:none;border:3px solid #e8c66a;box-shadow:0 0 0 2px rgba(0,0,0,.6),0 6px 16px rgba(0,0,0,.6);animation:pzBob 2.4s ease-in-out infinite}
+@keyframes pzBob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-2px)}}
+.pzb{position:relative;flex:1;background:#fffaf0;color:#1b2333;border-radius:16px;padding:8px 11px;font-size:13.5px;font-weight:700;line-height:1.3}
+.pzb::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:0;border-right-color:#fffaf0}
+#modal .box.pz h2{margin:2px 0 4px;font-size:22px;background:linear-gradient(135deg,#dff0ff,#8fc3ff 50%,#ffffff);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+#modal .box.pz p{font-size:13px;opacity:.8;margin:4px 0 8px}
+#modal .box.pz .res{width:100%;border-collapse:separate;border-spacing:0;margin:6px 0 4px;border-radius:14px;overflow:hidden;background:rgba(80,130,230,.10);box-shadow:inset 0 0 0 1px rgba(120,170,255,.28)}
+#modal .box.pz .res td{padding:8px 10px;border-bottom:1px solid rgba(120,170,255,.16);text-align:left;font-size:14px}
+#modal .box.pz .res td:last-child{text-align:right;color:#cfe4ff}
+#modal .box.pz .res tr:last-child td{border-bottom:0;background:rgba(47,107,255,.42);color:#fff;font-size:15.5px}
+.pzcd{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 8px;font-weight:700;font-size:14px;color:#dbe9ff}
+.pzcd svg{width:44px;height:44px;flex:none;transform:rotate(-90deg)}
+.pzcd circle{fill:none;stroke-width:4}.pzcd .pzt{stroke:rgba(120,170,255,.18)}
+.pzcd .pzr{stroke:#5d9bff;stroke-linecap:round;stroke-dasharray:119.4;stroke-dashoffset:0;animation:pzRing 5s linear forwards}
+@keyframes pzRing{to{stroke-dashoffset:119.4}}
+.pzo{position:relative;width:44px;height:44px;flex:none;font-style:normal}
+.pzo b{position:absolute;top:0;left:0;right:0;bottom:0;display:grid;place-items:center;font-size:18px;color:#fff}
+#modal .box.pz .btn.pzgo{width:auto!important;min-width:60%;padding:9px 18px;border-radius:999px;background:linear-gradient(#1d4fd1,#123a9e) padding-box,linear-gradient(135deg,#9fd0ff,#2f6bff) border-box!important;color:#fff!important;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.4);box-shadow:0 6px 18px rgba(47,107,255,.35),inset 0 1px 0 rgba(255,255,255,.25)!important}
 </style>
 </head>
 <body>
@@ -340,7 +363,7 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
   <div id="modal"></div>
 </div>
 <script>window.EC_DECORS=[["foret","For\u00eat enchant\u00e9e",1],["night","Nuit \u00e9toil\u00e9e",1],["noel","No\u00ebl (offert pour les f\u00eates)",Date.now()<Date.UTC(2027,0,7)?1:11],["couchant","Coucher de soleil",5],["plage","Plage de jour",6],["prairie","Prairie printani\u00e8re",7],["montagne","Montagnes et lac",8],["automne","Automne",10],["western","Western",12],["ville","Ville de nuit",13],["espace","Espace \u00e9toil\u00e9",14],["galaxie","La galaxie",15]];</script>
-<script>(function(){var V="2026.12.21b",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>(function(){var V="2026.12.21c",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -2394,23 +2417,63 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     p.innerHTML = html;
     p.classList.toggle("on", !!html);
   }, modal2 = function(html) {
+    let txt0 = null; /* texte de la pause lu avant l'ajout du Chat et du compte a rebours */
     if (NET.role === "host") {
       setTimeout(() => {
         const box = $("#modal .box");
-        NET.banner = html && box && /m_next|m_again/.test(html) ? { id: ++NET.seq, txt: box.innerText.replace(/(Donne suivante|Voir le classement|Rejouer|Retour au menu)\s*$/, "").trim().slice(0, 1500) } : null;
+        NET.banner = html && box && /m_next|m_again/.test(html) ? { id: ++NET.seq, pz: /id="m_next"/.test(html) ? 1 : 0, txt: (txt0 != null ? txt0 : box.innerText).replace(/(Donne suivante|Voir le classement|Manche suivante|Rejouer|Retour au menu)\s*$/, "").trim().slice(0, 1500) } : null;
         netPush2();
       }, 0);
     }
     const m = $("#modal");
-    /* 21/12 (Antoine) : plus d'ecran des scores entre deux donnes : on enchaine directement (petit bandeau avec le resultat) */
+    /* 21/12 soir (Antoine, testeurs : « ca va trop vite entre les parties ») : entre deux donnes, pause des scores avec le Chat et compte a rebours de 5 s */
     const chain = !!html && /id="m_next"/.test(html);
+    m.classList.remove("pzm");
     m.innerHTML = html ? `<div class="box">${html}</div>` : "";
-    m.classList.toggle("on", !!html && !chain);
-    if (chain) {
-      const h2 = m.querySelector("h2"), g0 = G2.gen;
-      if (h2 && h2.textContent.trim()) toast2(h2.textContent.trim());
-      setTimeout(() => { const b = $("#m_next"); if (b && G2.gen === g0 && !m.classList.contains("on")) b.click(); }, 1600);
-    }
+    m.classList.toggle("on", !!html);
+    if (chain && NET.role === "host") txt0 = m.querySelector(".box").innerText;
+    if (chain) pause2(m);
+  }, PZ_SAY = ["Petite pause croquettes \u{1F41F}", "On souffle, je rebats les cartes avec mes pattes \u{1F43E}", "Je compte les points\u2026 sans tricher, promis \u{1F63A}", "Pas mal, cette donne ! On remet \xE7a ?", "Le temps de lisser mes moustaches et on repart \u{1F63C}", "Respire, bois un coup, \xE7a repart \u{2615}", "Moi je garde mes meilleures cartes pour la suivante \u{1F60E}", "Tu as vu ce pli ? Je ronronne encore \u{1F63B}", "Allez, on se concentre : la prochaine est pour nous !", "Je m\xE9lange\u2026 et je ne regarde pas, juste un \u0153il \u{1F648}"],
+  pause2 = function(m, lines) {
+    /* m = #modal deja rempli (h2, p, table.res, #m_next) ; lines = texte de l'hote (invite en ligne) */
+    const g0 = G2.gen, tok = (G2.pzTok = (G2.pzTok || 0) + 1), box = m.querySelector(".box");
+    if (lines) box.innerHTML = `<h2></h2>${lines.slice(1, 14).map(() => "<p></p>").join("")}`;
+    if (lines) { box.querySelector("h2").textContent = lines[0] || ""; box.querySelectorAll("p").forEach((x, i) => x.textContent = lines[i + 1]); }
+    const nx = box.querySelector("#m_next"), fin = !!nx && /classement/i.test(nx.textContent);
+    m.classList.add("pzm");
+    box.classList.add("pz");
+    const top = document.createElement("div");
+    top.className = "pzcat";
+    top.innerHTML = `<img src="icon-192.png" alt="Le Chat"><div class="pzb"></div>`;
+    top.querySelector(".pzb").textContent = PZ_SAY[Math.floor(Math.random() * PZ_SAY.length)];
+    box.insertBefore(top, box.firstChild);
+    const cd = document.createElement("div");
+    cd.className = "pzcd";
+    cd.innerHTML = `<i class="pzo"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" class="pzt"/><circle cx="22" cy="22" r="19" class="pzr"/></svg><b>5</b></i><span id="pz_cd"></span>`;
+    const lab = cd.querySelector("span"), num = cd.querySelector("b");
+    if (nx) nx.addEventListener("click", () => { if (G2.pzTok === tok) G2.pzTok++; });
+    if (nx) { box.insertBefore(cd, nx); nx.textContent = fin ? "Voir le classement \u25B6" : "Continuer \u25B6"; nx.classList.add("pzgo"); }
+    else box.appendChild(cd);
+    let left = 5, h = null;
+    const say = () => { num.textContent = left; lab.textContent = fin ? `R\xE9sultats dans ${left} s` : `La partie reprend dans ${left} s`; };
+    say();
+    const step = Math.max(20, 1e3 * Math.min(1, G2.speed || 1)); /* les tests jouent en accelere */
+    cd.querySelector(".pzr").style.animationDuration = (5 * step + 300) + "ms";
+    const tick = () => {
+      if (G2.gen !== g0 || G2.pzTok !== tok) return;
+      if (!h && nx) h = nx.onclick;
+      const here = m.contains(cd) && m.classList.contains("on");
+      if (!here) {
+        /* la pause a ete remplacee (menu pause, Accueil) : on attend que la table soit de nouveau libre, puis on enchaine */
+        if (!h) return;
+        if ((G2.susp && G2.susp.gen === g0) || m.classList.contains("on")) { setTimeout(tick, 400); return; }
+        G2.pzTok++; h(); return;
+      }
+      if (left <= 0) { G2.pzTok++; if (nx) nx.click(); else modal2(""); return; }
+      left--; say();
+      setTimeout(tick, step);
+    };
+    setTimeout(() => { if (nx) h = nx.onclick; setTimeout(tick, step); }, 0);
   }, ask2 = function(html, bind) {
     return new Promise((res) => {
       panel2(html);
@@ -3274,8 +3337,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     if (!NET.activeId && G2.hands) { const hk = (G2.hands[0] || []).map(cs).join(",") + "|" + G2.mode; if (hk !== NET.handKey || !$("#hand .card")) { NET.handKey = hk; renderHand2(null); } }
     if (st.bn && st.bn.id !== NET.bnId) {
       NET.bnId = st.bn.id;
-      { const l1 = String(st.bn.txt || "").split("\n").map((x) => x.trim()).filter(Boolean)[0]; if (l1) toast2(l1.slice(0, 80)); } /* 21/12 : plus d'ecran entre deux donnes */
+      { const ls = String(st.bn.txt || "").split("\n").map((x) => x.trim()).filter(Boolean); if (st.bn.pz && ls.length && !($("#modal").classList.contains("on") && !$("#modal").classList.contains("pzm"))) { const m = $("#modal"); m.innerHTML = '<div class="box"></div>'; m.classList.add("on"); pause2(m, ls.map((x) => x.slice(0, 120))); } } /* 21/12 soir : l'invite voit aussi la pause des scores */
     }
+    if (st.pr && st.pr.id !== NET.lastPrId && $("#modal").classList.contains("pzm")) modal2(""); /* l'hote a repris : on ferme la pause */
     NET.lastPrId = st.pr ? st.pr.id : 0;
     if (st.end && st.end.id !== NET.endId) { NET.endId = st.end.id; guestEnd2(st.end); return; }
     handlePrompt(st.pr);
@@ -5616,8 +5680,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}</script>
-<script src="extra.js?v=2026.12.21b"></script>
-<script src="social.js?v=2026.12.21b"></script>
-<script src="payments.js?v=2026.12.21b"></script>
+<script src="extra.js?v=2026.12.21c"></script>
+<script src="social.js?v=2026.12.21c"></script>
+<script src="payments.js?v=2026.12.21c"></script>
 </body>
 </html>

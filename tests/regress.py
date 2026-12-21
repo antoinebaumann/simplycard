@@ -86,6 +86,13 @@ async def net_tests(b):
         H = await net_page(b, 'Hote', url); I = await net_page(b, 'Invite', url)
         await net_open(H, 'ZE55', True); await H.wait_for_timeout(4000); await net_open(I, 'ZE55', False); await I.wait_for_timeout(4000)
         await H.click('#m_start'); await H.wait_for_timeout(4000)
+        # 21/12 soir : l'invite voit aussi la pause des scores entre deux donnes (envoyee par l'hote)
+        await H.evaluate('(()=>{const N=window.SC_CORE.net();N.banner={id:++N.seq,pz:1,txt:"Contrat rempli\\nTotal\\t90 / 72"};N.tbl.emit("st",window.SC_snap())})()')
+        await I.wait_for_timeout(1500)
+        pz = await I.evaluate('(()=>{const b=document.querySelector("#modal.on .box.pz");return b?[b.querySelector("h2").textContent,!!b.querySelector(".pzcat img"),(document.querySelector("#pz_cd")||{}).textContent||""]:null})()')
+        check('en ligne : l\'invite voit la pause des scores avec le Chat et le compte a rebours', pz and pz[0] == 'Contrat rempli' and pz[1] and 'reprend dans' in pz[2], pz)
+        await I.wait_for_timeout(5500)
+        check('en ligne : la pause de l\'invite se ferme toute seule', not await I.evaluate('!!document.querySelector("#modal.on .box.pz")'))
         g0 = await I.evaluate('[window.SC_CORE.P.games||0, (window.SC_CORE.P.lg||{}).belote||0, window.SC_CORE.P.xp||0]')
         await H.evaluate('(()=>{const G=window.SC_CORE.G(),N=window.SC_CORE.net();G.scores=[1002,380];N.end={id:Date.now(),team:true,tg:1000};N.tbl.emit("st",window.SC_snap())})()')
         await I.wait_for_timeout(3500)
@@ -356,7 +363,7 @@ async def main():
         await pg.evaluate('(()=>{const G=window.SC_CORE.G();G.speed=0.03;G.autoPlay=true;if(G._autoWake){const w=G._autoWake;G._autoWake=null;w();}})()')
         for i in range(70):
             await pg.wait_for_timeout(1000)
-            if await pg.locator('#modal.on #m_next').count(): await pg.click('#modal.on #m_next')
+            await pg.evaluate('(()=>{const n=document.querySelector("#modal.on #m_next");if(n)n.click()})()')
             if await pg.locator('#m_again').count(): break
         r = await pg.evaluate('window.SC_CORE.G().scores')
         check('manille : partie complete jusqu\'a 101', max(r) >= 101 and not pg._errs, (r, pg._errs[:2]))
@@ -369,6 +376,21 @@ async def main():
         r = await pg.evaluate('''(()=>{const G=window.SC_CORE.G(),O={S:0,H:1,C:2,D:3};return G.t==null && G.hands.every(h=>h.length===8&&h.every((c,i)=>!i||O[h[i-1].s]<=O[c.s]))})()''')
         check('contree : les 4 mains rangees par couleur des la distribution', r, r)
         await pg.close()
+        # 16c bis. 21/12 soir (Antoine) : pause des scores entre deux donnes, avec le Chat et un compte a rebours de 5 s
+        pg = await page(b)
+        await pg.click('[data-m="belote"]'); await pg.click('#m_go'); await pg.wait_for_timeout(800)
+        await pg.evaluate('(()=>{const G=window.SC_CORE.G();G.speed=0.03;G.autoPlay=true;window.__iv=setInterval(()=>{const G=window.SC_CORE.G();if(G._autoWake){const w=G._autoWake;G._autoWake=null;w();}},300)})()')
+        pz = None
+        for i in range(90):
+            await pg.wait_for_timeout(500)
+            pz = await pg.evaluate('''(()=>{const b=document.querySelector("#modal.on .box.pz");if(!b)return null;return [!!b.querySelector(".pzcat img[src*=icon-192]"),b.querySelector(".pzb").textContent.length>5,!!b.querySelector("table.res"),document.querySelector("#pz_cd").textContent,!!b.querySelector("#m_next"),window.SC_CORE.G().scores.slice()]})()''')
+            if pz: break
+            await pg.evaluate('(()=>{const b=[...document.querySelectorAll("#panel button")].find(x=>/^(Passer|Je passe)$/.test(x.textContent.trim())&&x.offsetParent);if(b)b.click()})()')
+        check('21/12 soir : pause des scores entre deux donnes (Chat, tableau, « La partie reprend dans 5 s », bouton Continuer)', pz and pz[0] and pz[1] and pz[2] and 'reprend dans' in pz[3] and pz[4], pz)
+        try: await pg.wait_for_function('!document.querySelector("#modal.on .box.pz")', timeout=8000); ok = True
+        except Exception: ok = False
+        check('21/12 soir : la pause se ferme toute seule et la donne suivante demarre', ok and not pg._errs, pg._errs[:2])
+        await pg.evaluate('clearInterval(window.__iv)'); await pg.close()
         # 16d. retours d'Antoine du 14/12 soir
         pg = await page(b)
         r = await pg.evaluate("""(()=>{const J=window.SC_JOKES,seen=new Set();for(let i=0;i<J.length;i++)seen.add(window.EC_nextJoke());return [J.length,seen.size,J.some(j=>/Picon|Hopla|bredele|schmeckt/i.test(j))]})()""")
