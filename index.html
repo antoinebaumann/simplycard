@@ -330,6 +330,25 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
 .pzo{position:relative;width:44px;height:44px;flex:none;font-style:normal}
 .pzo b{position:absolute;top:0;left:0;right:0;bottom:0;display:grid;place-items:center;font-size:18px;color:#fff}
 #modal .box.pz .btn.pzgo{width:auto!important;min-width:60%;padding:9px 18px;border-radius:999px;background:linear-gradient(#1d4fd1,#123a9e) padding-box,linear-gradient(135deg,#9fd0ff,#2f6bff) border-box!important;color:#fff!important;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.4);box-shadow:0 6px 18px rgba(47,107,255,.35),inset 0 1px 0 rgba(255,255,255,.25)!important}
+/* 21/12 soir (maquette d'Antoine) : reglages en pilules sombres a liseré turquoise (choix = liseré or), cartes Donne du jour / Defi du chat en ligne, le vrai Chat a la place du chaton */
+.box.home .seg .btn,.box.home .tg .btn{background:linear-gradient(rgba(8,26,34,.62),rgba(8,26,34,.62)) padding-box,linear-gradient(135deg,#9ff3f0,#3fb7c4 55%,#8fe8e6) border-box!important;color:#f3f7f8!important;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.6);box-shadow:0 0 10px rgba(80,210,220,.22),inset 0 1px 0 rgba(255,255,255,.08)!important;transform:none}
+.box.home .seg .btn small{color:#d8e6ea;font-weight:600}
+.box.home .seg .btn.sel,.box.home .tg .btn.sel{background:linear-gradient(rgba(30,26,12,.62),rgba(30,26,12,.62)) padding-box,var(--goldgrad) border-box!important;color:#fff!important;box-shadow:0 0 0 1px rgba(243,210,122,.45),0 0 14px rgba(243,210,122,.45),inset 0 1px 0 rgba(255,255,255,.12)!important}
+.box.home .seg .btn.sel small{color:#f6dc8e}
+.lvcat{width:22px;height:22px;border-radius:50%;vertical-align:-5px;margin-left:4px;border:1.5px solid #e8c66a;object-fit:cover}
+.ecat{width:1.25em;height:1.25em;border-radius:50%;vertical-align:-.25em;border:1.5px solid #e8c66a;object-fit:cover;margin:0 2px}
+.box.home .ec-cat{display:grid!important;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;text-align:left;padding:10px 16px!important;min-height:0;background:linear-gradient(rgba(14,34,40,.74),rgba(14,34,40,.74)) padding-box,linear-gradient(135deg,rgba(220,240,240,.45),rgba(160,200,205,.18)) border-box!important;border:1.5px solid transparent!important;box-shadow:0 6px 18px rgba(0,0,0,.4)!important;border-radius:14px}
+.box.home .ec-cat .eci{grid-row:1/3;display:grid;place-items:center}
+.box.home .ec-cat b{color:#fff;font-size:16px}
+.box.home .ec-cat small{color:#f3c867!important;font-size:12.5px;opacity:1}
+.box.home .ec-cat.one{grid-template-rows:auto}.box.home .ec-cat.one .eci{grid-row:auto}
+.box.home .ec-cat.done{opacity:.9;background:linear-gradient(rgba(14,34,40,.6),rgba(14,34,40,.6)) padding-box,linear-gradient(135deg,rgba(220,240,240,.3),rgba(160,200,205,.12)) border-box!important}
+.box.home .ec-daily.live{box-shadow:0 0 0 1px rgba(243,210,122,.55),0 0 14px rgba(243,210,122,.35)!important}
+.eci img{width:40px;height:40px;border-radius:50%;border:2px solid #e8c66a;object-fit:cover;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.dk{position:relative;display:block;width:46px;height:40px}
+.dk span{position:absolute;bottom:0;left:12px;width:22px;height:31px;border-radius:4px;background:#fffaf0;color:#1b2333;font:700 16px/31px system-ui,sans-serif;text-align:center;border:1px solid rgba(0,0,0,.15);box-shadow:0 2px 5px rgba(0,0,0,.5);transform-origin:50% 100%}
+.dk span.r{color:#c4162a}
+.dk span:nth-child(1){transform:rotate(-20deg)}.dk span:nth-child(3){transform:rotate(20deg)}
 </style>
 </head>
 <body>
@@ -363,7 +382,7 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
   <div id="modal"></div>
 </div>
 <script>window.EC_DECORS=[["foret","For\u00eat enchant\u00e9e",1],["night","Nuit \u00e9toil\u00e9e",1],["noel","No\u00ebl (offert pour les f\u00eates)",Date.now()<Date.UTC(2027,0,7)?1:11],["couchant","Coucher de soleil",5],["plage","Plage de jour",6],["prairie","Prairie printani\u00e8re",7],["montagne","Montagnes et lac",8],["automne","Automne",10],["western","Western",12],["ville","Ville de nuit",13],["espace","Espace \u00e9toil\u00e9",14],["galaxie","La galaxie",15]];</script>
-<script>(function(){var V="2026.12.21c",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>(function(){var V="2026.12.21d",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -3432,7 +3451,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   <div class="hglass hset">
   <div class="row" id="npRow" style="align-items:center"></div>
   <div class="row tg" id="btRow" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Partie en</span><button class="btn" data-bt="501">501</button><button class="btn" data-bt="1000">1000</button></div>
-  <p style="margin:2px 0 4px;font-weight:600">Niveau de l'IA \u{1F916}</p><div class="row seg"><button class="btn" data-lv="0">Facile</button><button class="btn" data-lv="1">Moyen</button><button class="btn" data-lv="2">Expert</button><button class="btn" data-lv="4">Chat \u{1F63C}</button></div>
+  <p style="margin:2px 0 4px;font-weight:600">Niveau de l'IA \u{1F916}</p><div class="row seg"><button class="btn" data-lv="0">Facile</button><button class="btn" data-lv="1">Moyen</button><button class="btn" data-lv="2">Expert</button><button class="btn" data-lv="4">Chat<img class="lvcat" src="icon-192.png" alt=""></button></div>
   <p id="lvDesc" style="font-size:12px;margin:-2px 0 8px;opacity:.75"></p>
   ${level2().n >= 5 || UNLIMITED ? `<div class="row tg" id="alsRow" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Mode alsacien \u{1F968} <button type="button" id="m_alsI" class="finfo" aria-label="C\u2019est quoi ?">?</button></span><button class="btn" data-as="1">Oui</button><button class="btn" data-as="0">Non</button></div><p id="alsTip" class="ftip" style="display:none">Les ordis parlent alsacien : Hopla, Picon, bredele\u2026 \u{1F968} (d\xE9bloqu\xE9 au niveau 5)</p>` : ""}
   <div class="row tg" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Grand confort \u{1F453} <button type="button" id="m_gcI" class="finfo" aria-label="C\u2019est quoi ?">i</button></span><button class="btn" data-gc="1">Oui</button><button class="btn" data-gc="0">Non</button></div>
@@ -5680,8 +5699,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}</script>
-<script src="extra.js?v=2026.12.21c"></script>
-<script src="social.js?v=2026.12.21c"></script>
-<script src="payments.js?v=2026.12.21c"></script>
+<script src="extra.js?v=2026.12.21d"></script>
+<script src="social.js?v=2026.12.21d"></script>
+<script src="payments.js?v=2026.12.21d"></script>
 </body>
 </html>

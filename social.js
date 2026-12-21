@@ -70,12 +70,12 @@
   const catDone = () => { const P = C() && C().P; return !!P && P.catDay === today(); };
   function catUI() {
     const P = C().P;
-    if (lvl() < CAT_LVL) { pop(`<h2>Défi du chat 😼</h2><p>🔒 Le défi du jour s'ouvre au <b>niveau ${CAT_LVL}</b>.</p><p class="note">Gagne encore une ou deux parties : le chat t'attend !</p>`, [["OK"]]); return; }
-    if (catDone()) { pop(`<h2>Défi du chat 😼</h2><p>${P.catWin === today() ? "Tu as battu le chat aujourd'hui, bravo ! 🏆" : "Le chat a gagné aujourd'hui. Il t'attend demain pour la revanche !"}</p>`, [["OK"]]); return; }
+    if (lvl() < CAT_LVL) { pop(`<h2>Défi du chat <img class="ecat" src="icon-192.png" alt=""></h2><p>🔒 Le défi du jour s'ouvre au <b>niveau ${CAT_LVL}</b>.</p><p class="note">Gagne encore une ou deux parties : le chat t'attend !</p>`, [["OK"]]); return; }
+    if (catDone()) { pop(`<h2>Défi du chat <img class="ecat" src="icon-192.png" alt=""></h2><p>${P.catWin === today() ? "Tu as battu le chat aujourd'hui, bravo ! 🏆" : "Le chat a gagné aujourd'hui. Il t'attend demain pour la revanche !"}</p>`, [["OK"]]); return; }
     const M = document.getElementById("modal"); const ms = M && M.querySelector("[data-m].sel"); const mode = ms ? ms.dataset.m : "";
     if (!ms || mode === "blackjack" || mode === "solitaire") { toast(mode === "solitaire" ? "Au solitaire, le chat ne peut pas jouer contre toi : choisis un autre jeu 😼" : "Choisis d'abord un jeu, puis relève le défi 😼"); return; }
     const nm = ((ms.querySelector("span") || ms).textContent || "").trim();
-    pop(`<h2>Bats le chat ! 😼</h2><p>Une partie de <b>${esc(nm)}</b> contre <b>le Chat</b> en personne, assis à la table, au niveau maximal : il est plus fort que l'expert.</p><p class="big" style="font-size:20px">🏆 Victoire = +${CAT_LG} points dans ta ligue</p><p style="font-size:13px;opacity:.85">Plus l'XP de la partie. Une seule tentative par jour, la partie est offerte.</p>`,
+    pop(`<h2>Bats le chat ! <img class="ecat" src="icon-192.png" alt=""></h2><p>Une partie de <b>${esc(nm)}</b> contre <b>le Chat</b> en personne, assis à la table, au niveau maximal : il est plus fort que l'expert.</p><p class="big" style="font-size:20px">🏆 Victoire = +${CAT_LG} points dans ta ligue</p><p style="font-size:13px;opacity:.85">Plus l'XP de la partie. Une seule tentative par jour, la partie est offerte.</p>`,
       [["Relever le défi", () => { P.catDay = today(); C().save(); catIntro(() => { window.EC_catPending = true; const go = document.getElementById("m_go"); if (go) go.click(); }); }], ["Plus tard"]]);
   }
   /* petite scène d'intro : le chat aux lunettes sourit et lance « On verra bien » */
@@ -110,7 +110,7 @@
       } catch (e) {}
       C().save();
       setTimeout(() => pop(`<h2>Tu as battu le chat ! 🏆</h2>${lgTxt ? `<p class="big" style="font-size:20px">${esc(lgTxt)}</p>` : ""}<p>Le chat n'en revient pas. Reviens demain pour un nouveau défi !</p>`, [["Super !"]]), 5200);
-    } else setTimeout(() => pop(`<h2>Le chat a gagné 😼</h2><p>Il est coriace… Reviens demain pour ta revanche !</p>`, [["D'accord"]]), 5200);
+    } else setTimeout(() => pop(`<h2>Le chat a gagné <img class="ecat" src="icon-192.png" alt=""></h2><p>Il est coriace… Reviens demain pour ta revanche !</p>`, [["D'accord"]]), 5200);
   }
   window.EC_catEnd = catEnd;
 
@@ -343,8 +343,9 @@
   function dailyBtn() {
     const el = document.getElementById("ec_daily"); if (!el) return;
     const d = dailyInfo();
-    el.innerHTML = d.played ? `🃏 <b>Donne du jour : ${d.score} pts</b><small>Classement en direct · nouvelle donne à 19h</small>`
-      : `🃏 <b>Donne du jour : ${esc(d.name)}</b><small>Jouable jusqu'à 19h · les mêmes cartes pour tout le monde</small>`;
+    const DK = `<i class="eci"><span class="dk"><span>♠</span><span class="r">♥</span><span class="r">♦</span></span></i>`;
+    el.innerHTML = d.played ? `${DK}<b>Donne du jour : ${d.score} pts</b><small>Classement en direct · nouvelle à 19h</small>`
+      : `${DK}<b>Donne du jour : ${esc(d.name)}</b><small>Jouable jusqu'à 19h · mêmes cartes pour tous</small>`;
     el.classList.toggle("live", d.open && !d.played);
   }
   async function dailyTop(day) { try { return await rpc("daily_top", { p_day: day }); } catch (e) { return null; } }
@@ -390,7 +391,7 @@
   /* ---------------- VIP ---------------- */
   function vipUI(back) {
     const vip = window.EC_isVIP();
-    show(`<h2>⭐ EasyCards VIP</h2><div style="text-align:center"><span class="av vip" style="width:84px;height:84px;font-size:38px;display:inline-flex">🐱</span><div style="margin-top:6px"><span class="vb" style="font-size:14px;padding:3px 10px">VIP</span></div></div>
+    show(`<h2>⭐ EasyCards VIP</h2><div style="text-align:center"><span class="av vip" style="width:84px;height:84px;font-size:38px;display:inline-flex;overflow:hidden"><img src="icon-192.png" alt="" style="width:100%;height:100%;object-fit:cover"></span><div style="margin-top:6px"><span class="vb" style="font-size:14px;padding:3px 10px">VIP</span></div></div>
       <ul><li>🎁 <b>5 parties gratuites en ligne</b> par jour (au lieu de 3)</li><li>💬 Écrire aux joueurs même sans être amis (sauf à ceux qui l'ont refusé)</li><li>🪙 <b>+50 %</b> sur toutes tes récompenses (ex. 30 jetons au lieu de 20)</li><li>🎨 Tous les décors, sans attendre les niveaux</li><li>👑 Ton logo en or avec le badge VIP</li></ul>
       <p style="text-align:center;font-size:22px;font-weight:800;color:#ffe08a;margin:8px 0 0" id="vp_price">1,99 € / mois <span style="font-size:15px;opacity:.85">ou</span> 19,99 € / an</p><p class="note" style="text-align:center" id="vp_terms">Abonnement mensuel ou annuel à renouvellement automatique, résiliable à tout moment dans les réglages de ton store (Google Play ou App Store). Le paiement est débité sur ton compte du store à la confirmation de l'achat.</p>
       ${vip ? `<p style="text-align:center">✅ Ton VIP est actif. Merci !</p>` : `<button class="b m" id="vp_year">⭐ 1 an : 19,99 € <small style="display:block;font-size:12px;font-weight:600">soit 1,67 € par mois · 2 mois offerts</small></button><button class="b" id="vp_buy">1 mois : 1,99 €</button>`}
@@ -609,7 +610,7 @@
   /* ---------------- accueil : couronne + boutons ---------------- */
   function refreshHome() {
     const bd = document.getElementById("ec_unread"); if (bd) { bd.textContent = unread; bd.classList.toggle("on", unread > 0); }
-    const ct = document.getElementById("ec_cat"); if (ct) { const P = C().P; const lk = lvl() < CAT_LVL; ct.innerHTML = lk ? `😼 <b>Défi du jour : bats le chat</b><small>🔒 Débloqué au niveau ${CAT_LVL}</small>` : catDone() ? (P.catWin === today() ? "😼 Chat battu aujourd'hui 🏆" : "😼 Défi du chat : revanche demain") : `😼 <b>Défi du jour : bats le chat</b><small>Partie offerte · victoire = +${CAT_LG} points de ligue</small>`; ct.classList.toggle("done", lk || catDone()); }
+    const ct = document.getElementById("ec_cat"); if (ct) { const P = C().P; const lk = lvl() < CAT_LVL; const CI = `<i class="eci"><img src="icon-192.png" alt="Le Chat"></i>`; ct.innerHTML = lk ? `${CI}<b>Défi du jour : bats le chat</b><small>🔒 Débloqué au niveau ${CAT_LVL}</small>` : catDone() ? (P.catWin === today() ? `${CI}<b>Chat battu aujourd'hui 🏆</b>` : `${CI}<b>Défi du chat : <span style="font-weight:600;opacity:.85">revanche demain</span></b>`) : `${CI}<b>Défi du jour : bats le chat</b><small>Partie offerte · victoire = +${CAT_LG} points de ligue</small>`; ct.classList.toggle("done", lk || catDone()); ct.classList.toggle("one", !lk && catDone()); }
     const fr = document.getElementById("ec_freeL"); if (fr) { const n = window.EC_freeLeft("net"); fr.textContent = DEV() ? "♾️ Accès complet" : `♾️ Contre l'ordi : illimité${n ? ` · 🎁 ${n} partie${n > 1 ? "s" : ""} en ligne offerte${n > 1 ? "s" : ""}` : ""}`; }
     const lg = document.querySelector("header .logo"); if (lg) lg.classList.toggle("ecvip", window.EC_isVIP());
   }

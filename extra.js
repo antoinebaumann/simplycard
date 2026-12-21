@@ -1319,7 +1319,7 @@ ${spots}</svg>`;
   window.EC_lgHTML = (mode, name) => { const L = lgInfo(mode); return `<span class="${L.cls}" title="${L.name}">${String(name == null ? "" : name).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";")}</span>`; };
 
   /* ---------- bonus par niveau ---------- */
-  const PERKS = (() => { const p = [[2, "😼 Le défi du jour : affronter le Chat (XP + 4 points de ligue)"], [3, "📸 Mettre une photo de profil"], [5, "♞ Les échecs et le mode alsacien 🥨"], [5, "💬 Écrire librement dans le chat des tables"], [10, "🤖 Choisir le nom des joueurs ordinateur"]]; (window.EC_DECORS || []).forEach((d) => { if (d[2] > 1) p.push([d[2], "🎨 Nouveau décor : " + d[1]]); }); return p.sort((a, b) => a[0] - b[0]); })();
+  const PERKS = (() => { const p = [[2, "<img class=\"ecat\" src=\"icon-192.png\" alt=\"\"> Le défi du jour : affronter le Chat (XP + 4 points de ligue)"], [3, "📸 Mettre une photo de profil"], [5, "♞ Les échecs et le mode alsacien 🥨"], [5, "💬 Écrire librement dans le chat des tables"], [10, "🤖 Choisir le nom des joueurs ordinateur"]]; (window.EC_DECORS || []).forEach((d) => { if (d[2] > 1) p.push([d[2], "🎨 Nouveau décor : " + d[1]]); }); return p.sort((a, b) => a[0] - b[0]); })();
   window.SC_PERKS = PERKS;
   window.SC_perksHTML = function () {
     const core = C(); const L = core ? core.level() : { n: 1 }; if (core && core.dev && core.dev()) L.n = 99;
