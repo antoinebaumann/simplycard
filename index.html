@@ -389,7 +389,7 @@ body.comfort .recl{font-size:16px}
   <div id="modal"></div>
 </div>
 <script>window.EC_DECORS=[["foret","For\u00eat enchant\u00e9e",1],["night","Nuit \u00e9toil\u00e9e",1],["noel","No\u00ebl (offert pour les f\u00eates)",Date.now()<Date.UTC(2027,0,7)?1:11],["couchant","Coucher de soleil",5],["plage","Plage de jour",6],["prairie","Prairie printani\u00e8re",7],["montagne","Montagnes et lac",8],["automne","Automne",10],["western","Western",12],["ville","Ville de nuit",13],["espace","Espace \u00e9toil\u00e9",14],["galaxie","La galaxie",15]];</script>
-<script>(function(){var V="2026.12.22c",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>(function(){var V="2026.12.22d",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -739,31 +739,6 @@ const SRND = (() => {
   };
 })();
 const seedRng = (str) => { let h = 2166136261 >>> 0; for (const ch of String(str)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; let a = h || 1; return () => { a = a + 0x6D2B79F5 >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
-/* 22/12 BLAGUE D'UN SOIR (Antoine) : la main du joueur BLAGUE.nom est arrangee par le telephone qui distribue.
-   S'eteint toute seule le 23/12 a 6 h (Paris). Pour l'enlever : supprimer ce bloc et les appels blague2(...). */
-const BLAGUE = { on: true, nom: "domko", fin: Date.UTC(2026, 11, 23, 5) };
-function blague2(kind, rest = []) {
-  if (!BLAGUE.on || Date.now() > BLAGUE.fin || DEAL_SEED) return; /* jamais la Donne du jour (classement commun) */
-  const K = window.SC_CORE, H = K.G().hands, me = H.findIndex((_, p) => String((p === 0 ? K.P.name : K.humanAt(p)) || "").trim().toLowerCase() === BLAGUE.nom);
-  if (me < 0) return;
-  const M = H[me], piles = [...H.filter((_, p) => p !== me), rest];
-  const swap = (i, ok) => { /* echange ma carte i contre une carte voulue prise ailleurs */
-    const c = piles.flatMap((L) => L.map((x, j) => [L, j]).filter(([, j]) => ok(L[j])));
-    if (!c.length) return false;
-    const [L, j] = c[Math.floor(Math.random() * c.length)];
-    [M[i], L[j]] = [L[j], M[i]];
-    return true;
-  };
-  if (kind === "roi") {
-    const roi = (c) => c.s === "H" && c.r === "K";
-    if (!M.some(roi)) { const h = M.findIndex((c) => c.s === "H"); swap(h < 0 ? 0 : h, roi); }
-    for (let i = 0; i < M.length; i++) if (M[i].s === "H" && !roi(M[i])) swap(i, (c) => c.s !== "H");
-    return;
-  }
-  const as = (c) => c.r === "A" || kind === "tarot" && c.r === "1" && c.s !== "T", want = (c) => as(c) || kind === "reussite" && c.r === "7";
-  const max = kind === "reussite" ? 8 : 3;
-  for (let i = 0; i < M.length && M.filter(want).length < max; i++) if (!want(M[i]) && !swap(i, want)) break;
-}
 function newDeck(rng = SRND) {
   const d = [];
   for (const s of SUITS) for (const r of RANKS) d.push({ s, r });
@@ -3561,7 +3536,6 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     let known = []; /* cartes que tout le monde a vues partir chez quelqu'un (la retourne) */
     if (MN) {
       for (let k = 0; k < 4; k++) G2.hands[order(k)] = d.splice(0, 8);
-      blague2("as");
       const ret = G2.hands[dl][7];
       for (let q = 0; q < 4; q++) G2.hands[q] = mSort(G2.hands[q], null); /* 15/12 : toutes les mains rangees des la donne (les invites en ligne les voyaient en vrac) */
       renderHand2(null);
@@ -3575,7 +3549,6 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       known = [{ p: dl, c: ret }];
     } else if (G2.mode === "belote") {
       for (let k = 0; k < 4; k++) G2.hands[order(k)] = d.splice(0, 5);
-      blague2("as", d);
       const ret = d.shift();
       for (let q = 0; q < 4; q++) G2.hands[q] = sortHand(G2.hands[q], null); /* 15/12 : toutes les mains rangees des la donne */
       renderHand2(null);
@@ -3616,7 +3589,6 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       }
     } else {
       for (let k = 0; k < 4; k++) G2.hands[k] = d.splice(0, 8);
-      blague2("as");
       for (let q = 0; q < 4; q++) G2.hands[q] = sortHand(G2.hands[q], null); /* 15/12 : toutes les mains rangees des la donne */
       renderHand2(null);
       renderBacks2();
@@ -3838,9 +3810,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       const p = (dl + 1 + k) % N;
       G2.hands[p] = d.slice(k * n, k * n + n);
     }
-    const reste = d.slice(N * n);
-    blague2("as", reste);
-    const ret = reste.length ? reste[0] : null;
+    const ret = N * n < d.length ? d[N * n] : null;
     G2.wb = SE().map(() => null);
     G2.dp = SE().map(() => 0);
     G2.nTrick = 0;
@@ -4077,7 +4047,6 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const NC = d.length / N;
     const deck = d.reduce((m, c2) => m | 1 << "SHDC".indexOf(c2.s) * 8 + R32.indexOf(c2.r), 0);
     G2.hands = SE().map((k) => d.slice(k * NC, k * NC + NC));
-    blague2(G2.barbuLeft[0] === "reussite" ? "reussite" : "roi");
     const dl = G2.dealer;
     G2.taker = dl;
     for (let q = 0; q < N; q++) G2.hands[q] = sort52(G2.hands[q], null);
@@ -4196,7 +4165,6 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       const p = (dl + 1 + k) % N;
       G2.hands[p] = d.splice(0, NC);
     }
-    blague2("tarot", d);
     const chien = d.splice(0, CH);
     G2.hands = G2.hands.map(sortTarot);
     renderHand2(null);
@@ -4411,8 +4379,6 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const d = newDeckPres();
     const H = [[], [], [], []];
     d.forEach((c, i) => H[(G2.dealer + 1 + i) % 4].push(c));
-    G2.hands = H;
-    blague2("as");
     G2.hands = H.map(sortPres);
     renderHand2(null);
     renderBacks2();
@@ -5530,9 +5496,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}</script>
-<script src="cat.js?v=2026.12.22c"></script>
-<script src="extra.js?v=2026.12.22c"></script>
-<script src="social.js?v=2026.12.22c"></script>
-<script src="payments.js?v=2026.12.22c"></script>
+<script src="cat.js?v=2026.12.22d"></script>
+<script src="extra.js?v=2026.12.22d"></script>
+<script src="social.js?v=2026.12.22d"></script>
+<script src="payments.js?v=2026.12.22d"></script>
 </body>
 </html>
