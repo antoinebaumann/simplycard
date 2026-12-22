@@ -98,7 +98,7 @@ async def net_tests(b):
         await I.wait_for_timeout(3500)
         g1 = await I.evaluate('[window.SC_CORE.P.games||0, (window.SC_CORE.P.lg||{}).belote||0, window.SC_CORE.P.xp||0, !!document.querySelector("#m_gok"), document.querySelector("#modal").innerText.slice(0,40)]')
         rc = await I.evaluate('(JSON.parse(localStorage.getItem("ec_recs")||"{}")["belote:1000"])')
-        check('en ligne : records avec le nom de l\'invite et de l\'hote, pas des ordinateurs', rc and {rc['b']['n'], rc['w']['n']} <= {'Hote', 'Invite'} and rc['b']['s'] == 1002, rc)
+        check('en ligne : records avec le nom de l\'invite et de l\'hote, pas des ordinateurs', rc and rc['b']['n'] in ('Hote', 'Invite') and rc['b']['s'] == 1002, rc)
         check('en ligne : l\'invite voit la fin de partie et progresse (XP + ligue)', g1[0] == g0[0] + 1 and g1[1] > g0[1] and g1[2] > g0[2] and g1[3] and 'Victoire' in g1[4], (g0, g1))
         check('fin de partie en ligne sans erreur', not H._errs and not I._errs, (H._errs + I._errs)[:2])
         await H.context.close(); await I.context.close()
@@ -458,14 +458,14 @@ async def main():
         except Exception: ok = False
         check('21/12 soir : la pause se ferme toute seule et la donne suivante demarre', ok and not pg._errs, pg._errs[:2])
         await pg.evaluate('clearInterval(window.__iv)'); await pg.close()
-        # 16c ter. 22/12 (Antoine) : meilleur et pire score par jeu, avec le nom du joueur
+        # 16c ter. 22/12 (Antoine) : meilleur score (pas le pire) par jeu, avec le nom du joueur
         for mode in ['barbu', 'whist', 'tarot', 'president', 'cinqrois', 'belote', 'contree', 'manille']:
             pg = await page(b); await pg.click(f'[data-m="{mode}"]')
             if mode == 'barbu': await pg.click('[data-np="3"]')
             vide = await pg.inner_text('#recRow')
             await pg.click('#m_go'); await pg.wait_for_timeout(300)
             # vraie partie en accelere (jeu automatique) jusqu'au tableau final
-            await pg.evaluate('(()=>{const G=window.SC_CORE.G();G.speed=0.01;G.autoPlay=true;if(G.target>=500&&G.target<9000)G.target=1;window.__iv=setInterval(()=>{const G=window.SC_CORE.G();if(G._autoWake){const w=G._autoWake;G._autoWake=null;w();}const m=document.querySelector("#m_next");if(m)m.click();const b=[...document.querySelectorAll("#panel button")].find(x=>/^(Passer|Je passe)$/.test(x.textContent.trim())&&x.offsetParent);if(b)b.click();},60)})()')
+            await pg.evaluate('(()=>{const G=window.SC_CORE.G();G.speed=0.01;G.autoPlay=true;if(G.target>=500&&G.target<9000)G.target=1;window.__iv=setInterval(()=>{const G=window.SC_CORE.G();if(G._autoWake){const w=G._autoWake;G._autoWake=null;w();}const m=document.querySelector("#m_next");if(m)m.click();const b=[...document.querySelectorAll("#panel button")].find(x=>/^(Passer|Je passe)$/.test(x.textContent.trim())&&x.offsetParent);if(b)b.click();/* annonce au whist si je parle avant l activation du jeu auto */const v=document.querySelector("#panel .vals button:not([disabled])");if(G.mode==="whist"&&v&&v.offsetParent)v.click();},60)})()')
             try: await pg.wait_for_selector('#modal .recl:not(#recRow)', timeout=150000)
             except Exception: pass
             r = await pg.evaluate('(()=>{const G=window.SC_CORE.G(),e=document.querySelector("#modal .recl:not(#recRow)");return [e?e.innerText:null,["belote","contree","manille"].includes(G.mode)?G.scores[0]:G.bscores[0],JSON.parse(localStorage.getItem("ec_recs")||"{}")]})()')
@@ -475,13 +475,13 @@ async def main():
             await pg.evaluate('clearInterval(window.__iv)'); await pg.close()
         pg = await page(b)
         r = await pg.evaluate("""(()=>{const R=window.EC_rec;R.add('barbu:3',[{n:'Testeur',s:120},{n:'Ami<b>',s:-1720}]);const h=R.add('barbu:3',[{n:'Testeur',s:340}]);
-          R.add('cinqrois',[{n:'Testeur',s:90}]);R.add('cinqrois',[{n:'Testeur',s:12}]);const n=R.add('barbu:9',[{n:'x',s:1}]);const t=R.top('cinqrois');window.SC_CORE.home();return [h,t.b.s,t.w.s,n]})()""")
+          R.add('cinqrois',[{n:'Testeur',s:90}]);R.add('cinqrois',[{n:'Testeur',s:12}]);const n=R.add('barbu:9',[{n:'x',s:1}]);const t=R.top('cinqrois');window.SC_CORE.home();return [h,t.s,localStorage.getItem('ec_recs'),n]})()""")
         await pg.click('[data-m="barbu"]'); await pg.click('[data-np="3"]'); tx = await pg.inner_text('#recRow')
-        check('records : meilleur et pire avec le nom, sur l\'accueil', 'Testeur 340' in tx and 'Ami<b> −1720' in tx and 'Nouveau meilleur' in r[0], (tx, r))
-        check('records : au rami le plus petit score est le meilleur, jeu inconnu refuse', r[1] == 12 and r[2] == 90 and r[3] == '', r)
+        check('records : meilleur score avec le nom, jamais le pire, sur l\'accueil', 'Testeur 340' in tx and '1720' not in tx and 'ire' not in tx and '1720' not in r[2] and 'Nouveau meilleur' in r[0], (tx, r))
+        check('records : au rami le plus petit score est le meilleur, jeu inconnu refuse', r[1] == 12 and r[3] == '', r)
         await pg.click('[data-np="4"]'); check('records : barbu a 3 et a 4 separes', 'pas encore' in await pg.inner_text('#recRow'))
         await pg.click('#recRow'); await pg.wait_for_timeout(200)
-        tx = await pg.inner_text('#xon'); check('records : tableau de tous les jeux', 'Barbu à 3' in tx and 'Rami royal' in tx and '−1720' in tx, tx[:200])
+        tx = await pg.inner_text('#xon'); check('records : tableau de tous les jeux', 'Barbu à 3' in tx and 'Rami royal' in tx and '1720' not in tx, tx[:200])
         await pg.click('#on_x'); await pg.wait_for_timeout(200)
         check('records : fermer le tableau garde le jeu choisi', await pg.evaluate('document.querySelector("[data-m=barbu]").classList.contains("sel")&&!document.querySelector("#xon.on")'))
         check('records sans erreur', not pg._errs, pg._errs[:2]); await pg.close()

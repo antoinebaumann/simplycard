@@ -1611,9 +1611,9 @@ ${spots}</svg>`;
   window.EC_askReview = askReview;
 })();
 
-/* ===================== 22/12 (Antoine) : meilleur et pire score, jeu par jeu, avec le nom du joueur =====================
-   Local (ec_recs) : moi et les humains assis a ma table, jamais les ordinateurs, seulement les parties finies.
-   Serveur (record_all / record_submit, supabase/2026-12-22_records.sql) : facultatif, l'accueil garde les records locaux sans lui. */
+/* ===================== 22/12 (Antoine) : meilleur score, jeu par jeu (et par nombre de joueurs), avec le nom du joueur =====================
+   Garde sur le telephone (ec_recs) : moi et les humains assis a ma table, jamais les ordinateurs, seulement les parties finies.
+   Antoine ne veut PAS du pire score (ce serait mechant). */
 (function () {
   const KEY = "ec_recs", LOW = /^(cinqrois|huit|solitaire)/; /* jeux ou le plus petit score est le meilleur (solitaire : le temps) */
   const GN = { belote: "Belote", contree: "Contrée", manille: "Manille", whist: "Whist", barbu: "Barbu", tarot: "Tarot", president: "Président", cinqrois: "Rami royal", huit: "8 américain", solitaire: "Solitaire" };
@@ -1626,51 +1626,35 @@ ${spots}</svg>`;
   const fmt = (k, s) => k === "solitaire" ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")}` : String(s).replace("-", "−");
   const title = (k) => { const [m, v] = k.split(":"); return GN[m] + (v ? m === "belote" ? ` en ${v}` : ` à ${v}` : ""); };
   const key = (m, n, bt) => m === "belote" ? "belote:" + (bt === 501 ? 501 : 1000) : ["whist", "barbu", "tarot"].includes(m) ? m + ":" + n : GN[m] ? m : null;
-  let srv = LS("ec_recs_srv") || {}, srvAt = 0;
 
   /* rows = [{ n: nom, s: score }] ; la premiere ligne, c'est moi. Renvoie la ligne a afficher en fin de partie. */
   function add(k, rows) {
     if (!k || !ALL.includes(k)) return "";
-    const R = LS(KEY) || {}, r = R[k] || {}, had = !!r.b; let nb = null, nw = null;
+    const R = LS(KEY) || {}, r = R[k] || {}, had = !!r.b; let nb = false;
     rows.forEach((x) => {
       const s = Math.round(+x.s); if (!isFinite(s)) return;
       const o = { n: String(x.n || "Toi").slice(0, 20), s };
-      if (!r.b || better(k, s, r.b.s)) nb = r.b = o;
-      if (!r.w || better(k, r.w.s, s)) nw = r.w = o;
+      if (!r.b || better(k, s, r.b.s)) { nb = true; r.b = o; }
     });
     R[k] = r; LS(KEY, R);
-    if (rows[0]) push(k, Math.round(+rows[0].s));
     if (!r.b) return "";
-    const head = had && nb ? `<b>Nouveau meilleur score ! 🎉</b><br>` : had && nw ? `<b>Nouveau pire score… 🙈</b><br>` : "";
+    const head = had && nb ? `<b>Nouveau meilleur score ! 🎉</b><br>` : "";
     return `<p class="recl">${head}${line(k)}</p>`;
   }
-  async function push(k, s) {
-    try { const o = window.EC_ON; if (!o || !isFinite(s)) return; await o.sync(false); await o.rpc("record_submit", { p_game: k, p_score: s }); srvAt = 0; } catch (e) {}
-  }
-  async function pull() {
-    if (Date.now() - srvAt < 6e5 || !window.EC_ON) return; srvAt = Date.now();
-    try { const j = await window.EC_ON.rpc("record_all", {}); if (j && typeof j === "object") { srv = j; LS("ec_recs_srv", j); paint(true); } } catch (e) {}
-  }
-  function top(k) {
-    const r = (LS(KEY) || {})[k] || {}, v = srv[k] || {}; let b = r.b, w = r.w;
-    if (v.b && (!b || better(k, v.b.s, b.s))) b = v.b;
-    if (v.w && (!w || better(k, w.s, v.w.s))) w = v.w;
-    return { b, w: w && b && w.s !== b.s ? w : null };
-  }
+  const top = (k) => ((LS(KEY) || {})[k] || {}).b || null;
   function line(k) {
-    const t = top(k); if (!t.b) return "";
-    return `<span>🏆 Meilleur : ${nmOf(t.b.n)} <b>${fmt(k, t.b.s)}</b></span>${t.w ? ` <span>🙈 Pire : ${nmOf(t.w.n)} <b>${fmt(k, t.w.s)}</b></span>` : ""}`;
+    const t = top(k); return t ? `<span>🏆 Meilleur score : ${nmOf(t.n)} <b>${fmt(k, t.s)}</b></span>` : "";
   }
-  function paint(noPull) {
+  function paint() {
     const el = document.getElementById("recRow"); if (!el) return;
     const d = el.dataset, k = d.m ? key(d.m, +d.n, +d.bt) : null; el.style.display = k ? "" : "none"; if (!k) return;
     el.innerHTML = line(k) || `<span>🏆 ${esc(title(k))} : pas encore de record, à toi de jouer !</span>`;
-    el.onclick = ui; if (!noPull) pull();
+    el.onclick = ui;
   }
   function ui() {
     if (!window.EC_ON) return;
-    const rows = ALL.map((k) => { const t = top(k); return t.b ? `<tr><td>${title(k)}</td><td>${nmOf(t.b.n)}<br><b>${fmt(k, t.b.s)}</b></td><td>${t.w ? `${nmOf(t.w.n)}<br><b>${fmt(k, t.w.s)}</b>` : "–"}</td></tr>` : ""; }).join("");
-    window.EC_ON.show(`<h2>🏆 Meilleurs et pires scores</h2>${rows ? `<table id="recT"><tr><td></td><td>🏆 Meilleur</td><td>🙈 Pire</td></tr>${rows}</table>` : `<p>Pas encore de record : termine une partie et ton score s'affichera ici.</p>`}<p class="note">Seules les parties terminées comptent, et jamais les scores des ordinateurs. Au rami royal et au 8 américain, le plus petit score est le meilleur ; au solitaire, c'est le temps.</p>`);
+    const rows = ALL.map((k) => { const t = top(k); return t ? `<tr><td>${title(k)}</td><td>${nmOf(t.n)}</td><td style="text-align:right"><b>${fmt(k, t.s)}</b></td></tr>` : ""; }).join("");
+    window.EC_ON.show(`<h2>🏆 Meilleurs scores</h2>${rows ? `<table id="recT">${rows}</table>` : `<p>Pas encore de record : termine une partie et ton score s'affichera ici.</p>`}<p class="note">Seules les parties terminées comptent, et jamais les scores des ordinateurs. Au rami royal et au 8 américain, le plus petit score est le meilleur ; au solitaire, c'est le temps.</p>`);
     const x = window.EC_ON.ov().querySelector("#on_x"); if (x) x.onclick = () => window.EC_ON.close(); /* garde le jeu choisi et la partie en pause */
   }
   window.EC_rec = { key, add, paint, ui, top, myName };

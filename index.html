@@ -3082,7 +3082,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     if (st.end && st.end.id !== NET.endId) { NET.endId = st.end.id; guestEnd2(st.end); return; }
     handlePrompt(st.pr);
   }, recEnd2 = function(team, tg) {
-    /* 22/12 (Antoine) : meilleur et pire score du jeu, moi et les humains de la table (pas les ordinateurs, pas les tournois raccourcis) */
+    /* 22/12 (Antoine) : meilleur score du jeu, moi et les humains de la table (pas les ordinateurs, pas les tournois raccourcis) */
     try {
       if (!window.EC_rec || NET.tour) return "";
       const sc = (k) => team ? G2.scores[k % 2] : G2.bscores[k], rows = [{ n: P.name, s: sc(0) }];
