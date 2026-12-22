@@ -2104,6 +2104,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     $("#app").style.setProperty("--handH", hh + "px");
     h.classList.toggle("play", !!playable);
     const blind = G2.mode === "whist" && G2.x && G2.x.blind && !cardsArg;
+    const myD = h.querySelector("#mePl #dchip"); /* 22/12 : garde le bouton donneur quand ma main est redessinee (il clignotait) */
     h.innerHTML = cards.map((c, i) => {
       const row = two && i < perRow ? 0 : 1;
       const idx = two ? row === 0 ? i : i - perRow : i;
@@ -2125,6 +2126,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       const me = document.createElement("div"); me.id = "mePl";
       const nm = P.name || "Moi";
       me.innerHTML = (P.avatar ? `<img src="${esc2(P.avatar)}" alt="">` : `<span class="mav">${esc2(nm.slice(0, 1).toUpperCase())}</span>`) + (window.EC_lgHTML ? window.EC_lgHTML(G2.mode, nm) : `<span class="lgn">${esc2(nm)}</span>`);
+      if (myD) me.appendChild(myD);
       h.appendChild(me);
     }
     /* 21/12 (Antoine) : plus de bouton « Jeu auto » (G2.autoPlay reste utilisable par les tests) */
