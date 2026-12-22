@@ -283,6 +283,10 @@ body.comfort #dealPts{width:106px;font-size:15px}body.comfort #dealPts b{font-si
 .box.home .hset p{font-size:13px}
 .box.home .hset .row{gap:5px;margin-bottom:6px}
 .box.home .hset .row:last-child{margin-bottom:0}
+.recl{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;font-size:13.5px;line-height:1.45;text-align:center}
+.recl>b{flex:1 0 100%}.recl>br{display:none}.recl span b{color:#f3c867;white-space:nowrap}
+#recRow{cursor:pointer;margin:2px 0 8px;padding:6px 8px;border-radius:12px;background:rgba(0,0,0,.24)}
+body.comfort .recl{font-size:16px}
 .box.home .hset .seg .btn,.box.home .hset .tg .btn{min-height:32px;padding:4px 8px;font-size:13px;border-radius:999px!important}
 .box.home .hset .tg .btn{flex:0 0 auto;min-width:52px}
 .box.home .hplay{display:flex;align-items:center;justify-content:center;gap:14px;min-height:58px;font-size:26px;border-radius:18px!important;margin-top:2px;letter-spacing:.08em}
@@ -385,7 +389,7 @@ body.comfort #dealPts{width:106px;font-size:15px}body.comfort #dealPts b{font-si
   <div id="modal"></div>
 </div>
 <script>window.EC_DECORS=[["foret","For\u00eat enchant\u00e9e",1],["night","Nuit \u00e9toil\u00e9e",1],["noel","No\u00ebl (offert pour les f\u00eates)",Date.now()<Date.UTC(2027,0,7)?1:11],["couchant","Coucher de soleil",5],["plage","Plage de jour",6],["prairie","Prairie printani\u00e8re",7],["montagne","Montagnes et lac",8],["automne","Automne",10],["western","Western",12],["ville","Ville de nuit",13],["espace","Espace \u00e9toil\u00e9",14],["galaxie","La galaxie",15]];</script>
-<script>(function(){var V="2026.12.21e",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>(function(){var V="2026.12.22a",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -3077,6 +3081,14 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     NET.lastPrId = st.pr ? st.pr.id : 0;
     if (st.end && st.end.id !== NET.endId) { NET.endId = st.end.id; guestEnd2(st.end); return; }
     handlePrompt(st.pr);
+  }, recEnd2 = function(team, tg) {
+    /* 22/12 (Antoine) : meilleur et pire score du jeu, moi et les humains de la table (pas les ordinateurs, pas les tournois raccourcis) */
+    try {
+      if (!window.EC_rec || NET.tour) return "";
+      const sc = (k) => team ? G2.scores[k % 2] : G2.bscores[k], rows = [{ n: P.name, s: sc(0) }];
+      for (let k = 1; k < G2.n; k++) { const h = window.SC_CORE.humanAt(k); if (h) rows.push({ n: h, s: sc(k) }); }
+      return window.EC_rec.add(window.EC_rec.key(G2.mode, G2.n, tg), rows);
+    } catch (e) { return ""; }
   }, guestEnd2 = function(e) {
     /* invité : fin de partie vue chez lui aussi (XP, jetons, ligue, courbe de progression) */
     let win, team = !!e.team, txt;
@@ -3093,6 +3105,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     }
     panel2("");
     $("#hand").onclick = null;
+    txt += recEnd2(team, e.tg);
     const RW = window.SC_END ? window.SC_END(win, team) : { xp: 0, tok: 0 };
     modal2(`<h2>${win ? "Victoire ! \u{1F3C6}" : "Partie termin\xE9e"}</h2>${txt}<p>${RW.xp >= 0 ? "+" : ""}${RW.xp} XP${RW.tok ? ` \xB7 +${RW.tok} jetons \u{1FA99}` : ""}</p><p style="font-size:13px;opacity:.8">L'h\xF4te peut relancer une partie.</p><button class="btn main" id="m_gok" style="width:100%">OK</button>`);
     $("#m_gok").onclick = () => modal2("");
@@ -3166,6 +3179,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   <div class="hglass hset">
   <div class="row" id="npRow" style="align-items:center"></div>
   <div class="row tg" id="btRow" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Partie en</span><button class="btn" data-bt="501">501</button><button class="btn" data-bt="1000">1000</button></div>
+  <div id="recRow" class="recl" role="button" tabindex="0" style="display:none"></div>
   <p style="margin:2px 0 4px;font-weight:600">Niveau de l'IA \u{1F916}</p><div class="row seg"><button class="btn" data-lv="0">Facile</button><button class="btn" data-lv="1">Moyen</button><button class="btn" data-lv="2">Expert</button><button class="btn" data-lv="4">Chat<img class="lvcat" src="icon-192.png" alt=""></button></div>
   <p id="lvDesc" style="font-size:12px;margin:-2px 0 8px;opacity:.75"></p>
   ${level2().n >= 5 || UNLIMITED ? `<div class="row tg" id="alsRow" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Mode alsacien \u{1F968} <button type="button" id="m_alsI" class="finfo" aria-label="C\u2019est quoi ?">?</button></span><button class="btn" data-as="1">Oui</button><button class="btn" data-as="0">Non</button></div><p id="alsTip" class="ftip" style="display:none">Les ordis parlent alsacien : Hopla, Picon, bredele\u2026 \u{1F968} (d\xE9bloqu\xE9 au niveau 5)</p>` : ""}
@@ -3196,6 +3210,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       $("#npRow").innerHTML = o ? `<span style="flex:1 1 auto;font-weight:600">Joueurs</span>${o.map((v) => `<button class="btn ${v === cur ? "sel" : ""}" data-np="${v}" style="flex:0 0 64px">${v}</button>`).join("")}` : "";
       $("#npRow").style.display = o ? "" : "none";
       $("#btRow").style.display = sel.mode === "belote" ? "" : "none";
+      Object.assign($("#recRow").dataset, { m: sel.mode, n: cur, bt: sel.bt });
+      if (window.EC_rec) window.EC_rec.paint();
       B.querySelectorAll("[data-bt]").forEach((b) => b.classList.toggle("sel", +b.dataset.bt === sel.bt));
       $("#npRow").querySelectorAll("[data-np]").forEach((b) => b.onclick = () => {
         sel.np[sel.mode] = +b.dataset.np;
@@ -4713,7 +4729,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       if (NET.role === "host") { NET.end = { id: Date.now(), team: false, low: lowW }; netPush2(true); }
       const RW2 = window.SC_END ? window.SC_END(win2, false) : { xp: 0, tok: 0 };
       const L2 = level2();
-      modal2(`<h2>${win2 ? "Victoire ! \u{1F3C6}" : "Partie termin\xE9e"}</h2><table class="res">${rk.map((k, i) => `<tr><td>${["\u{1F947}", "\u{1F948}", "\u{1F949}", "4e", "5e"][i]} ${esc2(NAMES[k])}</td><td>${G2.bscores[k]}</td></tr>`).join("")}</table><p>${RW2.xp >= 0 ? "+" : ""}${RW2.xp} XP${RW2.tok ? ` \xB7 +${RW2.tok} jetons \u{1FA99}` : ""}${L2.i > before2 ? ` \xB7 Nouveau niveau : <b>${L2.name}</b> !` : ""}</p><button class="btn main" id="m_again" style="width:100%">Retour au menu</button>`);
+      modal2(`<h2>${win2 ? "Victoire ! \u{1F3C6}" : "Partie termin\xE9e"}</h2><table class="res">${rk.map((k, i) => `<tr><td>${["\u{1F947}", "\u{1F948}", "\u{1F949}", "4e", "5e"][i]} ${esc2(NAMES[k])}</td><td>${G2.bscores[k]}</td></tr>`).join("")}</table>${recEnd2(false)}<p>${RW2.xp >= 0 ? "+" : ""}${RW2.xp} XP${RW2.tok ? ` \xB7 +${RW2.tok} jetons \u{1FA99}` : ""}${L2.i > before2 ? ` \xB7 Nouveau niveau : <b>${L2.name}</b> !` : ""}</p><button class="btn main" id="m_again" style="width:100%">Retour au menu</button>`);
     autoMenu2();
       $("#m_again").onclick = () => NET.role === "host" ? hostLobby2() : home2();
       return;
@@ -4734,7 +4750,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const RW = window.SC_END ? window.SC_END(win, true) : { xp: 0, tok: 0 };
     const L = level2();
     als2("end", null, 0.9);
-    modal2(`<h2>${win ? "Victoire ! \u{1F3C6}" : "D\xE9faite\u2026"}</h2><p>${win ? "Camille et toi remportez la partie" : "Sarah et Lucas remportent la partie"} ${G2.scores[0]} \xE0 ${G2.scores[1]}.</p><p>${RW.xp >= 0 ? "+" : ""}${RW.xp} XP${RW.tok ? ` \xB7 +${RW.tok} jetons \u{1FA99}` : ""}${L.i > before ? ` \xB7 Nouveau niveau : <b>${L.name}</b> !` : ""}</p><button class="btn main" id="m_again" style="width:100%">Retour au menu</button>`);
+    modal2(`<h2>${win ? "Victoire ! \u{1F3C6}" : "D\xE9faite\u2026"}</h2><p>${win ? "Camille et toi remportez la partie" : "Sarah et Lucas remportent la partie"} ${G2.scores[0]} \xE0 ${G2.scores[1]}.</p>${recEnd2(true, G2.target)}<p>${RW.xp >= 0 ? "+" : ""}${RW.xp} XP${RW.tok ? ` \xB7 +${RW.tok} jetons \u{1FA99}` : ""}${L.i > before ? ` \xB7 Nouveau niveau : <b>${L.name}</b> !` : ""}</p><button class="btn main" id="m_again" style="width:100%">Retour au menu</button>`);
     autoMenu2();
     $("#m_again").onclick = () => NET.role === "host" ? hostLobby2() : home2();
   }
@@ -5468,9 +5484,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}</script>
-<script src="cat.js?v=2026.12.21e"></script>
-<script src="extra.js?v=2026.12.21e"></script>
-<script src="social.js?v=2026.12.21e"></script>
-<script src="payments.js?v=2026.12.21e"></script>
+<script src="cat.js?v=2026.12.22a"></script>
+<script src="extra.js?v=2026.12.22a"></script>
+<script src="social.js?v=2026.12.22a"></script>
+<script src="payments.js?v=2026.12.22a"></script>
 </body>
 </html>
