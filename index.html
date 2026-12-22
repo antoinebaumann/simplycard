@@ -389,7 +389,7 @@ body.comfort .recl{font-size:16px}
   <div id="modal"></div>
 </div>
 <script>window.EC_DECORS=[["foret","For\u00eat enchant\u00e9e",1],["night","Nuit \u00e9toil\u00e9e",1],["noel","No\u00ebl (offert pour les f\u00eates)",Date.now()<Date.UTC(2027,0,7)?1:11],["couchant","Coucher de soleil",5],["plage","Plage de jour",6],["prairie","Prairie printani\u00e8re",7],["montagne","Montagnes et lac",8],["automne","Automne",10],["western","Western",12],["ville","Ville de nuit",13],["espace","Espace \u00e9toil\u00e9",14],["galaxie","La galaxie",15]];</script>
-<script>(function(){var V="2026.12.22a",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>(function(){var V="2026.12.22b",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -1090,6 +1090,16 @@ const BARBU_C = [
   { id: "dernier", n: "Dernier pli", d: "\u2212200 pour le dernier pli" },
   { id: "tout", n: "Tout compte", d: "Toutes les p\xE9nalit\xE9s \xE0 la fois" }
 ];
+/* 22/12 (Antoine) : 10 contrats par partie. Les 6 contrats a penalites sont tires au sort a chaque partie,
+   la Reussite puis le Tout compte tombent toujours au milieu (4e et 5e) et a la fin (9e et 10e). */
+function barbuOrder() {
+  const L = BARBU_C.map((c) => c.id).filter((x) => x !== "reussite" && x !== "tout");
+  for (let i = L.length - 1; i > 0; i--) {
+    const j = Math.floor(SRND() * (i + 1));
+    [L[i], L[j]] = [L[j], L[i]];
+  }
+  return [...L.slice(0, 3), "reussite", "tout", ...L.slice(3), "reussite", "tout"];
+}
 const noHeartLead = (c) => c === "coeurs" || c === "barbu" || c === "tout";
 function legal52(hand, trick, contract, t) {
   if (!trick.length) return hand.slice();
@@ -1979,7 +1989,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       return;
     }
     if (G2.t == null) {
-      el.innerHTML = `<span class="chip">${MODES[G2.mode].n} \xB7 ${G2.mode === "barbu" ? "8 contrats" : G2.mode === "whist" ? (G2.wr ? G2.wr.length : 17) + " donnes" : G2.mode === "tarot" ? "5 donnes" : "partie en " + G2.target}</span>`;
+      el.innerHTML = `<span class="chip">${MODES[G2.mode].n} \xB7 ${G2.mode === "barbu" ? "10 contrats" : G2.mode === "whist" ? (G2.wr ? G2.wr.length : 17) + " donnes" : G2.mode === "tarot" ? "5 donnes" : "partie en " + G2.target}</span>`;
       return;
     }
     if (G2.mode === "whist") {
@@ -3373,7 +3383,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     contree: { n: "Contr\xE9e", d: "Ench\xE8res et contre \xB7 1000 pts" },
     manille: { n: "Manille", d: "2 contre 2 \xB7 le 10 est ma\xEEtre \xB7 101 pts" },
     whist: { n: "Whist", d: "3 ou 4 joueurs \xB7 annonce tes plis" },
-    barbu: { n: "Barbu", d: "3 ou 4 joueurs \xB7 8 contrats" },
+    barbu: { n: "Barbu", d: "3 ou 4 joueurs \xB7 10 contrats" },
     tarot: { n: "Tarot", d: "3 \xE0 5 joueurs \xB7 5 donnes" },
     president: { n: "Pr\xE9sident", d: "2 jokers \xB7 squeeze \xB7 en 100 points" },
     cinqrois: { n: "Rami Royal", d: "Rami \xE0 5 couleurs \xB7 11 manches" },
@@ -4043,7 +4053,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     setTurn2(dl);
     const ch = G2.barbuLeft[0], t = null;
     await sleep(700);
-    G2.barbuLeft = G2.barbuLeft.filter((x) => x !== ch);
+    G2.barbuLeft = G2.barbuLeft.slice(1); /* seulement celui-ci : la Reussite et le Tout compte reviennent en fin de partie */
     G2.bc = ch;
     G2.t = t;
     say2(dl, BARBU_C.find((c2) => c2.id === ch).n + (t ? " " + SYM[t] : ""), 1800);
@@ -4660,7 +4670,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const DLY = G2.daily;
     if (DLY) { DEAL_SEED = seedRng(DLY.seed); G2.dealer = G2.n - 1; }
     G2.bscores = SE().map(() => 0);
-    G2.barbuLeft = BARBU_C.map((c) => c.id);
+    G2.barbuLeft = barbuOrder();
     renderScores2();
     if (DLY) {
       /* 14/12 soir (Antoine) : la Donne du jour = une petite partie de 4 donnes, les memes pour tout le monde (meme graine), contre l'ordinateur expert */
@@ -5484,9 +5494,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}</script>
-<script src="cat.js?v=2026.12.22a"></script>
-<script src="extra.js?v=2026.12.22a"></script>
-<script src="social.js?v=2026.12.22a"></script>
-<script src="payments.js?v=2026.12.22a"></script>
+<script src="cat.js?v=2026.12.22b"></script>
+<script src="extra.js?v=2026.12.22b"></script>
+<script src="social.js?v=2026.12.22b"></script>
+<script src="payments.js?v=2026.12.22b"></script>
 </body>
 </html>

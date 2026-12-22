@@ -485,6 +485,18 @@ async def main():
         await pg.click('#on_x'); await pg.wait_for_timeout(200)
         check('records : fermer le tableau garde le jeu choisi', await pg.evaluate('document.querySelector("[data-m=barbu]").classList.contains("sel")&&!document.querySelector("#xon.on")'))
         check('records sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
+        # 16c quater. 22/12 (Antoine) : barbu en 10 contrats, ordre au hasard, Reussite + Tout compte au milieu et a la fin
+        ordres = []
+        for np in ['3', '4', '3']:
+            pg = await page(b); await pg.click('[data-m="barbu"]'); await pg.click(f'[data-np="{np}"]'); await pg.click('#m_go'); await pg.wait_for_timeout(300)
+            await pg.evaluate('(()=>{const G=window.SC_CORE.G();G.speed=0.01;G.autoPlay=true;window.__bc=[];let last=-1;window.__iv=setInterval(()=>{const G=window.SC_CORE.G();if(G.bc&&G.barbuLeft&&G.barbuLeft.length!==last){last=G.barbuLeft.length;window.__bc.push(G.bc);}if(G._autoWake){const w=G._autoWake;G._autoWake=null;w();}const m=document.querySelector("#m_next");if(m)m.click();},10)})()')
+            try: await pg.wait_for_selector('#modal .recl:not(#recRow)', timeout=150000)
+            except Exception: pass
+            o = await pg.evaluate('window.__bc'); ordres.append(o)
+            check(f'22/12 : barbu a {np}, 10 contrats, Reussite et Tout compte au milieu et a la fin', len(o) == 10 and o[3:5] == ['reussite', 'tout'] and o[8:] == ['reussite', 'tout'] and sorted(o[:3] + o[5:8]) == sorted(['plis', 'coeurs', 'dames', 'rois', 'barbu', 'dernier']) and not pg._errs, (o, pg._errs[:2]))
+            await pg.evaluate('clearInterval(window.__iv)'); await pg.close()
+        pg = await page(b); r = await pg.evaluate('[...new Set(Array.from({length:60},()=>barbuOrder().join()))].length')
+        check('22/12 : ordre des contrats du barbu different d\'une partie a l\'autre', r > 30, (r, ordres)); await pg.close()
         # 16d. retours d'Antoine du 14/12 soir
         pg = await page(b)
         r = await pg.evaluate("""(()=>{const J=window.SC_JOKES,seen=new Set();for(let i=0;i<J.length;i++)seen.add(window.EC_nextJoke());return [J.length,seen.size,J.some(j=>/Picon|Hopla|bredele|schmeckt/i.test(j))]})()""")
