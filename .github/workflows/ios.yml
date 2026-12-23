@@ -1,14 +1,34 @@
 name: iPhone vers TestFlight
+# 23/12 : GitHub manque souvent de Mac libres. On en demande quatre sortes a la fois :
+# le premier qui demarre reserve la construction (artefact « reservation », nom unique), les autres s'arretent.
 on: workflow_dispatch
 jobs:
   ios:
-    runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15-intel, macos-26-intel, macos-26, macos-15]
+    runs-on: ${{ matrix.mac }}
+    continue-on-error: true
     steps:
+      - name: Preparer la reservation
+        run: echo "${{ matrix.mac }}" > "$RUNNER_TEMP/reservation.txt"
+      - name: Reserver la construction
+        id: reserve
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: reservation-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/reservation.txt
+          retention-days: 1
       - uses: actions/checkout@v4
+        if: steps.reserve.outcome == 'success'
       - uses: actions/setup-node@v4
+        if: steps.reserve.outcome == 'success'
         with:
           node-version: 24
       - name: Construire et envoyer
+        if: steps.reserve.outcome == 'success'
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -16,3 +36,19 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           BUILD_NUMBER: ${{ github.run_number }}
         run: bash ios-build.sh
+      - name: Noter la reussite
+        if: steps.reserve.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: envoye-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/reservation.txt
+          retention-days: 1
+  bilan:
+    needs: ios
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Un Mac a-t-il construit et envoye la version ?
+        uses: actions/download-artifact@v4
+        with:
+          name: envoye-${{ github.run_attempt }}

@@ -2,7 +2,10 @@
 # Construit EasyCards pour iPhone et l'envoie sur TestFlight (lancé par GitHub Actions sur un Mac)
 set -euo pipefail
 ROOT="$(pwd)"
-XC=$(ls -d /Applications/Xcode*.app | sort -V | tail -1); sudo xcode-select -s "$XC"; xcodebuild -version
+# Xcode 26 (comme les versions deja validees) s'il est la, sinon le plus recent ; jamais une beta (refusee par Apple)
+XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi beta | sort -V | tail -1 || true)
+[ -n "$XC" ] || XC=$(ls -d /Applications/Xcode*.app | grep -vi beta | sort -V | tail -1)
+sudo xcode-select -s "$XC"; xcodebuild -version
 sudo xcodebuild -runFirstLaunch || true
 xcodebuild -showsdks || true
 xcrun simctl list runtimes | grep -i ios || xcodebuild -downloadPlatform iOS || true
