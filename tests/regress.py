@@ -224,12 +224,16 @@ async def lot2712(b):
     check('27/12 : barbu, la donne s\'arrete quand il n\'y a plus rien a prendre', bool(r[0]) and not r[1], r)
     # la pause arrete vraiment la partie
     await pg.click('[data-m="belote"]'); await pg.click('#m_go'); await pg.wait_for_timeout(1500)
-    await pg.evaluate('(()=>{const G=SC_CORE.G();G.speed=.05;G.autoPlay=true;const e=document.querySelector("#xsoc");e.classList.add("on")})()'); await pg.wait_for_timeout(700)
+    # je prends / passe tout seul, puis pause au milieu des plis
+    await pg.evaluate("""(()=>{const G=SC_CORE.G();G.speed=.2;G.autoPlay=true;window.__iv=setInterval(()=>{if(document.querySelector("#xsoc").classList.contains("on"))return;const b=document.querySelector("#panel.on .btn");if(b)b.click();if(G._autoWake){const w=G._autoWake;G._autoWake=null;w()}},150)})()""")
+    await pg.wait_for_function('(()=>{const n=(SC_CORE.G().hands||[]).reduce((a,h)=>a+h.length,0);return document.querySelectorAll("#panel.on").length===0&&SC_CORE.G().t&&n>=12&&n<=29})()', timeout=60000, polling=50)
+    await pg.evaluate('document.querySelector("#xsoc").classList.add("on")'); await pg.wait_for_timeout(700)
     sn = 'JSON.stringify([SC_CORE.G().hands,SC_CORE.G().scores])'
     a = await pg.evaluate(sn); await pg.wait_for_timeout(2500); c = await pg.evaluate(sn)
     check('27/12 : une fenetre ouverte met vraiment la partie en pause contre l\'ordi', a == c)
-    await pg.evaluate('document.querySelector("#xsoc").classList.remove("on")'); await pg.evaluate('window.__iv=setInterval(()=>{const G=SC_CORE.G();if(G._autoWake){const w=G._autoWake;G._autoWake=null;w()}},200)'); await pg.wait_for_timeout(3000)
+    await pg.evaluate('document.querySelector("#xsoc").classList.remove("on")'); await pg.wait_for_timeout(4000)
     check('27/12 : la partie reprend apres la pause', c != await pg.evaluate(sn))
+    await pg.evaluate('clearInterval(window.__iv)')
     # le chat se ferme avec la croix
     await pg.evaluate('SC_CORE.home()'); await pg.wait_for_timeout(500); await pg.click('#m_go'); await pg.wait_for_timeout(1200)
     await pg.evaluate('document.querySelector("#chatBtn").click()'); await pg.wait_for_timeout(300); o1 = await pg.locator('#chX').is_visible()
