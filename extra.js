@@ -1035,8 +1035,6 @@ ${spots}</svg>`;
 /* ===================== EasyCards : récompenses, XP, animations, règles ===================== */
 (function () {
   const C = () => window.SC_CORE;
-  const LVBASE = 200, LVGROW = 1.25;
-  const floorXp = (n) => { let t = 0, need = LVBASE; for (let i = 0; i < n; i++) { t += need; need = Math.round(need * LVGROW); } return t; };
   /* ---------- sons ---------- */
   let AC = null;
   const ac = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); return AC; } catch (e) { return null; } };
@@ -1251,7 +1249,7 @@ ${spots}</svg>`;
     const P = core.P;
     P.games = (P.games || 0) + 1; if (win) P.wins = (P.wins || 0) + 1;
     const L0 = core.level(), before = L0.i, from = Math.round(L0.x / L0.need * 100);
-    /* 15/12 (Antoine) : defaite -20 XP partout ; victoire = 2 fois la mise en equipe (2 contre 2 : belote, contree, manille, tarot),
+    /* 15/12 (Antoine) : victoire = 2 fois la mise en equipe (2 contre 2 : belote, contree, manille, tarot),
        et 1 fois par adversaire dans les jeux chacun pour soi (1 contre 3 au barbu, whist, president, rami, 8 americain = 3 fois) */
     const G0 = core.G(), md = G0.mode, nP = G0.n || 4;
     const TEAMG = ["belote", "contree", "manille", "tarot"], SOLOG = ["echecs", "solitaire"];
@@ -1259,9 +1257,9 @@ ${spots}</svg>`;
        Solitaire (plus facile seul, annulation illimitee) : +15 XP par reussite, +5 si moins de 5 minutes, rien perdu en cas d'abandon. */
     let xp;
     if (md === "solitaire") xp = win ? 15 + (window.EC_solFast ? 5 : 0) : 0;
-    else xp = win ? (TEAMG.includes(md) || SOLOG.includes(md) || nP <= 3 ? 50 : 60) : -20;
+    else xp = win ? (TEAMG.includes(md) || SOLOG.includes(md) || nP <= 3 ? 50 : 60) : -10; /* 27/12 (Antoine) : defaite -10 au lieu de -20 */
     window.EC_solFast = false;
-    const floor = floorXp(Math.max(P.lvlMax || 0, before));
+    const floor = core.lvFloor(Math.max(P.lvlMax || 0, before));
     if (P.xp + xp < floor) xp = floor - P.xp;
     P.xp += xp;
     const N0 = core.net ? core.net() : null, online = !!(N0 && N0.role !== "solo");
@@ -1323,7 +1321,7 @@ ${spots}</svg>`;
   window.SC_PERKS = PERKS;
   window.SC_perksHTML = function () {
     const core = C(); const L = core ? core.level() : { n: 1 }; if (core && core.dev && core.dev()) L.n = 99;
-    return `<h2>Bonus de niveau ⭐</h2><p style="font-size:13px;opacity:.8">Tu gagnes de l'XP à chaque partie : +50 par victoire (+60 à 4 joueurs chacun pour soi), +15 au solitaire, −20 par défaite. Un niveau atteint est acquis pour toujours.</p><ul style="list-style:none;padding:0;margin:8px 0">${PERKS.map(([n, t]) => `<li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;gap:8px"><span>${t}</span><b style="white-space:nowrap">${L.n >= n ? "✅" : "Niv. " + n}</b></li>`).join("")}</ul><p style="font-size:12px;opacity:.6">Certains bonus arrivent avec les prochaines mises à jour.</p>`;
+    return `<h2>Bonus de niveau ⭐</h2><p style="font-size:13px;opacity:.8">Tu gagnes de l'XP à chaque partie : +50 par victoire (+60 à 4 joueurs chacun pour soi), +15 au solitaire, −10 par défaite. Un niveau atteint est acquis pour toujours.</p><ul style="list-style:none;padding:0;margin:8px 0">${PERKS.map(([n, t]) => `<li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;gap:8px"><span>${t}</span><b style="white-space:nowrap">${L.n >= n ? "✅" : "Niv. " + n}</b></li>`).join("")}</ul><p style="font-size:12px;opacity:.6">Certains bonus arrivent avec les prochaines mises à jour.</p>`;
   };
   /* ---------- parchemin de règles au lancement d'une partie ---------- */
   window.SC_intro = function (mode, go) {

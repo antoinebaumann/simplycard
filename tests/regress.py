@@ -325,10 +325,21 @@ async def main():
         check('fenetre d\'XP fermee seule apres 2,4 s', await pg.locator('#xxp').count() == 0)
         await pg.evaluate('window.SC_END(false,false)'); await pg.wait_for_timeout(300); await pg.click('#xcel'); await pg.wait_for_timeout(150)
         xp = await pg.evaluate('(()=>{const e=document.querySelector("#xxp");return e?[e.innerText,e.className]:null})()')
-        check('defaite : -20 XP, la barre descend', xp and '20 XP' in xp[0] and 'dn' in xp[1] and await pg.evaluate('window.SC_CORE.P.xp') == x0 + 30, (xp, x0))
+        check('defaite (27/12) : -10 XP, la barre descend', xp and '10 XP' in xp[0] and 'dn' in xp[1] and await pg.evaluate('window.SC_CORE.P.xp') == x0 + 40, (xp, x0))
         await pg.wait_for_timeout(2700)
         r = await pg.evaluate('(()=>{const C=window.SC_CORE,G=C.G();const o=[G.mode,G.n];const out=[];for(const [m,n] of [["barbu",4],["whist",3],["belote",4],["tarot",5],["solitaire",1]]){G.mode=m;G.n=n;out.push(window.SC_END(true,false).xp);document.querySelectorAll("#xcel,#xxp,#xlvl").forEach(e=>e.remove());}G.mode=o[0];G.n=o[1];return out})()')
         check('XP (21/12) : victoire 50 XP en equipe et a 3, 60 XP a 4, solitaire 15', r == [60, 50, 50, 50, 15], r)
+        # 27/12 : niveaux plus faciles (150 XP puis +15 %), defaite -10, un niveau atteint reste acquis
+        r = await pg.evaluate('''(()=>{const C=window.SC_CORE,P=C.P,x=P.xp,m=P.lvlMax;const out={};const lv=(v)=>{P.xp=v;return C.level().n};
+          out.seuils=[lv(149),lv(150),lv(322),lv(323),lv(750),lv(751)];out.floors=[0,1,2,4].map(C.lvFloor);
+          const old=(v)=>{let need=200,i=0;while(v>=need){v-=need;i++;need=Math.round(need*1.25)}return i+1};
+          let ok=true;for(let v=0;v<=60000;v+=7){const n=lv(v);if(n<old(v)||C.lvFloor(n-1)>v||C.lvFloor(n)<=v)ok=false;}out.jamaisPerdu=ok;
+          const G=C.G(),md=G.mode;G.mode="belote";const lose=(v,mx)=>{P.xp=v;P.lvlMax=mx;const d=window.SC_END(false,true).xp;document.querySelectorAll("#xcel,#xxp,#xlvl").forEach(e=>e.remove());return [d,C.level().n]};
+          out.perte=lose(200,1);out.plancher=lose(153,1);out.ancien=lose(1200,4);G.mode=md;P.xp=x;P.lvlMax=m;out.txt=window.SC_perksHTML();return out})()''')
+        check('niveaux (27/12) : niveau 2 a 150 XP, puis +15 % par niveau', r['seuils'] == [1, 2, 2, 3, 4, 5] and r['floors'] == [0, 150, 323, 751], (r['seuils'], r['floors']))
+        check('niveaux (27/12) : personne ne perd de niveau avec la nouvelle courbe', r['jamaisPerdu'], r['jamaisPerdu'])
+        check('defaite (27/12) : -10 XP, jamais sous un niveau atteint', r['perte'] == [-10, 2] and r['plancher'] == [-3, 2] and r['ancien'][0] == -10 and r['ancien'][1] >= 5, r)
+        check('bonus de niveau : le texte annonce -10 par defaite', '−10 par défaite' in r['txt'] and '−20' not in r['txt'])
         await pg.close()
         # 14. accueil : couronne des recompenses + amis / forum / alliance / VIP
         pg = await page(b)

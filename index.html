@@ -389,7 +389,7 @@ body.comfort .recl{font-size:16px}
   <div id="modal"></div>
 </div>
 <script>window.EC_DECORS=[["foret","For\u00eat enchant\u00e9e",1],["night","Nuit \u00e9toil\u00e9e",1],["noel","No\u00ebl (offert pour les f\u00eates)",Date.now()<Date.UTC(2027,0,7)?1:11],["couchant","Coucher de soleil",5],["plage","Plage de jour",6],["prairie","Prairie printani\u00e8re",7],["montagne","Montagnes et lac",8],["automne","Automne",10],["western","Western",12],["ville","Ville de nuit",13],["espace","Espace \u00e9toil\u00e9",14],["galaxie","La galaxie",15]];</script>
-<script>(function(){var V="2026.12.22d",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>(function(){var V="2026.12.27a",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -1804,11 +1804,11 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     }
     $("#tokN").textContent = UNLIMITED ? "\u221E" : P.tokens;
   }, level2 = function() {
-    let need = 200, x = P.xp, i = 0;
+    let need = LVBASE, x = P.xp, i = 0;
     while (x >= need) {
       x -= need;
       i++;
-      need = Math.round(need * 1.25);
+      need = Math.round(need * LVGROW);
     }
     return { name: "Niveau " + (i + 1) + " \xB7 " + LV[Math.min(LV.length - 1, Math.floor(i / 3))], x, need, i, n: i + 1 };
   }, cardHTML2 = function(c, cls = "", style = "") {
@@ -3403,6 +3403,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   const G2 = { n: 4, np: {}, timer: true, mode: "belote", target: 1e3, bscores: [0, 0, 0, 0], speed: 1, lvl: 1, scores: [0, 0], dealer: 3, theme: "foret" };
   const red = (s) => s === "H" || s === "D";
   const LV = ["D\xE9butant", "Amateur", "Habitu\xE9", "Confirm\xE9", "Expert", "Ma\xEEtre", "L\xE9gende"];
+  /* 27/12 (Antoine) : niveau 2 a 150 XP, puis +15 % par niveau (avant : 200 et +25 %). Seul endroit ou regler la courbe : extra.js lit SC_CORE.lvFloor */
+  const LVBASE = 150, LVGROW = 1.15;
+  const lvFloor = (n) => { let t = 0, need = LVBASE; for (let i = 0; i < n; i++) { t += need; need = Math.round(need * LVGROW); } return t; };
   const P = { tokens: 100, xp: 0, games: 0, wins: 0, bonus: "", lvlMax: 0 };
   let UNLIMITED = (() => { try { return localStorage.getItem("ec_dev") === "1"; } catch (e) { return false; } })();
   const COST = 10;
@@ -3427,7 +3430,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     join: async (code, mode) => { if (NET.role !== "solo" || NET.inGame) return false; if (mode && MODES[mode]) G2.mode = mode; NET.room = await getRoom2(); if (!NET.room) return false; modal2(`<h2>Table ${esc2(code)}</h2><p>Connexion\u2026</p><div class="warn" id="fw"></div>`); joinTable(P.name || "Joueur", code); return true; },
     hosting: () => NET.role === "host" && NET.tbl && !NET.inGame ? { code: NET.code, mode: NET.mode } : null,
     humanAt: (p) => { try { if (NET.role === "solo" || !G2.n || p <= 0) return null; if (NET.role === "host") { const x = NET.seats && NET.seats[p]; return x && x.type === "remote" ? x.name : null; } const L = NET.lobby, a = (p + NET.mySeat) % G2.n, x = L && L.seats && L.seats[a]; return x && x.type !== "bot" ? x.name : null; } catch (e) { return null; } },
-    save: () => saveP2(), level: () => level2(), dev: () => UNLIMITED, theme: () => G2.theme, setTheme: (t) => { G2.theme = t; applyTheme2(); saveOpts2(); }, names: () => NAMES, G: () => G2, home: () => home2(), net: () => NET, modal: (h) => modal2(h),
+    save: () => saveP2(), level: () => level2(), lvFloor, dev: () => UNLIMITED, theme: () => G2.theme, setTheme: (t) => { G2.theme = t; applyTheme2(); saveOpts2(); }, names: () => NAMES, G: () => G2, home: () => home2(), net: () => NET, modal: (h) => modal2(h),
     setBots: (arr) => { arr.forEach((n, i) => { BOTN[i + 1] = n; NAMES[i + 1] = n; }); applyNames2(); },
     tour: async (o) => {
       modal2(`<h2>Tournoi \xB7 manche ${o.round}</h2><p>${o.host ? "Tu ouvres la table, les autres joueurs arrivent\u2026" : "Connexion \xE0 ta table\u2026"}</p><div class="warn" id="fw"></div>`);
@@ -5496,9 +5499,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}</script>
-<script src="cat.js?v=2026.12.22d"></script>
-<script src="extra.js?v=2026.12.22d"></script>
-<script src="social.js?v=2026.12.22d"></script>
-<script src="payments.js?v=2026.12.22d"></script>
+<script src="cat.js?v=2026.12.27a"></script>
+<script src="extra.js?v=2026.12.27a"></script>
+<script src="social.js?v=2026.12.27a"></script>
+<script src="payments.js?v=2026.12.27a"></script>
 </body>
 </html>
