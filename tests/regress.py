@@ -713,7 +713,7 @@ async def main():
         check('echecs : le nouveau moteur connait toutes les regles (nombre exact de positions)', r == [20, 400, 8902], r)
         r = await pg.evaluate('window.SC_chessBest(4)')
         check('IA Chat aux echecs : coup trouve en moins de 3 s', r['ok'] and r['ms'] < 3000, r)
-        # le defi du jour : 1 essai, partie offerte, victoire = 3 parties gratuites, niveau rendu ensuite
+        # le defi du jour : 1 essai, partie offerte, reussi = +4 points de ligue, niveau rendu ensuite
         await pg.evaluate('window.SC_CORE.P.xp=Math.max(window.SC_CORE.P.xp||0,300)')  # defi debloque au niveau 2 (21/12)
         await pg.click('[data-lv="1"]'); await pg.click('[data-m="belote"]')
         check('bouton defi du jour bats le chat', await pg.locator('#ec_cat').count() == 1 and 'bats le chat' in (await pg.inner_text('#ec_cat')).lower())
