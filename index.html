@@ -2873,7 +2873,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       };
       NET.pr = Object.assign({ id, seat: p, kind }, payload);
       NET.fb = fb;
+      const dead = () => (G2.gen || 0) !== gen; /* table quittee pendant l'attente : ne plus toucher aux cartes (27/12) */
       NET.res = (v) => {
+        if (dead()) return finish();
         if (NET.away && NET.away[p]) {
           delete NET.away[p];
           say2(p, "Je suis de retour ! \u{1F44B}", 1400);
@@ -2882,13 +2884,14 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         finish(v);
       };
       to = setTimeout(() => {
+        if (dead()) return finish();
         if (!NET.away[p]) {
           NET.away[p] = 1;
           say2(p, "Absent : l'IA joue \xE0 ma place \u{1F916}", 1800);
         } else say2(p, "\u{1F916}", 700);
         finish(fb());
       }, ms);
-      iv = setInterval(() => netPush2(true), 2e3);
+      iv = setInterval(() => dead() ? finish() : netPush2(true), 2e3);
       netPush2(true);
     });
   }, snap2 = function() {
@@ -5270,7 +5273,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       if (NET.lastPrId !== pr.id) break;
     }
   }
-  if (/[?&]sctest=1/.test(location.search)) window.SC_T = { putTrick: putTrick2, collect, G: G2, applySnap: applySnap2 };
+  if (/[?&]sctest=1/.test(location.search)) window.SC_T = { askRemote: askRemote2, putTrick: putTrick2, collect, G: G2, applySnap: applySnap2 };
   try {
     const s = JSON.parse(localStorage.getItem("atout") || "null");
     if (s) {

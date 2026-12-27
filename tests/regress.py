@@ -92,6 +92,13 @@ async def net_tests(b):
         await A.click('#menuBtn'); await A.wait_for_timeout(300); await A.click('#m_quit'); await A.wait_for_timeout(9000)
         check('hote parti en cours de partie : aucune erreur, accueil stable', not A._errs and await A.evaluate('document.querySelector("#modal").classList.contains("on")'), A._errs[:2])
         await B2.context.close()
+        for w in ('to', 'res'):
+            pg = await page(b)
+            await pg.goto(URL + '?sctest=1'); await pg.wait_for_timeout(1200)
+            r = await pg.evaluate('''async(w)=>{const N=window.SC_CORE.net(),G=window.SC_CORE.G();N.role="host";N.seats=[{type:"me"},{type:"bot"},{type:"remote",peer:"x",name:"Ami"},{type:"bot"}];N.away={2:1};G.hands=[[],[],[1],[]];
+              window.SC_T.askRemote(2,"play",{},()=>G.hands[2][0],null,300);const res=N.res;G.gen=(G.gen||0)+1;G.hands=null;N.seats=null;N.role="solo";
+              if(w==="res"){try{res(1)}catch(e){return String(e)}}await new Promise(r=>setTimeout(r,5600));return "ok"}''', w)
+            check(f'table quittee pendant l\'attente d\'un joueur absent : aucune erreur ({w})', r == 'ok' and not pg._errs, (r, pg._errs[:2])); await pg.close()
         # fin de partie en ligne : l'invite voit le resultat et progresse (XP, ligue)
         H = await net_page(b, 'Hote', url); I = await net_page(b, 'Invite', url)
         await net_open(H, 'ZE55', True); await H.wait_for_timeout(4000); await net_open(I, 'ZE55', False); await I.wait_for_timeout(4000)
