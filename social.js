@@ -85,7 +85,8 @@
     const M = document.getElementById("modal"); const ms = M && M.querySelector("[data-m].sel"); const mode = ms ? ms.dataset.m : "";
     if (!ms || mode === "blackjack" || mode === "solitaire") { toast(mode === "solitaire" ? "Au solitaire, le chat ne peut pas jouer contre toi : choisis un autre jeu 😼" : "Choisis d'abord un jeu, puis relève le défi 😼"); return; }
     const nm = ((ms.querySelector("span") || ms).textContent || "").trim();
-    pop(`<h2>Bats le chat ! <img class="ecat" src="icon-192.png" alt=""></h2><p>Une partie de <b>${esc(nm)}</b> contre <b>le Chat</b> en personne, assis à la table, au niveau maximal : il est plus fort que l'expert.</p><p>${CAT_RANK.includes(mode) ? "Pour réussir : <b>finis devant le Chat</b> au classement, même sans être premier." : mode === "echecs" ? "Pour réussir : <b>gagne la partie</b>." : "Pour réussir : <b>ton équipe doit gagner</b> contre les deux chats."}</p><p class="big" style="font-size:20px">🏆 Défi réussi = +${CAT_LG} points dans ta ligue</p><p style="font-size:13px;opacity:.85">C'est un bonus : tu ne perds pas d'expérience si le Chat gagne. Une seule tentative par jour, la partie est offerte.</p>`,
+    if (dailyInfo().mode === mode) { pop(`<h2>Défi du chat <img class="ecat" src="icon-192.png" alt=""></h2><p>Aujourd'hui, la <b>${esc(nm)}</b> est déjà le jeu de la <b>Donne du jour</b>.</p><p>Choisis un autre jeu pour défier le Chat 😼</p>`, [["OK"]]); return; } /* 27/12 (Antoine) : jamais le meme jeu */
+    pop(`<h2>Bats le chat ! <img class="ecat" src="icon-192.png" alt=""></h2><p>Une partie de <b>${esc(nm)}</b> contre <b>le Chat</b> en personne, assis à la table, au niveau maximal : il est plus fort que l'expert.</p><p>${CAT_RANK.includes(mode) ? "Pour réussir : <b>finis devant le Chat</b> au classement, même sans être premier." : mode === "echecs" ? "Pour réussir : <b>gagne la partie</b>." : "Pour réussir : <b>ton équipe doit gagner</b> contre les deux chats."}</p><p class="big" style="font-size:20px">🏆 Défi réussi = 1 partie en ligne offerte<br>+${CAT_LG} points dans ta ligue</p><p style="font-size:13px;opacity:.85">C'est un bonus : tu ne perds pas d'expérience si le Chat gagne. Une seule tentative par jour, la partie est offerte.</p>`,
       [["Relever le défi", () => { P.catDay = today(); C().save(); catIntro(() => { window.EC_catPending = true; const go = document.getElementById("m_go"); if (go) go.click(); }); }], ["Plus tard"]]);
   }
   /* petite scène d'intro : le chat aux lunettes sourit et lance « On verra bien » */
@@ -95,7 +96,6 @@
     document.body.appendChild(el);
     let fin = false; const end = () => { if (fin) return; fin = true; el.classList.add("out"); setTimeout(() => { el.remove(); done(); }, 350); };
     el.onclick = end;
-    try { if (window.speechSynthesis && C().G().snd !== false) { const u = new SpeechSynthesisUtterance("On verra bien."); u.lang = "fr-FR"; u.pitch = 0.8; u.rate = 0.9; setTimeout(() => speechSynthesis.speak(u), 900); } } catch (e) {}
     setTimeout(end, 3200);
   }
   window.EC_catIntro = catIntro;
@@ -110,6 +110,7 @@
     const P = C().P;
     if (beat) {
       P.catWin = today(); P.catWins = (P.catWins || 0) + 1;
+      P.netBonus = (P.netBonus || 0) + 1; /* 27/12 (Antoine) : Chat battu = 1 partie multijoueur offerte */
       let lgTxt = "";
       try {
         const mode = G.mode;
@@ -193,7 +194,7 @@
   css.textContent = `
 #xsoc{position:fixed;inset:0;z-index:10010;display:none;background:rgba(6,20,48,.72);backdrop-filter:blur(3px);color:#fff;font-family:Sora,system-ui,sans-serif;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 14px)}
 #xsoc.on{display:block}
-#xsoc .bx{max-width:480px;margin:0 auto;background:linear-gradient(#1e4675,#163a66);border:1px solid rgba(243,210,122,.5);border-radius:20px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#xsoc .bx{max-width:480px;margin:0 auto;background:linear-gradient(170deg,#0b1a3a 0%,#050a18 60%,#02040a 100%) padding-box,linear-gradient(135deg,#7fb4ff,#2f6bff 45%,#9fd0ff 75%,#2a56d8) border-box;border:1.5px solid transparent;border-radius:22px;padding:16px;box-shadow:0 0 36px rgba(47,107,255,.4),0 22px 50px rgba(0,0,0,.7)}
 #xsoc h2{margin:2px 0 10px;color:#f3d27a;font-size:20px;text-align:center}
 #xsoc h3{margin:14px 0 6px;font-size:15px;color:#ffe08a}
 #xsoc .b{border:0;border-radius:12px;padding:11px 14px;font:600 14px Sora,system-ui,sans-serif;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;width:100%;margin-top:8px}
@@ -221,7 +222,7 @@
 #xsoc .photos img,#xsoc .photos .ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}
 #xsoc .warn{color:#ffb4a8;font-size:13px;min-height:16px;margin-top:4px}
 #xsoc ul{margin:6px 0;padding-left:18px;line-height:1.55}
-.ec-crown.ec-ref{right:auto;left:10px}.ec-crown.ec-medal{top:62px}
+.ec-crown.ec-ref{right:auto;left:10px}
 .ec-crown{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;font-size:24px;line-height:44px;padding:0;
  background:radial-gradient(circle at 35% 30%,#fff8dc,#e8c66a 45%,#8a5d16 100%);box-shadow:0 4px 12px rgba(0,0,0,.5),inset 0 -3px 4px rgba(0,0,0,.3),inset 0 2px 2px rgba(255,255,255,.7);z-index:3;animation:ecshine 2.4s ease-in-out infinite}
 @keyframes ecshine{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,.5),inset 0 -3px 4px rgba(0,0,0,.3),inset 0 2px 2px rgba(255,255,255,.7)}50%{box-shadow:0 0 18px rgba(255,212,92,.9),inset 0 -3px 4px rgba(0,0,0,.3),inset 0 2px 2px rgba(255,255,255,.7)}}
@@ -260,9 +261,10 @@
   let onClose = null;
   function close() { ov.classList.remove("on"); ov.innerHTML = ""; const f = onClose; onClose = null; if (f) f(); refreshHome(); }
   function show(html, back) {
-    ov.innerHTML = `<div class="bx">${html}<button class="b" id="sc_x">${back ? "← Retour" : "Fermer"}</button></div>`;
+    ov.innerHTML = `<div class="bx"><button type="button" class="xcl" id="sc_c" aria-label="Fermer">✕</button>${html}<button class="b" id="sc_x">${back ? "← Retour" : "Fermer"}</button></div>`;
     ov.classList.add("on"); ov.scrollTop = 0;
     ov.querySelector("#sc_x").onclick = back || close;
+    ov.querySelector("#sc_c").onclick = close; /* 27/12 (Antoine) : croix en haut a droite */
   }
   const $o = (s) => ov.querySelector(s);
   const on = (s, f) => { const e = $o(s); if (e) e.onclick = f; };
@@ -276,8 +278,8 @@
     const Cc = C(); const L = Cc.level(); const vip = window.EC_isVIP();
     const P = Cc.P; dayFix(P);
     show(`<h2>👑 Mes récompenses</h2>
-      <div class="it"><img src="icon-192.png" style="width:46px;height:46px;border-radius:12px"><div style="flex:1"><b>${esc(L.name)}</b><div style="height:8px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px"><b style="display:block;height:100%;width:${Math.round(L.x / L.need * 100)}%;background:linear-gradient(90deg,#f2b52a,#ffd45c)"></b></div><div class="note">${L.x} / ${L.need} XP · +50 XP par victoire (+60 à 4 joueurs chacun pour soi), +15 au solitaire, −10 par défaite, sauf au défi du Chat (un niveau gagné reste acquis). Les premiers niveaux vont vite, puis ça se mérite !</div></div></div>
-      <h3>🎁 Aujourd'hui</h3><ul><li>Contre l'ordinateur : <b>gratuit et illimité ♾️</b> (pour s'entraîner : XP oui, jetons et ligues seulement en ligne)</li><li>En ligne : ${window.EC_freeDay("net")} partie${window.EC_freeDay("net") > 1 ? "s" : ""} gratuite${window.EC_freeDay("net") > 1 ? "s" : ""} restante${window.EC_freeDay("net") > 1 ? "s" : ""} (${FREE("net")} par jour${vip ? " avec le VIP" : ""})</li>${P.freeBonus ? `<li>🎟️ ${P.freeBonus} partie${P.freeBonus > 1 ? "s" : ""} en réserve (packs, défi, alliance)</li>` : ""}${P.netBonus ? `<li>🎁 ${P.netBonus} partie${P.netBonus > 1 ? "s" : ""} en ligne offerte${P.netBonus > 1 ? "s" : ""} par le parrainage</li>` : ""}<li class="note">Reviens chaque jour : les parties gratuites ne se cumulent pas d'un jour à l'autre.</li><li>Victoire en ligne : 20 jetons (18 en équipe)${vip ? " <b>+50 % VIP</b>" : ""}</li><li>🚀 1 chance sur 10 que le chat t'offre 10 jetons de plus</li></ul>
+      <div class="it"><img src="icon-192.png" style="width:46px;height:46px;border-radius:12px"><div style="flex:1"><b>${esc(L.name)}</b><div style="height:8px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px"><b style="display:block;height:100%;width:${Math.round(L.x / L.need * 100)}%;background:linear-gradient(90deg,#f2b52a,#ffd45c)"></b></div><div class="note">${L.x} / ${L.need} XP · +50 XP par victoire (+60 à 4 joueurs chacun pour soi), +15 au solitaire, −10 par défaite (−5 au solitaire), sauf au défi du Chat; aux échecs, de +20 à +80 selon la force de l'adversaire (un niveau gagné reste acquis). Les premiers niveaux vont vite, puis ça se mérite !</div></div></div>
+      <h3>🎁 Aujourd'hui</h3><ul><li>Contre l'ordinateur : <b>gratuit et illimité ♾️</b> (pour s'entraîner : XP oui, jetons et ligues seulement en ligne)</li><li>En ligne : ${window.EC_freeDay("net")} partie${window.EC_freeDay("net") > 1 ? "s" : ""} gratuite${window.EC_freeDay("net") > 1 ? "s" : ""} restante${window.EC_freeDay("net") > 1 ? "s" : ""} (${FREE("net")} par jour${vip ? " avec le VIP" : ""})</li>${P.freeBonus ? `<li>🎟️ ${P.freeBonus} partie${P.freeBonus > 1 ? "s" : ""} en réserve (packs, défi, alliance)</li>` : ""}${P.netBonus ? `<li>🎁 ${P.netBonus} partie${P.netBonus > 1 ? "s" : ""} en ligne offerte${P.netBonus > 1 ? "s" : ""} (parrainage, défi du Chat)</li>` : ""}<li class="note">Reviens chaque jour : les parties gratuites ne se cumulent pas d'un jour à l'autre.</li><li>Victoire en ligne : 20 jetons (18 en équipe)${vip ? " <b>+50 % VIP</b>" : ""}</li><li>🚀 1 chance sur 10 que le chat t'offre 10 jetons de plus</li></ul>
       ${window.SC_perksHTML ? window.SC_perksHTML().replace("<h2>", "<h3>").replace("</h2>", "</h3>") : ""}
       <h3>⭐ VIP ${vip ? "(actif)" : ""}</h3><p class="note">5 parties gratuites par jour en ligne (au lieu de 3), +50 % de récompenses, tous les décors, écrire aux joueurs qui l'acceptent, et un logo doré. 1,99 €/mois ou 19,99 €/an.</p><button class="b m" id="rw_vip">${vip ? "Mon VIP" : "Découvrir le VIP · 1,99 €/mois"}</button>`);
     on("#rw_vip", () => vipUI(rewardsUI));
@@ -404,27 +406,25 @@
     return { day, mode, name: DAILY_N[mode], open: true, before: false, after: false, played, score: played ? P.dailyScore : null, seed: "easycards-" + day + "-" + mode, h: t.h };
   }
   window.EC_dailyInfo = dailyInfo;
+  /* 27/12 (Antoine) : plus de medaille au menu, le meilleur score du jour s'affiche directement dans le bouton */
+  let dlBest = null;
   function dailyBtn() {
     const el = document.getElementById("ec_daily"); if (!el) return;
     const d = dailyInfo();
     const DK = `<i class="eci"><span class="dk"><span>♠</span><span class="r">♥</span><span class="r">♦</span></span></i>`;
-    el.innerHTML = d.played ? `${DK}<b>Donne du jour : ${d.score} pts</b><small>Classement en direct · nouvelle à 19h</small>`
-      : `${DK}<b>Donne du jour : ${esc(d.name)}</b><small>Jouable jusqu'à 19h · mêmes cartes pour tous</small>`;
+    const b = dlBest && dlBest.day === d.day ? dlBest : null;
+    const best = b ? (b.top ? `🏆 Meilleur score : ${b.top.score} pts (${esc(b.top.name)})` : "🏆 Pas encore de score : sois le premier !") : "";
+    el.innerHTML = d.played ? `${DK}<b>Donne du jour : ${d.score} pts</b><small id="dl_best">${best || "Classement en direct · nouvelle à 19h"}</small>`
+      : `${DK}<b>Donne du jour : ${esc(d.name)}</b><small id="dl_best">${best || "Jouable jusqu'à 19h · mêmes cartes pour tous"}</small>`;
     el.classList.toggle("live", d.open && !d.played);
+    if (!b || Date.now() - b.at > 6e4) {
+      if (dlBest && dlBest.wait && Date.now() - dlBest.wait < 1e4) return;
+      dlBest = Object.assign(b || {}, { wait: Date.now() });
+      dailyTop(d.day).then((t) => { if (!t) return; dlBest = { day: d.day, at: Date.now(), top: (t.top || [])[0] || null }; dailyBtn(); });
+    }
   }
   async function dailyTop(day) { try { return await rpc("daily_top", { p_day: day }); } catch (e) { return null; } }
   const topHTML = (t) => t && t.top && t.top.length ? `<table class="dtop">${t.top.map((x, i) => `<tr class="${x.me ? "me" : ""}"><td>${["🥇", "🥈", "🥉"][i] || i + 1 + "e"}</td><td>${esc(x.name)}</td><td>${x.score}</td></tr>`).join("")}</table>${t.me && t.me.rank > t.top.length ? `<p class="note">Toi : ${t.me.rank}e sur ${t.n} (${t.me.score} pts)</p>` : `<p class="note">${t.n} joueur${t.n > 1 ? "s" : ""} aujourd'hui</p>`}` : `<p class="note">Pas encore de score aujourd'hui : sois le premier !</p>`;
-  /* 14/12 soir : medaille sous le cadeau = top 5 de la donne du jour */
-  async function medalUI() {
-    const d = dailyInfo();
-    show(`<h2>🏅 Donne du jour : le top 5</h2><p style="text-align:center;font-weight:700;color:#ffe08a;margin:2px 0 8px">${esc(d.name)}</p><div id="md_top"><p class="note">Chargement…</p></div>
-      <p class="note">Classement en direct. Résultats définitifs à 19h, quand la nouvelle donne commence.</p>
-      ${d.open && !d.played ? `<button class="b m" id="md_go">Jouer la donne du jour</button>` : ""}`);
-    on("#md_go", () => { close(); dailyUI(); });
-    const t = await dailyTop(d.day); const el = document.getElementById("md_top");
-    if (el) el.innerHTML = topHTML(t && t.top ? Object.assign({}, t, { top: t.top.slice(0, 5) }) : t);
-  }
-  window.EC_medalUI = medalUI;
   async function dailyUI() {
     const d = dailyInfo();
     const rules = d.mode === "solitaire" ? "Un solitaire, le même pour tous : 10 points par carte rangée, et un bonus de vitesse si tu le termines." : `Une petite partie de 4 donnes de ${esc(d.name)} : tout le monde reçoit exactement les mêmes cartes, donne après donne, contre l'ordinateur expert. Ton score : les points que ${["belote", "contree", "manille"].includes(d.mode) ? "ton équipe marque" : "tu marques"} sur les 4 donnes. Le meilleur score du jour gagne !`;
@@ -444,6 +444,7 @@
     score = Math.max(-3000, Math.min(3000, Math.round(+score || 0))); const d = Object.assign({}, dailyInfo()); const P = C().P;
     { const sd = dly && /^easycards-(\d{4}-\d{2}-\d{2})-/.exec(String(dly.seed || "")); if (sd) d.day = sd[1]; } /* partie commencee avant 19h et finie apres : on garde le jour de la donne */
     P.dailyDay = d.day; P.dailyScore = score; C().save();
+    dlBest = null;
     try { C().home(); } catch (e) {}
     let t = null; try { await O().sync(false); t = await rpc("daily_submit", { p_day: d.day, p_game: dly && dly.mode || d.mode, p_score: score }); } catch (e) {}
     pop(`<h2>Donne du jour 🃏</h2><p class="big" style="font-size:26px">${score} points</p>${t && t.me ? `<p>Tu es <b>${t.me.rank}${t.me.rank === 1 ? "er" : "e"}</b> sur ${t.n} pour l'instant${t.me.rank === 1 ? " 🏆" : ""}.</p>` : `<p class="note">Ton score sera classé dès que tu seras connecté.</p>`}<p class="note">Résultats à 19h, puis un autre jeu !</p>`,
@@ -472,6 +473,22 @@
   }
   window.EC_vipCongrats = vipCongrats;
 
+  /* 27/12 (Antoine) : on tape le debut du pseudo, les joueurs proposes s'affichent (amis et alliances) */
+  function searchBox(inp, box, btn, act, again) {
+    let t = 0, n = 0; const el = $o(inp), out = $o(box); if (!el || !out) return;
+    el.oninput = () => {
+      clearTimeout(t); const q = el.value.trim(), k = ++n; if (q.length < 2) { out.innerHTML = ""; return; }
+      t = setTimeout(async () => {
+        let l; try { l = await rpc("players_search", { p_q: q }) || []; } catch (e) { return; }
+        if (k !== n || !out.isConnected) return;
+        l = l.filter((p) => !window.EC_blocked(p.name));
+        out.innerHTML = l.length ? l.map((p) => `<div class="it">${av(p)}<span class="dot ${p.online ? "on" : ""}"></span><span class="nm">${esc(p.name)}<br><small class="note">Niv. ${p.level || 1}</small></span>${btn(p)}</div>`).join("") : `<p class="note">Aucun joueur trouvé avec « ${esc(q)} ».</p>`;
+        out.querySelectorAll("[data-pick]").forEach((b) => b.onclick = async () => { b.disabled = true; await act(b.dataset.pick); });
+        out.querySelectorAll("[data-card]").forEach((b) => b.onclick = () => cardUI(b.dataset.card, again));
+      }, 300);
+    };
+  }
+
   /* ---------------- amis + messages ---------------- */
   async function friendsUI() {
     if (!ensureName()) return;
@@ -481,17 +498,19 @@
     const host = C().hosting();
     const inc = list.filter((f) => f.status !== "ok" && f.incoming), ok = list.filter((f) => f.status === "ok"), out = list.filter((f) => f.status !== "ok" && !f.incoming);
     show(`<h2>👥 Mes amis</h2>
-      <div class="row"><input type="text" id="fr_n" maxlength="12" placeholder="Pseudo de ton ami"><button class="b m s" id="fr_add" style="margin-top:6px">Ajouter</button></div><div class="warn" id="fr_w"></div>
+      <div class="row"><input type="text" id="fr_n" maxlength="12" autocomplete="off" placeholder="🔎 Chercher un joueur"><button class="b m s" id="fr_add" style="margin-top:6px">Ajouter</button></div><div class="warn" id="fr_w"></div><div id="fr_s"></div>
       ${host ? `<p class="note">🎟️ Ta table ${esc(host.code)} est ouverte : touche « Inviter » à côté d'un ami en ligne.</p>` : `<p class="note">Pour inviter un ami à jouer : crée d'abord une table (Jouer en ligne ou entre amis), puis reviens ici.</p>`}
       ${inc.length ? `<h3>Demandes reçues</h3>${inc.map((f) => `<div class="it">${av(f)}<span class="nm">${esc(f.name)}</span><button class="b m s" data-acc="${f.id}">Accepter</button><button class="b s" data-rm="${f.id}">✕</button></div>`).join("")}` : ""}
       <h3>Amis (${ok.length})</h3>${ok.length ? ok.map((f) => `<div class="it">${av(f)}<span class="dot ${f.online ? "on" : ""}" title="${f.online ? "En ligne" : "Hors ligne"}"></span><span class="nm">${esc(f.name)}${vb(f)}<br><small class="note">Niv. ${f.level || 1} · ${f.online ? "en ligne" : "hors ligne"}</small></span>${host && f.online ? `<button class="b m s" data-inv="${f.id}">Inviter</button>` : ""}<button class="b s" data-msg="${f.id}" data-nm="${esc(f.name)}">💬</button><button class="b s" data-card="${f.id}">👤</button></div>`).join("") : `<p class="note">Ajoute tes amis avec leur pseudo pour voir quand ils sont en ligne, leur écrire et les inviter à ta table.</p>`}
       ${out.length ? `<h3>En attente</h3>${out.map((f) => `<div class="it">${av(f)}<span class="nm">${esc(f.name)}</span><button class="b s" data-rm="${f.id}">Annuler</button></div>`).join("")}` : ""}
       <button class="b" id="fr_inbox">📨 Mes messages</button>`);
-    on("#fr_add", async () => {
-      const n = $o("#fr_n").value.trim(), w = $o("#fr_w");
+    const addF = async (n) => {
+      const w = $o("#fr_w");
       if (n.length < 2) { w.textContent = "Tape le pseudo de ton ami"; return; }
       try { const r = await rpc("friend_request", { p_name: n }); w.textContent = { introuvable: `Aucun joueur « ${n} »`, toi: "C'est toi 😄", plein: "Liste d'amis pleine", ami: "Vous êtes maintenant amis 🎉", envoye: "Demande envoyée ✅" }[r] || "Demande envoyée"; if (r === "ami") setTimeout(friendsUI, 800); } catch (e) { w.textContent = ERRTXT(e); }
-    });
+    };
+    on("#fr_add", () => addF($o("#fr_n").value.trim()));
+    searchBox("#fr_n", "#fr_s", (p) => p.friend ? `<small class="note">déjà ajouté</small>` : `<button class="b m s" data-pick="${esc(p.name)}">Ajouter</button><button class="b s" data-card="${p.id}">👤</button>`, addF, friendsUI);
     ov.querySelectorAll("[data-acc]").forEach((b) => b.onclick = async () => { try { await rpc("friend_accept", { p_id: b.dataset.acc }); } catch (e) {} friendsUI(); });
     ov.querySelectorAll("[data-rm]").forEach((b) => b.onclick = async () => { try { await rpc("friend_remove", { p_id: b.dataset.rm }); } catch (e) {} friendsUI(); });
     ov.querySelectorAll("[data-inv]").forEach((b) => b.onclick = async () => { const h = C().hosting(); if (!h) return; try { const r = await rpc("send_message", { p_to: b.dataset.inv, p_body: `${h.code}|${h.mode}`, p_kind: "invite" }); toast(r === "ok" ? "Invitation envoyée 🎟️" : "Invitation impossible"); } catch (e) { toast(ERRTXT(e)); } });
@@ -543,11 +562,12 @@
     show(`<h2>👤 ${esc(name)}${vb(p)}</h2>${p ? `<div style="text-align:center">${av(p, "big").replace('class="av', 'style="width:84px;height:84px;font-size:36px" class="av')}</div>
       <p style="text-align:center">Niveau ${p.level || 1} · ${p.rating || 1000} pts ${p.online ? "· <span style='color:#3ddc84'>en ligne</span>" : ""}<br>${p.stars ? `⭐ ${p.stars} / 5 (${p.stars_n} avis)` : "Pas encore noté"}${p.alliance ? `<br>🛡️ Alliance ${esc(p.alliance)}` : ""}</p>
       <p class="note" style="text-align:center">🛡️ Ne t'envoie jamais d'argent et n'en envoie jamais à un joueur : EasyCards ne te le demandera jamais.</p>` : `<p class="note">Ce joueur n'a pas encore de profil en ligne.</p>`}
-      ${p && p.id !== me ? `<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="b s" id="cd_add">➕ Ami</button><button class="b s" id="cd_msg">💬 Écrire</button><button class="b s" id="cd_blk">🚫 ${window.EC_blocked(name) ? "Ne plus masquer" : "Masquer"}</button><button class="b s" id="cd_rep">⚑ Signaler</button></div>` : ""}
+      ${p && p.id !== me ? `<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="b s" id="cd_add">➕ Ami</button><button class="b s" id="cd_msg">💬 Écrire</button><button class="b s" id="cd_blk">🚫 ${window.EC_blocked(name) ? "Ne plus masquer" : "Masquer"}</button><button class="b s" id="cd_rep">⚑ Signaler</button>${p.avatar ? `<button class="b s" id="cd_pho">📷 Photo choquante</button>` : ""}</div>` : ""}
       ${!p && nameHint ? `<div class="row" style="margin-top:8px"><button class="b s" id="cd_blk">🚫 ${window.EC_blocked(name) ? "Ne plus masquer" : "Masquer"}</button><button class="b s" id="cd_rep">⚑ Signaler</button></div>` : ""}`, back);
     on("#cd_add", async () => { try { const r = await rpc("friend_request", { p_name: name }); toast(r === "ami" ? "Vous êtes amis 🎉" : r === "envoye" ? "Demande d'ami envoyée ✅" : "Demande impossible"); } catch (e) { toast(ERRTXT(e)); } });
     on("#cd_msg", () => chatUI(p.id, name, () => cardUI(id, back)));
     on("#cd_blk", () => { if (window.EC_blocked(name)) unblock(name); else block(name); cardUI(id, back, nameHint); });
+    on("#cd_pho", (ev) => { const b = $o("#cd_pho"); if (b) b.disabled = true; report(p.id, name, "photo", "photo de profil"); });
     on("#cd_rep", () => { const r = prompt(`Pourquoi signaler ${name} ? (insultes, triche, photo choquante…)`, "insultes"); if (r != null) report(p && p.id, name, r.slice(0, 60) || "signalement", "fiche joueur"); });
   }
   window.EC_cardUI = cardUI;
@@ -601,18 +621,27 @@
     const me = O().uid();
     const rule = `<p class="note">Quand un membre gagne un tournoi ou atteint le niveau 5, 10, 15…, <b>tous les autres membres gagnent une partie gratuite</b> 🎁</p>`;
     if (!a) {
-      show(`<h2>🛡️ Alliance</h2><p>Rejoins une alliance de 10 joueurs maximum, ou crée la tienne et deviens son CEO 👑.</p>${rule}<h3>Créer mon alliance</h3><input type="text" id="al_n" maxlength="20" placeholder="Nom de l'alliance"><div class="warn" id="al_w"></div><button class="b m" id="al_c">Créer</button><p class="note">Pour en rejoindre une, demande à son CEO de t'inviter avec ton pseudo.</p>`);
+      show(`<h2>🛡️ Alliance</h2><p>Rejoins une alliance de 10 joueurs maximum, ou crée la tienne et deviens son CEO 👑.</p>${rule}<h3>Créer mon alliance</h3><input type="text" id="al_n" maxlength="20" placeholder="Nom de l'alliance"><div class="warn" id="al_w"></div><button class="b m" id="al_c">Créer</button><p class="note">Pour en rejoindre une, demande à son CEO de t'inviter avec ton pseudo. Une fois la tienne créée, tu pourras inviter tes amis et chercher d'autres joueurs.</p>`);
       on("#al_c", async () => { const n = $o("#al_n").value.trim(), w = $o("#al_w"); if (C().isBad(n)) { w.textContent = "Nom refusé"; return; } try { const r = await rpc("alliance_create", { p_name: n }); if (r === "ok") allianceUI(); else w.textContent = { nom: "3 à 20 caractères, lettres et chiffres", pris: "Ce nom est déjà pris", deja: "Tu es déjà dans une alliance" }[r] || "Création impossible"; } catch (e) { w.textContent = ERRTXT(e); } });
       return;
     }
     const ceo = a.ceo === me; const ms = a.members || [];
     show(`<h2>🛡️ ${esc(a.name)}</h2><p class="note" style="text-align:center">${ms.length} / 10 membres</p>${rule}
       ${ms.map((m) => `<div class="it">${av(m)}<span class="dot ${m.online ? "on" : ""}"></span><span class="nm">${m.id === a.ceo ? "👑 " : ""}${esc(m.name)}${m.id === me ? " (toi)" : ""}<br><small class="note">Niv. ${m.level || 1}</small></span>${m.id !== me ? `<button class="b s" data-msg="${m.id}" data-nm="${esc(m.name)}">💬</button>` : ""}${ceo && m.id !== me ? `<button class="b s" data-kick="${m.id}" data-nm="${esc(m.name)}">Retirer</button>` : ""}</div>`).join("")}
-      ${ceo ? `<h3>👑 Recruter (tu es le CEO)</h3><div class="row"><input type="text" id="al_i" maxlength="12" placeholder="Pseudo du joueur"><button class="b m s" id="al_inv" style="margin-top:6px">Inviter</button></div><div class="warn" id="al_w"></div>` : ""}
+      ${ceo ? `<h3>👑 Recruter (tu es le CEO)</h3><div class="row"><input type="text" id="al_i" maxlength="12" autocomplete="off" placeholder="🔎 Chercher un joueur"><button class="b m s" id="al_inv" style="margin-top:6px">Inviter</button></div><div class="warn" id="al_w"></div><div id="al_s"></div><h3>👥 Inviter mes amis</h3><div id="al_f"><p class="note">Chargement…</p></div>` : ""}
       <button class="b" id="al_q">Quitter l'alliance</button>`);
     ov.querySelectorAll("[data-msg]").forEach((b) => b.onclick = () => chatUI(b.dataset.msg, b.dataset.nm, allianceUI));
     ov.querySelectorAll("[data-kick]").forEach((b) => b.onclick = async () => { if (!confirm(`Retirer ${b.dataset.nm} de l'alliance ?`)) return; try { await rpc("alliance_kick", { p_id: b.dataset.kick }); } catch (e) {} allianceUI(); });
-    on("#al_inv", async () => { const n = $o("#al_i").value.trim(), w = $o("#al_w"); try { const r = await rpc("alliance_invite", { p_name: n }); w.textContent = { ok: "Invitation envoyée ✅", plein: "L'alliance est complète (10 joueurs)", introuvable: `Aucun joueur « ${n} »`, deja: "Ce joueur est déjà dans une alliance" }[r] || "Invitation impossible"; } catch (e) { w.textContent = ERRTXT(e); } });
+    const inv = async (n) => { const w = $o("#al_w"); if (n.length < 2) { w.textContent = "Tape un pseudo"; return; } try { const r = await rpc("alliance_invite", { p_name: n }); w.textContent = { ok: "Invitation envoyée ✅", plein: "L'alliance est complète (10 joueurs)", introuvable: `Aucun joueur « ${n} »`, deja: "Ce joueur est déjà dans une alliance" }[r] || "Invitation impossible"; toast(w.textContent); } catch (e) { w.textContent = ERRTXT(e); } };
+    on("#al_inv", () => inv($o("#al_i").value.trim()));
+    if (ceo) {
+      searchBox("#al_i", "#al_s", (p) => ms.some((m) => m.id === p.id) ? `<small class="note">membre</small>` : p.ally ? `<small class="note">déjà dans une alliance</small>` : `<button class="b m s" data-pick="${esc(p.name)}">Inviter</button>`, inv, allianceUI);
+      rpc("friends_list").then((l) => {
+        const bx = $o("#al_f"); if (!bx) return; const fr = (l || []).filter((f) => f.status === "ok" && !ms.some((m) => m.id === f.id));
+        bx.innerHTML = fr.length ? fr.map((f) => `<div class="it">${av(f)}<span class="dot ${f.online ? "on" : ""}"></span><span class="nm">${esc(f.name)}</span><button class="b m s" data-pick="${esc(f.name)}">Inviter</button></div>`).join("") : `<p class="note">Aucun ami à inviter pour l'instant.</p>`;
+        bx.querySelectorAll("[data-pick]").forEach((b) => b.onclick = async () => { b.disabled = true; await inv(b.dataset.pick); });
+      }).catch(() => { const bx = $o("#al_f"); if (bx) bx.innerHTML = ""; });
+    }
     on("#al_q", async () => { if (!confirm("Quitter l'alliance ?")) return; try { await rpc("alliance_leave"); } catch (e) {} allianceUI(); });
   }
   window.EC_allianceUI = allianceUI;
@@ -620,9 +649,10 @@
   /* ---------------- fenêtres surgissantes (invitations, alliance) ---------------- */
   function pop(html, btns) {
     const el = document.createElement("div"); el.id = "xlvl";
-    el.innerHTML = `<div class="lv"><img src="icon-512.png" alt="">${html}<div class="rw">${btns.map((b, i) => `<button class="b ${i === 0 ? "m" : ""}" data-i="${i}">${b[0]}</button>`).join("")}</div></div>`;
+    el.innerHTML = `<div class="lv"><button type="button" class="xcl" aria-label="Fermer">✕</button><img src="icon-512.png" alt="">${html}<div class="rw">${btns.map((b, i) => `<button class="b ${i === 0 ? "m" : ""}" data-i="${i}">${b[0]}</button>`).join("")}</div></div>`;
     document.body.appendChild(el);
     el.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => { el.remove(); const f = btns[+b.dataset.i][1]; if (f) f(); });
+    el.querySelector(".xcl").onclick = () => el.querySelector(`[data-i="${btns.length - 1}"]`).click(); /* la croix = le dernier bouton (Fermer, Plus tard...) */
   }
   window.EC_pop = pop;
   const inGame = () => { try { const N = C().net(), G = C().G(); const m = document.querySelector("#modal"); return (N && N.inGame) || (G && G.hands && !(m && m.classList.contains("on"))); } catch (e) { return false; } };
@@ -636,6 +666,7 @@
       if (!chatSync.done) chatSync();
       if (h) {
         const P = C().P; const was = !!P.vipSrv; P.vipSrv = !!h.vip; if (was !== P.vipSrv) C().save();
+        if (!!h.als !== !!P.alsSrv) { P.alsSrv = !!h.als; C().save(); if (h.als) pop(`<h2>🥨 Mode alsacien offert !</h2><p>Hopla ! Un cadeau rien que pour toi : active-le dans les réglages de l'accueil, les joueurs ordinateur parleront alsacien.</p>`, [["Super !", () => { try { if (!inGame()) C().home(); } catch (e) {} }]]); } /* 27/12 : cadeau d'Antoine, invisible pour les autres */
         /* 21/12 (Antoine) : VIP offert (par moi, un parrainage ou un cadeau) => message de félicitations une fois */
         if (P.vipSrv && !P.vipCongr) { P.vipCongr = 1; C().save(); vipCongrats("On t'offre le VIP EasyCards 🎁"); }
         else if (!window.EC_isVIP() && P.vipCongr) { P.vipCongr = 0; C().save(); }
@@ -678,7 +709,7 @@
   /* ---------------- accueil : couronne + boutons ---------------- */
   function refreshHome() {
     const bd = document.getElementById("ec_unread"); if (bd) { bd.textContent = unread; bd.classList.toggle("on", unread > 0); }
-    const ct = document.getElementById("ec_cat"); if (ct) { const P = C().P; const lk = lvl() < CAT_LVL; const CI = `<i class="eci"><img src="icon-192.png" alt="Le Chat"></i>`; ct.innerHTML = lk ? `${CI}<b>Défi du jour : bats le chat</b><small>🔒 Débloqué au niveau ${CAT_LVL}</small>` : catDone() ? (P.catWin === today() ? `${CI}<b>Chat battu aujourd'hui 🏆</b>` : `${CI}<b>Défi du chat : <span style="font-weight:600;opacity:.85">revanche demain</span></b>`) : `${CI}<b>Défi du jour : bats le chat</b><small>Partie offerte · défi réussi = +${CAT_LG} points de ligue</small>`; ct.classList.toggle("done", lk || catDone()); ct.classList.toggle("one", !lk && catDone()); }
+    const ct = document.getElementById("ec_cat"); if (ct) { const P = C().P; const lk = lvl() < CAT_LVL; const CI = `<i class="eci"><img src="icon-192.png" alt="Le Chat"></i>`; ct.innerHTML = lk ? `${CI}<b>Défi du jour : bats le chat</b><small>🔒 Débloqué au niveau ${CAT_LVL}</small>` : catDone() ? (P.catWin === today() ? `${CI}<b>Chat battu aujourd'hui 🏆</b>` : `${CI}<b>Défi du chat : <span style="font-weight:600;opacity:.85">revanche demain</span></b>`) : `${CI}<b>Défi du jour : bats le chat</b><small>Défi réussi = 1 partie en ligne offerte + ${CAT_LG} points de ligue</small>`; ct.classList.toggle("done", lk || catDone()); ct.classList.toggle("one", !lk && catDone()); }
     const fr = document.getElementById("ec_freeL"); if (fr) { const n = window.EC_freeLeft("net"); fr.textContent = DEV() ? "♾️ Accès complet" : `♾️ Contre l'ordi : illimité${n ? ` · 🎁 ${n} partie${n > 1 ? "s" : ""} en ligne offerte${n > 1 ? "s" : ""}` : ""}`; }
     const lg = document.querySelector("header .logo"); if (lg) lg.classList.toggle("ecvip", window.EC_isVIP());
   }
@@ -689,14 +720,13 @@
     box.style.position = "relative";
     const cr = document.createElement("button"); cr.className = "ec-crown"; cr.id = "ec_crown"; cr.setAttribute("aria-label", "Mes récompenses"); cr.textContent = "👑"; cr.onclick = rewardsUI; box.prepend(cr);
     const rb = document.createElement("button"); rb.className = "ec-crown ec-ref"; rb.id = "ec_ref"; rb.setAttribute("aria-label", "Parrainage"); rb.textContent = "🎁"; rb.onclick = refUI; box.prepend(rb);
-    const md = document.createElement("button"); md.className = "ec-crown ec-ref ec-medal"; md.id = "ec_medal"; md.setAttribute("aria-label", "Classement de la donne du jour"); md.textContent = "🏅"; md.onclick = medalUI; box.prepend(md);
     const fr = document.createElement("p"); fr.className = "ec-free"; fr.id = "ec_freeL"; (M.querySelector("#m_friends.hpn") || go).after(fr); /* 15/12 : les deux gros boutons restent colles */
     const ct = document.createElement("button"); ct.className = "btn ec-cat"; ct.id = "ec_cat"; ct.onclick = catUI; fr.after(ct);
     const dy = document.createElement("button"); dy.className = "btn ec-cat ec-daily"; dy.id = "ec_daily"; dy.onclick = dailyUI; ct.before(dy); dailyBtn();
     const g = document.createElement("div"); g.className = "ec-soc";
-    g.innerHTML = `<button class="btn" id="ec_fr"><b>👥</b>Amis<span class="ec-badge" id="ec_unread"></span></button><button class="btn" id="ec_fo"><b>💬</b>Forum${lvl() < 3 ? " 🔒" : ""}</button><button class="btn" id="ec_al"><b>🛡️</b>Alliance</button><button class="btn" id="ec_vp"><b>⭐</b>VIP</button>`;
+    g.innerHTML = `<button class="btn" id="ec_fr"><b>👥</b>Amis<span class="ec-badge" id="ec_unread"></span></button><button class="btn" id="ec_al"><b>🛡️</b>Alliance</button><button class="btn" id="ec_vp"><b>⭐</b>VIP</button>`;
     if (pf.parentElement.classList.contains("hrow6")) { g.className = "ec-soc ec-in"; pf.parentElement.append(...g.children); } else pf.parentElement.after(g);
-    box.querySelector("#ec_fr").onclick = friendsUI; box.querySelector("#ec_fo").onclick = forumUI; box.querySelector("#ec_al").onclick = allianceUI; box.querySelector("#ec_vp").onclick = () => vipUI();
+    box.querySelector("#ec_fr").onclick = friendsUI; box.querySelector("#ec_al").onclick = allianceUI; box.querySelector("#ec_vp").onclick = () => vipUI();
     const pv = document.createElement("a"); pv.href = "privacy.html"; pv.target = "_blank"; pv.rel = "noopener"; pv.id = "ec_priv"; pv.textContent = "Confidentialité"; pv.style.cssText = "display:block;text-align:center;font-size:10px;color:inherit;opacity:.45;margin-top:14px;text-decoration:none"; box.appendChild(pv);
     const vr = document.createElement("p"); vr.id = "ec_ver"; vr.textContent = "Version " + (window.EC_VER || "?"); vr.style.cssText = "text-align:center;font-size:11px;opacity:.5;margin:4px 0 0"; pv.after(vr);
     refreshHome();

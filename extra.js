@@ -264,7 +264,7 @@
   /* ---------- Règles et astuces ---------- */
   const RULES = {
     belote: ["Belote", "2 équipes de 2, 32 cartes. On prend à la retourne, puis chacun doit fournir la couleur demandée, couper s'il ne peut pas, et monter à l'atout si possible. Premier à 1000 points.", ["À l'atout, le Valet (20) et le 9 (14) sont les cartes reines.", "Belote-rebelote : Roi + Dame d'atout = 20 points bonus.", "Ne prends pas sans au moins Valet ou 9 d'atout et un As à côté."]],
-    contree: ["Contrée", "Comme la belote, mais on annonce un contrat (80, 90… capot) et une couleur. Les adversaires peuvent contrer, le preneur surcontrer. Il faut réaliser au moins le contrat annoncé.", ["Annonce 80 avec Valet + 9 d'atout et un As.", "Monte de 10 par As que tu as en plus.", "Contre si tu tiens bien l'atout adverse."]],
+    contree: ["Contrée", "Comme la belote, mais on annonce un contrat (80, 90… capot) et une couleur. Les adversaires peuvent contrer, le preneur surcontrer. Il faut réaliser au moins le contrat annoncé. Seuls les points annoncés comptent (doublés si contré) : contrat réussi, le preneur marque son annonce ; contrat chuté, les adversaires marquent 160. La belote vaut 20.", ["Annonce 80 avec Valet + 9 d'atout et un As.", "Réponds à ton partenaire : Valet sec, 9 second, 3 atouts ou belote = +10 ; Valet second, 9 troisième ou 4 atouts = +20.", "Au second tour, monte de 10 par As. Prudence à partir de 120.", "Appel : défausse une petite carte de la couleur où tu as l'As.", "Contre si tu tiens bien l'atout adverse."]],
     whist: ["Whist", "3 ou 4 joueurs, le nombre de cartes change à chaque donne (1, 2, 3… puis on redescend). Annonce combien de plis tu vas faire. Pile ce que tu as annoncé : 10 points par pli (10 aussi si tu annonces 0). Raté : −10 par pli d'écart.", ["Les As et Rois font presque toujours un pli.", "Annoncer 0 est souvent malin avec des petites cartes.", "Observe ce que les autres ont annoncé avant de jouer."]],
     barbu: ["Barbu", "10 contrats, dans un ordre différent à chaque partie : pas de plis (−30 par pli), pas de cœurs (−30 par cœur), pas de dames (−50), pas de rois (−60), pas de Roi de cœur (le Barbu, −250), pas de dernier pli (−200), puis la Réussite, où l'on gagne des points (+500 au premier), et le tout compte (tout à la fois), joués deux fois : au milieu et à la fin. Le meilleur total gagne.", ["Débarrasse-toi vite de tes cartes dangereuses.", "Joue petit pour laisser les autres prendre les plis.", "À la Réussite, garde les cartes qui bloquent les autres."]],
     tarot: ["Tarot", "78 cartes avec 21 atouts et l'Excuse. Le preneur joue seul contre les autres. Il doit faire assez de points selon le nombre de bouts (1, 21, Excuse) qu'il a.", ["Prends avec au moins 2 bouts ou beaucoup d'atouts.", "Sauve ton Petit (le 1) en le jouant au bon moment.", "L'Excuse te permet de ne pas fournir une fois."]],
@@ -317,13 +317,28 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
 #xg .xc.play{cursor:pointer;outline:3px solid #ffc93c;transform:translateY(-6px)}
 #xg .xc.dim{filter:brightness(.6)}
 #xg .xhand{gap:4px}
+#xg .xarea.h8{overflow:hidden;gap:4px}
+#xg .h8t{position:relative;flex:1 1 auto;min-height:250px}
+#xg .h8s{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;width:96px}
+#xg .h8s1{left:0;top:34%}#xg .h8s3{right:0;top:34%}#xg .h8s2{left:50%;top:0;transform:translateX(-50%)}
+#xg .h8s .dchip{top:-4px;right:0}
+#xg .h8a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;object-fit:cover;font-weight:800;font-size:18px;color:#fff;background:#ff7a59;border:3px solid #e8c66a;box-shadow:0 0 0 2px rgba(0,0,0,.5),0 6px 16px rgba(0,0,0,.55)}#xg .h8s3 .h8a{background:#8b7cf6}#xg .h8s2 .h8a{background:#2fae8f}
+#xg .h8s.turn .h8a{box-shadow:0 0 0 4px rgba(232,198,106,.6),0 0 22px rgba(232,198,106,.8)}
+#xg .h8n{background:rgba(9,16,34,.8);border:1px solid rgba(232,198,106,.6);border-radius:99px;padding:1px 10px;font-weight:700;white-space:nowrap}
+#xg .h8b{display:flex;align-items:center;height:24px}#xg .h8b i{width:15px;height:23px;border-radius:3px;margin-left:-8px;background:repeating-linear-gradient(45deg,#2f5fa8 0 3px,#4c7fd0 3px 6px);border:1px solid #fff}#xg .h8b i:first-child{margin-left:0}#xg .h8b b{margin-left:5px;font-size:15px;text-shadow:0 1px 3px #000}
+#xg .h8s small{background:rgba(9,16,34,.7);border-radius:99px;padding:0 8px}
+#xg .h8c{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
+#xg .h8p{display:flex;gap:14px;justify-content:center;align-items:center;margin-bottom:8px}#xg .h8p .xback{--w:72px}
+#xg .h8 .xhand{width:100%}#xg .h8r{position:relative;width:100%}#xg .h8r+.h8r{margin-top:-34px}
+#xg .h8r .xc{position:absolute;bottom:0;transform-origin:50% 100%;transform:translateY(var(--dy)) rotate(var(--ro))}#xg .h8r .xc.play{transform:translateY(calc(var(--dy) - 8px)) rotate(var(--ro))}
+#xg .h8d{min-width:210px;font-size:18px;font-weight:800;padding:13px 26px;border:2px solid #fff1c2;background:linear-gradient(180deg,#fff1c2,#f3d27a 35%,#d9a93f 75%,#a87724);box-shadow:0 6px 18px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.6)}#xg .h8d.go{animation:h8g 1s ease-in-out infinite alternate}@keyframes h8g{to{box-shadow:0 0 22px rgba(255,214,92,.95),inset 0 2px 0 rgba(255,255,255,.6)}}
 #xg .xopp{display:flex;justify-content:space-around;width:100%}#xg .xdlme{display:flex;align-items:center;gap:6px;font:700 12px Sora,system-ui,sans-serif;margin-top:4px}
 #xg .xopp div{text-align:center;font-size:13px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.08)}
 #xg .xopp div.turn{background:rgba(255,201,60,.35)}
 #xg .xchips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 #xg .xchip{width:52px;height:52px;border-radius:50%;border:4px dashed #fff;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff}
 #xg .xdlg{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:2}
-#xg .xdlg>div{background:#12304d;border-radius:16px;padding:16px;max-width:340px;width:90%;text-align:center}
+#xg .xdlg>div{position:relative;background:linear-gradient(170deg,#0b1a3a 0%,#050a18 60%,#02040a 100%) padding-box,linear-gradient(135deg,#7fb4ff,#2f6bff 45%,#9fd0ff 75%,#2a56d8) border-box;border:1.5px solid transparent;border-radius:22px;padding:16px;max-width:360px;width:92%;max-height:88%;overflow:auto;text-align:center;box-shadow:0 0 36px rgba(47,107,255,.4)}
 `;
   document.head.appendChild(css);
   const root = document.createElement("div"); root.id = "xg"; document.body.appendChild(root);
@@ -343,9 +358,10 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
   }
   function dlg(html, btns) {
     const d = document.createElement("div"); d.className = "xdlg";
-    d.innerHTML = `<div>${html}<div class="xrow" style="margin-top:10px">${btns.map((b, i) => `<button class="xbtn ${i === btns.length - 1 ? "main" : ""}" data-i="${i}">${b[0]}</button>`).join("")}</div></div>`;
+    d.innerHTML = `<div>${btns.length === 1 ? '<button type="button" class="xcl" aria-label="Fermer">✕</button>' : ""}${html}<div class="xrow" style="margin-top:10px">${btns.map((b, i) => `<button class="xbtn ${i === btns.length - 1 ? "main" : ""}" data-i="${i}">${b[0]}</button>`).join("")}</div></div>`;
     root.appendChild(d);
     d.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => { d.remove(); btns[+b.dataset.i][1](); });
+    { const x = d.querySelector(".xcl"); if (x) x.onclick = () => d.querySelector('[data-i="0"]').click(); }
     return d;
   }
   let curMode = "", SUSP = null, SUSPOK = true;
@@ -368,18 +384,27 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
     const nxt = (p, k = 1) => ((p + H.dir * k) % N + N) % N;
     function render(playable) {
       if (run !== RUN) return;
-      const opp = [1, 2, 3].map((p) => `<div class="${H.turn === p ? "turn" : ""}" style="position:relative">${H.dl === p ? '<span class="dchip" title="Donneur">D</span>' : ""}${p === 2 && (CATON() || LVL >= 4) ? '<img src="icon-192.png" alt="" class="xcat"><br>' : ""}${NAMES[p]}<br><b>${H.hands[p].length}</b> carte${H.hands[p].length > 1 ? "s" : ""}<br><small>${scores[p]} pts</small></div>`).join("");
-      A.innerHTML = `<div class="xopp">${opp}</div>${H.dl === 0 ? '<div class="xdlme"><span class="dchip" style="position:static;display:inline-grid">D</span> Tu donnes</div>' : ""}
-      <div class="xbub" id="xbub">${H.bub || ""}</div>
-      <div class="xrow" style="margin:6px 0">${back("")}<span style="width:14px"></span>${card(top(), "", 'style="--w:70px"')}</div>
-      <div class="xlab">Couleur demandée : <b style="color:${red(H.suit) ? "#ff8a8a" : "#fff"}">${SYM[H.suit]} ${NAMEF[H.suit]}</b> · sens ${H.dir === 1 ? "↻" : "↺"}</div>
-      <div class="xmsg">${H.msg || ""}</div>
-      <div class="xrow xhand" id="xh">${H.hands[0].map((c, i) => card(c, playable ? (ok(c) ? "play" : "dim") : "", `data-i="${i}" style="--w:${H.hands[0].length > 10 ? 44 : 54}px"`)).join("")}</div>
-      <div class="xrow"><button class="xbtn" id="xdraw" ${playable ? "" : "disabled"}>${H.pend > 0 && H.turn === 0 ? "Piocher " + H.pend + " cartes" : "Piocher"}</button></div>
-      <div class="xlab">Toi : ${scores[0]} pts · partie en 100 points</div>`;
+      /* 27/12 (Antoine) : vraie table a 4 comme les autres jeux (gauche, en face, droite), main en eventail rangee par symbole, bouton Piocher en or */
+      A.classList.add("h8");
+      const seat = (p) => { const n = H.hands[p].length, cat = p === 2 && (CATON() || LVL >= 4);
+        return `<div class="h8s h8s${p} ${H.turn === p ? "turn" : ""}">${H.dl === p ? '<span class="dchip" title="Donneur">D</span>' : ""}${cat ? '<img src="icon-192.png" alt="" class="h8a">' : `<span class="h8a">${NAMES[p][0]}</span>`}<span class="h8n">${NAMES[p]}</span><span class="h8b">${"<i></i>".repeat(Math.min(n, 9))}<b>${n}</b></span><small>${scores[p]} pts</small></div>`; };
+      const ORD = { S: 0, D: 1, C: 2, H: 3 }, sorted = H.hands[0].map((c, i) => ({ c, i })).sort((a, b) => ORD[a.c.s] - ORD[b.c.s] || RANKS.indexOf(a.c.r) - RANKS.indexOf(b.c.r));
+      const W = Math.min(innerWidth, 520) - 44, big = document.body.classList.contains("comfort"), n = sorted.length, rows = n > 11 ? 2 : 1, per = Math.ceil(n / rows);
+      const cw = Math.round(Math.min(big ? 104 : 86, W / 3.6)) - (rows > 1 ? 14 : 0), ch = Math.round(cw * 1.42);
+      const line = (L) => { const st = L.length > 1 ? Math.min(cw * 0.74, (W - cw) / (L.length - 1)) : 0, x0 = (Math.min(innerWidth, 520) - 20 - cw - st * (L.length - 1)) / 2;
+        return `<div class="h8r" style="height:${ch + 14}px">${L.map(({ c, i }, k) => { const t = L.length > 1 ? k / (L.length - 1) * 2 - 1 : 0; return card(c, playable ? (ok(c) ? "play" : "dim") : "", `data-i="${i}" style="--w:${cw}px;left:${x0 + st * k}px;--ro:${(t * 6).toFixed(1)}deg;--dy:${(t * t * 9).toFixed(1)}px;z-index:${k}"`); }).join("")}</div>`; };
+      const can = playable && H.turn === 0, none = can && !H.hands[0].some(ok);
+      A.innerHTML = `<div class="h8t">${[1, 2, 3].map(seat).join("")}
+        <div class="h8c"><div class="h8p"><span id="xpile">${back("")}</span>${card(top(), "", 'style="--w:84px"')}</div>
+        <div class="xlab">Couleur : <b style="color:${red(H.suit) ? "#ff9a9a" : "#fff"}">${SYM[H.suit]} ${NAMEF[H.suit]}</b> · sens ${H.dir === 1 ? "↻" : "↺"}</div></div></div>
+      <div class="xbub" id="xbub">${H.bub || ""}</div><div class="xmsg">${H.msg || (can ? "À toi de jouer" : "")}</div>
+      <div class="xhand" id="xh">${rows > 1 ? line(sorted.slice(0, per)) + line(sorted.slice(per)) : line(sorted)}</div>
+      <div class="xrow"><button class="xbtn main h8d ${none ? "go" : ""}" id="xdraw" ${playable ? "" : "disabled"}>${H.pend > 0 && H.turn === 0 ? "Piocher " + H.pend + " cartes" : "Piocher"}</button></div>
+      <div class="xlab">${H.dl === 0 ? '<span class="dchip" style="position:static;display:inline-grid;vertical-align:middle">D</span> Tu donnes · ' : ""}Toi : <b>${scores[0]} pts</b> · partie en 100 points</div>`;
       if (playable) {
         A.querySelectorAll(".xc.play").forEach((el) => el.onclick = () => humanPlay(+el.dataset.i));
         A.querySelector("#xdraw").onclick = humanDraw;
+        A.querySelector("#xpile").onclick = () => { const b = A.querySelector("#xdraw"); if (b && !b.disabled && /^Piocher/.test(b.textContent)) b.click(); }; /* toucher la pioche marche aussi */
       }
     }
     let resolveHuman = null;
@@ -721,8 +746,8 @@ ${spots}</svg>`;
   /* ================= ÉCHECS ================= */
   const CHCSS = document.createElement("style");
   CHCSS.textContent = `
-#xg .chb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:min(96vw,440px);height:min(96vw,440px);aspect-ratio:1;box-sizing:border-box;margin:0 auto;border:6px solid #6b4a2b;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
-#xg .chb div{display:flex;align-items:center;justify-content:center;font-size:min(9.5vw,46px);line-height:1;min-width:0;min-height:0;overflow:hidden;position:relative;cursor:pointer;user-select:none}
+#xg .chb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));--bs:min(100vw,calc(100vh - 230px),640px);width:var(--bs);height:var(--bs);aspect-ratio:1;box-sizing:border-box;margin:0 0 0 50%;transform:translateX(-50%);border:4px solid #6b4a2b;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#xg .chb div{display:flex;align-items:center;justify-content:center;font-size:calc(var(--bs)*.108);line-height:1;min-width:0;min-height:0;overflow:hidden;position:relative;cursor:pointer;user-select:none}
 #xg .chb .l{background:#f0d9b5}#xg .chb .d{background:#b58863}
 #xg .chb .w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 2px 3px rgba(0,0,0,.6)}#xg .chb .b{color:#1b1b1b;text-shadow:0 1px 1px rgba(255,255,255,.35)}
 #xg .chb .sel{box-shadow:inset 0 0 0 4px #ffc93c}
@@ -730,7 +755,7 @@ ${spots}</svg>`;
 #xg .chb .tg::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(20,60,20,.45)}
 #xg .chb .tg.cap::after{width:86%;height:86%;background:none;border:4px solid rgba(20,60,20,.45)}
 #xg .chb .chk{box-shadow:inset 0 0 0 999px rgba(224,65,75,.55)}
-#xg .chcap{font-size:20px;min-height:24px;text-align:center;letter-spacing:1px}
+#xg .xarea.chx{max-width:640px;overflow-x:hidden;overflow:visible;justify-content:center;gap:4px}#xg .chcap{font-size:22px;min-height:26px;text-align:center;letter-spacing:1px}
 `;
   document.head.appendChild(CHCSS);
   const GLY = { K: "♚", Q: "♛", R: "♜", B: "♝", N: "♞", P: "♟" };
@@ -861,7 +886,7 @@ ${spots}</svg>`;
   }
   window.SC_chessBest = async (lvl) => { const S = chNew(); const t = Date.now(); const m = lvl >= 4 ? await window.CATAI.chess(S, []) : bestMove(S, lvl); return { ok: !!m, ms: Date.now() - t }; };
   function startChess() {
-    const run = ++RUN; const A = shell("Échecs");
+    const run = ++RUN; const A = shell("Échecs"); A.classList.add("chx");
     const S = chNew(); let sel = -1, targets = [], last = null, over = false, msg = CATON() ? "Le Chat 😎 : « On verra bien. » Tu joues les blancs, à toi !" : "Tu joues les blancs. À toi !", capW = [], capB = [];
     const lv = LVL === 3 ? 1 : LVL;
     function render() {
@@ -885,9 +910,9 @@ ${spots}</svg>`;
     }
     function status() {
       const ms = legalMoves(S);
-      if (!ms.length) { over = true; const mate = inCheck(S, S.turn); const iWin = mate && S.turn === "b"; msg = mate ? (iWin ? "Échec et mat ! Tu gagnes 🏆" : "Échec et mat… l'ordinateur gagne") : "Pat : partie nulle 🤝"; STATS(iWin); return true; }
-      if (S.half >= 100) { over = true; msg = "Nulle (règle des 50 coups)"; STATS(false); return true; }
-      const left = S.b.filter((p) => p && p.t !== "K"); if (!left.length) { over = true; msg = "Nulle : il ne reste que les rois"; STATS(false); return true; }
+      if (!ms.length) { over = true; const mate = inCheck(S, S.turn); const iWin = mate && S.turn === "b"; msg = mate ? (iWin ? "Échec et mat ! Tu gagnes 🏆" : "Échec et mat… l'ordinateur gagne") : "Pat : partie nulle 🤝"; if (!mate) window.EC_draw = 1; STATS(iWin); return true; }
+      if (S.half >= 100) { over = true; msg = "Nulle (règle des 50 coups) 🤝"; window.EC_draw = 1; STATS(false); return true; }
+      const left = S.b.filter((p) => p && p.t !== "K"); if (!left.length) { over = true; msg = "Nulle : il ne reste que les rois 🤝"; window.EC_draw = 1; STATS(false); return true; }
       msg = inCheck(S, S.turn) ? (S.turn === "w" ? "Échec ! Protège ton roi" : "Échec au roi adverse !") : S.turn === "w" ? "À toi !" : "L'ordinateur réfléchit…";
       return false;
     }
@@ -1015,7 +1040,8 @@ ${spots}</svg>`;
       on("[data-t]", (e) => { if (e.classList.contains("xslot")) return; act(tapTab(+e.dataset.t, +e.dataset.i)); });
       on("#xun", () => { if (undo.length) { S = JSON.parse(undo.pop()); msg = ""; render(); } });
       on("#xauto", () => autoFinish());
-      on("#xnew", () => dlg("<p>Abandonner cette donne et en commencer une nouvelle ?</p>", [["Non", () => {}], ["Oui", () => startSolitaire()]]));
+      on("#xnew", () => { if (S.moves < 3 || done) return startSolitaire(); /* 27/12 (Antoine) : une partie abandonnee est une partie perdue */
+        dlg("<p><b>Abandonner cette donne ?</b></p><p>Elle comptera comme perdue : <b>−5 XP</b>.</p>", [["Continuer ma partie", () => {}], ["Abandonner", () => { done = true; STATS(false); startSolitaire(); }]]); });
       /* si ca deborde encore (petit ecran), on resserre les colonnes une fois */
       const over = A.scrollHeight - A.clientHeight;
       if (over > 2 && !render._fix && (render._cut || 0) < 400) { render._fix = 1; render._cut = (render._cut || 0) + over + 4; render(); render._fix = 0; }
@@ -1050,7 +1076,18 @@ ${spots}</svg>`;
     const fl = a.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = 1800;
     o.connect(fl); fl.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.05);
   }
-  function fanfare() { if (!sndOn()) return; [[523, 0], [659, 0.12], [784, 0.24], [1047, 0.38]].forEach(([f, t]) => note(f, t, 0.18, "triangle", 0.13)); note(1047, 0.56, 0.5, "triangle", 0.12); note(784, 0.56, 0.5, "sine", 0.06); }
+  /* 27/12 (Antoine) : nouveau jingle de victoire, compose pour EasyCards (cuivres, basse, caisse claire, cymbale), environ 3 s */
+  function drum(t0, d, vol, hp) { const a = ac(); if (!a) return; const n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), c = b.getChannelData(0); for (let i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); const s = a.createBufferSource(), g = a.createGain(), h = a.createBiquadFilter(); s.buffer = b; h.type = "highpass"; h.frequency.value = hp; g.gain.value = vol; s.connect(h); h.connect(g); g.connect(a.destination); s.start(a.currentTime + t0); }
+  function fanfare() {
+    if (!sndOn()) return;
+    const br = (f, t, d, v) => { note(f, t, d, "sawtooth", v || 0.055); note(f * 1.004, t, d, "sawtooth", (v || 0.055) * 0.7); };
+    for (let k = 0; k < 6; k++) drum(k * 0.045, 0.06, 0.05 + k * 0.012, 1800); /* roulement */
+    [[392, 0.28, 0.13], [392, 0.42, 0.13], [392, 0.56, 0.13], [523, 0.70, 0.34], [466, 1.06, 0.16], [523, 1.24, 0.16], [587, 1.42, 0.3]].forEach(([f, t, d]) => { br(f, t, d, 0.07); br(f * 0.75, t, d, 0.035); });
+    [[659, 0.07], [784, 0.06], [1047, 0.05], [523, 0.05]].forEach(([f, v]) => br(f, 1.76, 1.25, v)); /* accord final */
+    [[131, 0.7], [131, 1.06], [147, 1.42], [131, 1.76]].forEach(([f, t], i) => note(f, t, i === 3 ? 1.1 : 0.28, "triangle", 0.16));
+    [0.7, 1.06, 1.42, 1.76].forEach((t) => drum(t, 0.12, 0.13, 900)); drum(1.76, 1.3, 0.09, 6000);
+    [1568, 2093, 2637, 3136].forEach((f, i) => note(f, 1.95 + i * 0.09, 0.22, "sine", 0.035)); /* paillettes */
+  }
   /* trompette triste « wah wah wah waaah » (son synthétisé, original) */
   function sadTrombone() { if (!sndOn()) return; [[294, 0, 0.42], [277, 0.45, 0.42], [262, 0.9, 0.42]].forEach(([f, t, d]) => note(f, t, d, "sawtooth", 0.09, f * 0.985)); note(247, 1.35, 1.3, "sawtooth", 0.1, 240, 5); }
   function coinSnd() { if (!sndOn()) return; note(988, 0, 0.08, "square", 0.05); note(1319, 0.08, 0.25, "square", 0.05); }
@@ -1195,12 +1232,12 @@ ${spots}</svg>`;
     const box = document.createElement("div"); box.id = "xcel"; document.body.appendChild(box);
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const list = win ? WIN : LOSE;
-    const v = info.anim != null && list[info.anim] ? list[info.anim] : rnd(list);
+    const v = info.draw ? { a: "xwink .9s", emo: "🤝", txt: "Partie nulle, bien défendu !", fx: "" } : info.anim != null && list[info.anim] ? list[info.anim] : rnd(list);
     const cv = document.createElement("canvas"); box.appendChild(cv);
     if (v.fx === "grey") { const g = document.createElement("div"); g.className = "grey"; box.appendChild(g); }
     const stage = document.createElement("div"); stage.className = "stage"; box.appendChild(stage);
     if (v.props) stage.insertAdjacentHTML("beforeend", reduce ? v.props.replace(/animation:[^;"]*/g, "") : v.props);
-    const cat = document.createElement("div"); cat.className = "cat"; if (!reduce) cat.style.animation = v.a + " ease-out both"; if (!win) cat.style.filter = "saturate(.55) brightness(.9)";
+    const cat = document.createElement("div"); cat.className = "cat"; if (!reduce) cat.style.animation = v.a + " ease-out both"; if (!win && !info.draw) cat.style.filter = "saturate(.55) brightness(.9)";
     cat.innerHTML = `<span class="emo">${v.emo}</span>`; stage.appendChild(cat);
     const b = document.createElement("div"); b.className = "bub"; b.textContent = v.txt; box.appendChild(b);
     if (tok) { const t = document.createElement("div"); t.className = "tok"; t.textContent = `+${tok} jetons 🪙`; box.appendChild(t); }
@@ -1211,7 +1248,7 @@ ${spots}</svg>`;
       else if (v.fx === "coins") fireworks(cv, 2400, Array.from({ length: 40 }, () => ({ x: Math.random() * innerWidth, y: -Math.random() * innerHeight, v: 4 + Math.random() * 4, r: Math.random() * 6 })));
       else if (v.fx === "rain") rain(cv, 2400);
     }
-    if (win) { fanfare(); if (tok) setTimeout(coinSnd, 500); } else sadTrombone();
+    if (win) { fanfare(); if (tok) setTimeout(coinSnd, 2600); } else if (!info.draw) sadTrombone();
     let life = 2800;
     if (rocket) {
       life = 4800;
@@ -1260,7 +1297,11 @@ ${spots}</svg>`;
     /* 21/12 (Antoine) : victoire = 50 XP en 2 contre 2 et a 3 joueurs, 60 XP a 4 joueurs (1 contre 3).
        Solitaire (plus facile seul, annulation illimitee) : +15 XP par reussite, +5 si moins de 5 minutes, rien perdu en cas d'abandon. */
     let xp;
-    if (md === "solitaire") xp = win ? 15 + (window.EC_solFast ? 5 : 0) : 0;
+    const draw = !!window.EC_draw && !win; window.EC_draw = 0;
+    /* 27/12 (Antoine) : solitaire perdu = -5 XP. Mesure sur 40 000 donnes : 11 % de reussite pour un debutant, 47 % pour un joueur attentif ; l'equilibre est a 1 partie gagnee sur 4. */
+    if (md === "solitaire") xp = win ? 15 + (window.EC_solFast ? 5 : 0) : -5;
+    /* 27/12 (Antoine) : echecs = 1 contre 1, la recompense suit la force de l'adversaire ; partie nulle recompensee ; perdre contre plus fort coute moins */
+    else if (md === "echecs") { const k = [0, 1, 2, 1, 3][G0.lvl] || 0; xp = win ? [20, 35, 50, 80][k] : draw ? [5, 10, 20, 40][k] : [-15, -10, -5, -5][k]; }
     else xp = win ? (TEAMG.includes(md) || SOLOG.includes(md) || nP <= 3 ? 50 : 60) : -10; /* 27/12 (Antoine) : defaite -10 au lieu de -20 */
     const catBonus = !!G0.catRun && !win; /* 27/12 (Antoine) : le defi du Chat est un bonus, on n'y perd jamais d'XP */
     if (catBonus) xp = 0;
@@ -1268,6 +1309,7 @@ ${spots}</svg>`;
     const floor = core.lvFloor(Math.max(P.lvlMax || 0, before));
     if (P.xp + xp < floor) xp = floor - P.xp;
     P.xp += xp;
+    if (G0.lvl >= 4) P.catX = (P.catX || 0) + 1; /* experience du Chat */
     const N0 = core.net ? core.net() : null, online = !!(N0 && N0.role !== "solo");
     { const s = statOf(P, md); s.g++; if (win) { s.w++; s.s++; s.b = Math.max(s.b, s.s); } else s.s = 0; if (online) { s.og++; if (win) s.ow++; } }
     /* 14/12 : contre l'ordinateur c'est gratuit et illimité, donc pas de jetons ni de ligue (seulement l'XP) */
@@ -1280,12 +1322,12 @@ ${spots}</svg>`;
     let lg = null; try { lg = lgApply(win); } catch (e) {}
     core.save();
     const L1 = core.level(), to = L1.i > before ? 100 : Math.round(L1.x / L1.need * 100);
-    celebrate(win, tok, rocket, { xp, from, to, vipBase, vipTok, lg });
+    celebrate(win, tok, rocket, { draw, xp, from, to, vipBase, vipTok, lg });
     if (lg && lg.up) setTimeout(() => window.EC_askReview && window.EC_askReview("ligue"), 6500);
     return { xp, tok, rocket, lg };
   };
-  /* ---------- ligues par jeu : Newbie → Bronze → Argent → Or → Diamant (10 étapes chacune) → classement mondial ---------- */
-  const LGN = ["Newbie", "Bronze", "Argent", "Or", "Diamant", "Mondial"];
+  /* ---------- ligues par jeu : Débutant → Bronze → Argent → Or → Diamant (10 étapes chacune) → classement mondial ---------- */
+  const LGN = ["Débutant", "Bronze", "Argent", "Or", "Diamant", "Mondial"];
   const LGI = ["🐣", "🥉", "🥈", "🥇", "💎", "🌍"];
   const LGMODES = ["belote", "contree", "manille", "whist", "barbu", "tarot", "president", "cinqrois"]; /* jeux jouables en ligne */
   const lgIdx = (pts) => Math.min(5, Math.floor((pts || 0) / 10));
@@ -1324,11 +1366,11 @@ ${spots}</svg>`;
   window.EC_lgHTML = (mode, name) => { const L = lgInfo(mode); return `<span class="${L.cls}" title="${L.name}">${String(name == null ? "" : name).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";")}</span>`; };
 
   /* ---------- bonus par niveau ---------- */
-  const PERKS = (() => { const p = [[2, "<img class=\"ecat\" src=\"icon-192.png\" alt=\"\"> Le défi du jour : affronter le Chat (XP + 4 points de ligue)"], [3, "📸 Mettre une photo de profil"], [5, "♞ Les échecs et le mode alsacien 🥨"], [5, "💬 Écrire librement dans le chat des tables"], [10, "🤖 Choisir le nom des joueurs ordinateur"]]; (window.EC_DECORS || []).forEach((d) => { if (d[2] > 1) p.push([d[2], "🎨 Nouveau décor : " + d[1]]); }); return p.sort((a, b) => a[0] - b[0]); })();
+  const PERKS = (() => { const p = [[2, "<img class=\"ecat\" src=\"icon-192.png\" alt=\"\"> Le défi du jour : affronter le Chat (1 partie en ligne offerte + 4 points de ligue)"], [3, "📸 Mettre une photo de profil"], [5, "♞ Les échecs"], [5, "💬 Écrire librement dans le chat des tables"], [10, "🤖 Choisir le nom des joueurs ordinateur"]]; (window.EC_DECORS || []).forEach((d) => { if (d[2] > 1) p.push([d[2], "🎨 Fond d'écran offert : " + d[1]]); }); return p.sort((a, b) => a[0] - b[0]); })();
   window.SC_PERKS = PERKS;
   window.SC_perksHTML = function () {
     const core = C(); const L = core ? core.level() : { n: 1 }; if (core && core.dev && core.dev()) L.n = 99;
-    return `<h2>Bonus de niveau ⭐</h2><p style="font-size:13px;opacity:.8">Tu gagnes de l'XP à chaque partie : +50 par victoire (+60 à 4 joueurs chacun pour soi), +15 au solitaire, −10 par défaite (jamais au défi du Chat). Un niveau atteint est acquis pour toujours.</p><ul style="list-style:none;padding:0;margin:8px 0">${PERKS.map(([n, t]) => `<li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;gap:8px"><span>${t}</span><b style="white-space:nowrap">${L.n >= n ? "✅" : "Niv. " + n}</b></li>`).join("")}</ul><p style="font-size:12px;opacity:.6">Certains bonus arrivent avec les prochaines mises à jour.</p>`;
+    return `<h2>Bonus de niveau ⭐</h2><p style="font-size:13px;opacity:.8">Tu gagnes de l'XP à chaque partie : +50 par victoire (+60 à 4 joueurs chacun pour soi), +15 au solitaire, −10 par défaite, −5 au solitaire (jamais au défi du Chat). Un niveau atteint est acquis pour toujours.</p><ul style="list-style:none;padding:0;margin:8px 0">${PERKS.map(([n, t]) => `<li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;gap:8px"><span>${t}</span><b style="white-space:nowrap">${L.n >= n ? "✅" : "Niv. " + n}</b></li>`).join("")}</ul><p style="font-size:12px;opacity:.6">Certains bonus arrivent avec les prochaines mises à jour.</p>`;
   };
   /* ---------- parchemin de règles au lancement d'une partie ---------- */
   window.SC_intro = function (mode, go) {
@@ -1416,7 +1458,7 @@ ${spots}</svg>`;
   css.textContent = `
 #xon{position:fixed;inset:0;z-index:10000;display:none;background:rgba(3,10,26,.72);backdrop-filter:blur(3px);color:#fff;font-family:Sora,system-ui,sans-serif;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 14px)}
 #xon.on{display:block}
-#xon .bx{max-width:480px;margin:0 auto;background:linear-gradient(#17304f,#0e2038);border:1px solid rgba(243,210,122,.45);border-radius:20px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#xon .bx{max-width:480px;margin:0 auto;background:linear-gradient(170deg,#0b1a3a 0%,#050a18 60%,#02040a 100%) padding-box,linear-gradient(135deg,#7fb4ff,#2f6bff 45%,#9fd0ff 75%,#2a56d8) border-box;border:1.5px solid transparent;border-radius:22px;padding:16px;box-shadow:0 0 36px rgba(47,107,255,.4),0 22px 50px rgba(0,0,0,.7)}
 #xon h2{margin:2px 0 10px;color:#f3d27a;font-size:20px;text-align:center}
 #xon h3{margin:14px 0 6px;font-size:15px;color:#ffe08a}
 #xon .b{border:0;border-radius:12px;padding:11px 14px;font:600 14px Sora,system-ui,sans-serif;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;width:100%;margin-top:8px}
@@ -1452,7 +1494,7 @@ ${spots}</svg>`;
   const close = () => { ov.classList.remove("on"); clearInterval(ov._iv); };
   let inGame = false;
   const goHome = () => { if (inGame) { inGame = false; return; } try { core().home(); } catch (e) {} };
-  const show = (html) => { ov.innerHTML = `<div class="bx">${html}<button class="b" id="on_x">Fermer</button></div>`; ov.classList.add("on"); ov.scrollTop = 0; ov.querySelector("#on_x").onclick = () => { close(); goHome(); }; };
+  const show = (html) => { ov.innerHTML = `<div class="bx"><button type="button" class="xcl" id="on_c" aria-label="Fermer">✕</button>${html}<button class="b" id="on_x">Fermer</button></div>`; ov.classList.add("on"); ov.scrollTop = 0; ov.querySelector("#on_x").onclick = () => { close(); goHome(); }; ov.querySelector("#on_c").onclick = () => ov.querySelector("#on_x").click(); /* 27/12 (Antoine) : croix en haut a droite */ };
   const avHTML = (p) => p && p.avatar ? `<img class="av" src="${esc(p.avatar)}" alt="">` : `<span class="av">${esc((p && p.name || "?")[0].toUpperCase())}</span>`;
 
   /* 27/12 (Antoine) : en premier le classement mondial general (moyenne de tous les jeux), puis un classement par jeu, et les statistiques par jeu */
@@ -1497,7 +1539,7 @@ ${spots}</svg>`;
       if (s && ["belote", "contree"].includes(m)) bits.push(`belotes : <b>${s.r}</b>`);
       return `<div class="stc" data-st="${m}"><div class="sth"><b>${GNM[m]}</b>${I ? `<span class="${I.cls}">${I.icon} ${I.name}</span>` : ""}</div>${I && I.i < 5 ? `<div class="st">${Array.from({ length: 10 }, (_, k) => `<i class="${k < I.step ? "on" : ""}"></i>`).join("")}</div>` : I ? `<div class="note">🌍 ${I.world} pts au-dessus de Diamant</div>` : ""}${bits.length ? `<div class="stx">${bits.join(" · ")}</div>` : ""}</div>`;
     }).join("");
-    return `<h3>📊 Mes statistiques, jeu par jeu</h3><p style="margin:2px 0 6px">Depuis le début : <b>${P.games || 0}</b> partie${(P.games || 0) > 1 ? "s" : ""}, <b>${P.wins || 0}</b> victoire${(P.wins || 0) > 1 ? "s" : ""}</p>${cards || `<p class="note">Termine une partie et tes statistiques s'affichent ici.</p>`}<button class="b" id="st_rec">🏆 Mes meilleurs scores</button><p class="note">Le détail par jeu compte à partir de la version du 27 décembre 2026. Ligues (en ligne) : Newbie → Bronze → Argent → Or → Diamant → Mondial, 10 étapes chacune. Une ligue atteinte reste acquise.</p>`;
+    return `<h3>📊 Mes statistiques, jeu par jeu</h3><p style="margin:2px 0 6px">Depuis le début : <b>${P.games || 0}</b> partie${(P.games || 0) > 1 ? "s" : ""}, <b>${P.wins || 0}</b> victoire${(P.wins || 0) > 1 ? "s" : ""}</p>${cards || `<p class="note">Termine une partie et tes statistiques s'affichent ici.</p>`}<button class="b" id="st_rec">🏆 Mes meilleurs scores</button><p class="note">Le détail par jeu compte à partir de la version du 27 décembre 2026. Ligues (en ligne) : Débutant → Bronze → Argent → Or → Diamant → Mondial, 10 étapes chacune. Une ligue atteinte reste acquise.</p>`;
   }
   async function rankUI(tab) {
     tab = tab || "lig";
@@ -1519,7 +1561,7 @@ ${spots}</svg>`;
         };
         rankGame = ""; await lgPush(); if (tok !== rankUI._n) return; draw();
       } else if (tab === "how") {
-        body.innerHTML = `<h3>Comment monter ?</h3><p class="note" style="font-size:13px;opacity:.9">Chaque jeu a ses propres ligues : 🐣 Newbie → 🥉 Bronze → 🥈 Argent → 🥇 Or → 💎 Diamant, puis 🌍 classement mondial. Il faut 10 points pour franchir une ligue.</p>
+        body.innerHTML = `<h3>Comment monter ?</h3><p class="note" style="font-size:13px;opacity:.9">Chaque jeu a ses propres ligues : 🐣 Débutant → 🥉 Bronze → 🥈 Argent → 🥇 Or → 💎 Diamant, puis 🌍 classement mondial. Il faut 10 points pour franchir une ligue.</p>
         <table><tr><td>Victoire</td><td>+1 si c'est tout juste … +4 pour une belle victoire (grand écart de points)</td></tr><tr><td>Défaite</td><td>−1 si tu perds de peu … −3 pour une lourde défaite (ou dernière place)</td></tr></table>
         <p class="note" style="font-size:13px;opacity:.9;margin-top:8px">Une ligue atteinte reste acquise. À la table, ton nom prend la couleur de ta ligue dans ce jeu (bronze, argent, or, diamant) et un laurier d'or l'entoure au classement mondial. Classement mondial général = la moyenne de tes points sur les 8 jeux en ligne ; chaque jeu a aussi son propre classement.</p><h3>Chat : on reste courtois 🙂</h3><p class="note" style="font-size:13px;opacity:.9">Une insulte n'est jamais envoyée. La première fois, tu reçois un avertissement. Ensuite, chaque insulte bloque ton chat écrit pendant 1 semaine (tables, messages privés et forum). Tu peux toujours jouer et envoyer des smileys.</p>`;
       } else {
@@ -1576,16 +1618,18 @@ ${spots}</svg>`;
     const gains = (window.SC_PERKS || []).filter((p) => p[0] === n).map((p) => p[1]);
     const dec = (window.EC_DECORS || []).find((d) => d[2] === n);
     const el = document.createElement("div"); el.id = "xlvl";
-    el.innerHTML = `<div class="lv"><img src="icon-512.png" alt=""><div class="st">⭐</div><h2>Bravo !</h2><p class="big">Niveau ${n}</p><p>Le chat est fier de toi, continue comme ça 😺</p>${gains.length ? `<div class="gn">${gains.map((g) => `<div>🎁 ${g}</div>`).join("")}</div>` : ""}${dec ? `<img class="th" src="bg/t_${dec[0]}.jpg" alt="">` : ""}<div class="rw">${dec ? `<button class="b m" id="lv_try">Essayer ce décor</button>` : ""}<button class="b" id="lv_ok">Super !</button></div></div>`;
+    el.innerHTML = `<div class="lv"><button type="button" class="xcl" aria-label="Fermer">✕</button><img src="icon-512.png" alt=""><div class="st">⭐</div><h2>Bravo !</h2><p class="big">Niveau ${n}</p><p>Le chat est fier de toi, continue comme ça 😺</p>${gains.length ? `<div class="gn">${gains.map((g) => `<div>🎁 ${g}</div>`).join("")}</div>` : ""}${dec ? `<img class="th" src="bg/t_${dec[0]}.jpg" alt="">` : ""}<div class="rw">${dec ? `<button class="b m" id="lv_try">Essayer ce fond d'écran</button>` : ""}<button class="b" id="lv_ok">Super !</button></div></div>`;
     document.body.appendChild(el);
     const done = () => el.remove();
+    el.querySelector(".xcl").onclick = () => el.querySelector("#lv_ok").click();
     el.querySelector("#lv_ok").onclick = () => { done(); if (n >= 3) setTimeout(() => window.EC_askReview && window.EC_askReview("niveau"), 600); };
     const tr = el.querySelector("#lv_try"); if (tr) tr.onclick = () => { C.setTheme(dec[0]); done(); };
   }
   const lvCss = document.createElement("style");
   lvCss.textContent = `#xlvl{position:fixed;inset:0;z-index:100000;background:rgba(3,10,26,.78);display:flex;align-items:center;justify-content:center;font-family:Sora,system-ui,sans-serif;color:#fff;animation:lvf .3s}
-#xlvl .lv{position:relative;width:min(88vw,360px);text-align:center;background:linear-gradient(#1d3a63,#0e2038);border:2px solid #f3d27a;border-radius:22px;padding:18px 16px;box-shadow:0 0 40px rgba(243,210,122,.45)}
-#xlvl .lv>img:first-child{width:130px;height:130px;border-radius:26px;margin-top:-70px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:lvb 1.2s ease infinite alternate}
+#xlvl .lv{position:relative;width:min(88vw,360px);text-align:center;background:linear-gradient(170deg,#0b1a3a 0%,#050a18 60%,#02040a 100%) padding-box,linear-gradient(135deg,#7fb4ff,#2f6bff 45%,#9fd0ff 75%,#2a56d8) border-box;border:2px solid transparent;border-radius:22px;padding:18px 16px;box-shadow:0 0 36px rgba(47,107,255,.45),0 22px 50px rgba(0,0,0,.7)}
+#xlvl .xcl{position:absolute;top:8px;right:8px;float:none;margin:0}
+#xlvl .lv>img:first-child,#xlvl .lv>.xcl+img{width:130px;height:130px;border-radius:26px;margin-top:-70px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:lvb 1.2s ease infinite alternate}
 #xlvl .st{position:absolute;top:-18px;right:24%;font-size:34px;animation:lvs 1.6s linear infinite}
 #xlvl h2{margin:8px 0 0;color:#f3d27a}#xlvl .big{font-size:30px;font-weight:800;margin:2px 0 6px}
 #xlvl .gn{background:rgba(255,255,255,.08);border-radius:12px;padding:8px;margin:8px 0;text-align:left;font-size:14px;line-height:1.6}
@@ -1597,7 +1641,7 @@ ${spots}</svg>`;
   function welcomeUI() {
     const C = core(); if (!C || C.P.name) return;
     show(`<h2>Bienvenue sur EasyCards 🐱</h2><p>Choisis ton pseudo : c'est le nom que verront les autres joueurs.</p><input type="text" id="wl_n" maxlength="12" placeholder="Ton pseudo"><p class="note" id="wl_w" style="color:#ffb4a8"></p><button class="b m" id="wl_ok">C'est parti !</button>`);
-    ov.querySelector("#on_x").style.display = "none";
+    ov.querySelector("#on_x").style.display = "none"; ov.querySelector("#on_c").style.display = "none";
     ov.querySelector("#wl_ok").onclick = async () => {
       const nm = ov.querySelector("#wl_n").value.trim(), w = ov.querySelector("#wl_w");
       if (!/^[\p{L}\p{N} _.'-]{2,12}$/u.test(nm)) { w.textContent = "2 à 12 caractères : lettres, chiffres, espace, - _ . '"; return; }
@@ -1611,6 +1655,20 @@ ${spots}</svg>`;
     profileUI };
 
   /* ---------- profil : pseudo, photo (niv. 3), noms des IA (niv. 10) ---------- */
+  /* 27/12 (Antoine) : filtre automatique des photos de profil (nudite, pornographie). Tout se passe SUR le telephone, la photo refusee n'est envoyee nulle part.
+     Modele libre NSFWJS (nsfw/, licence MIT), charge seulement quand on choisit une photo. */
+  let nsfwM = null;
+  function photoOk(cv) {
+    if (!nsfwM) {
+      nsfwM = (async () => {
+        if (!window.nsfwjs) await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "nsfw/nsfwjs.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+        return window.nsfwjs.load(new URL("nsfw/", location.href).href);
+      })();
+      nsfwM.catch(() => { nsfwM = null; });
+    }
+    return nsfwM.then((m) => m.classify(cv)).then((r) => { const p = {}; r.forEach((x) => p[x.className] = x.probability); return !((p.Porn || 0) + (p.Hentai || 0) > 0.5 || (p.Sexy || 0) > 0.8); });
+  }
+  window.EC_photoOk = photoOk;
   function profileUI(fromGame) {
     if (fromGame === true) inGame = true; else if (fromGame !== "keep") inGame = false;
     const C = core(), P = C.P, n = lvlN();
@@ -1619,16 +1677,30 @@ ${spots}</svg>`;
     <div style="text-align:center">${P.avatar ? `<img src="${esc(P.avatar)}" style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid #f3d27a">` : `<div style="width:88px;height:88px;border-radius:50%;margin:auto;background:#2b4a70;display:flex;align-items:center;justify-content:center;font-size:40px">🐱</div>`}</div>
     <button class="b m" id="pf_ref" style="margin-top:10px">🎁 Parrainer un ami · 5 parties en ligne offertes</button>
     <h3>Pseudo</h3><input type="text" id="pf_n" maxlength="12" value="${esc(P.name || "")}" placeholder="Ton pseudo"><p class="note" id="pf_w" style="color:#ffb4a8"></p>
-    <h3>🎨 Décor ${n < 5 ? "🔒 niveau 5" : ""}</h3>
-    <div class="dec">${(window.EC_DECORS || []).map((d) => { const ok = n >= d[2] || !!(window.EC_isVIP && window.EC_isVIP()); const on = C.theme() === d[0] || (d[0] === "night" && C.theme() === "night"); return `<button class="dc ${on ? "on" : ""} ${ok ? "" : "lk"}" data-dc="${d[0]}" ${ok ? "" : "disabled"}>${d[0] === "night" ? '<span class="nt">🌍</span>' : `<img src="bg/t_${d[0]}.jpg" alt="" loading="lazy">`}<span>${ok ? d[1] : "🔒 Niv. " + d[2]}</span></button>`; }).join("")}</div>
-    <p class="note">${n < 5 ? "Au niveau 5, tu choisis ton décor, puis tu en gagnes un nouveau à chaque niveau." : "Touche un décor pour l'appliquer."}</p>
+    <h3>🎨 Fond d'écran</h3>
+    <div class="dec">${(window.EC_DECORS || []).map((d) => { const ok = n >= d[2] || !!(window.EC_isVIP && window.EC_isVIP()); const on = C.theme() === d[0]; return `<button class="dc ${on ? "on" : ""} ${ok ? "" : "lk"}" data-dc="${d[0]}" ${ok ? "" : "disabled"}><img src="bg/t_${d[0]}.jpg" alt="" loading="lazy"><span>${ok ? d[1] : "🔒 Niv. " + d[2]}</span></button>`; }).join("")}</div>
+    <p class="note">Touche un fond d'écran pour l'appliquer. Tu en gagnes un nouveau à chaque niveau, jusqu'au niveau 25.</p>
     <h3 class="${n < 3 ? "lock" : ""}">Photo de profil ${n < 3 ? "🔒 niveau 3" : ""}</h3>
     ${n >= 3 ? `<input type="file" id="pf_f" accept="image/*" style="display:none"><button class="b" id="pf_pick">📷 Choisir une photo</button>${P.avatar ? '<button class="b" id="pf_del">Retirer la photo</button>' : ""}` : `<p class="note">Atteins le niveau 3 pour mettre ta photo.</p>`}
     <h3 class="${n < 10 ? "lock" : ""}">Noms des joueurs ordinateur ${n < 10 ? "🔒 niveau 10" : ""}</h3>
     ${n >= 10 ? bots.map((b, i) => `<input type="text" class="pf_b" maxlength="10" value="${esc(b)}">`).join("") : `<p class="note">Au niveau 10, tu pourras renommer Sarah, Camille, Lucas et Emma.</p>`}
     <button class="b m" id="pf_ok">Enregistrer</button>`);
     const f = ov.querySelector("#pf_f");
-    if (f) { ov.querySelector("#pf_pick").onclick = () => f.click(); f.onchange = () => { const file = f.files[0]; if (!file) return; const img = new Image(); img.onload = () => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const g = cv.getContext("2d"); const s = Math.min(img.width, img.height); g.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 128, 128); P.avatar = cv.toDataURL("image/jpeg", 0.72); C.save(); URL.revokeObjectURL(img.src); profileUI("keep"); }; img.src = URL.createObjectURL(file); }; }
+    if (f) {
+      const pk = ov.querySelector("#pf_pick"); pk.onclick = () => f.click();
+      f.onchange = () => {
+        const file = f.files[0]; if (!file) return; const img = new Image(); pk.disabled = true; pk.textContent = "⏳ Vérification de la photo…";
+        const done = (msg) => { try { URL.revokeObjectURL(img.src); } catch (e) {} profileUI("keep"); if (msg) { const w = document.createElement("p"); w.className = "note"; w.id = "pf_pw"; w.style.color = "#ffb4a8"; w.textContent = msg; const p2 = ov.querySelector("#pf_pick"); if (p2) p2.after(w); } };
+        img.onerror = () => done("Cette image ne s'ouvre pas, choisis-en une autre.");
+        img.onload = async () => {
+          const s = Math.min(img.width, img.height), sq = (n) => { const cv = document.createElement("canvas"); cv.width = cv.height = n; cv.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, n, n); return cv; };
+          let ok; try { ok = await photoOk(sq(224)); } catch (e) { done("Vérification impossible pour l'instant. Réessaie avec une connexion internet."); return; }
+          if (!ok) { done("🚫 Photo refusée : pas de nudité ni d'image choquante. Choisis-en une autre."); return; }
+          P.avatar = sq(128).toDataURL("image/jpeg", 0.72); C.save(); done();
+        };
+        img.src = URL.createObjectURL(file);
+      };
+    }
     ov.querySelectorAll("[data-dc]").forEach((b) => b.onclick = () => { C.setTheme(b.dataset.dc); profileUI("keep"); });
     const d = ov.querySelector("#pf_del"); if (d) d.onclick = () => { P.avatar = null; C.save(); profileUI("keep"); };
     const rf = ov.querySelector("#pf_ref"); if (rf) rf.onclick = () => { close(); if (window.EC_refUI) window.EC_refUI(); };
@@ -1652,9 +1724,9 @@ ${spots}</svg>`;
     const ios = (() => { try { return window.Capacitor && window.Capacitor.getPlatform() === "ios"; } catch (e) { return false; } })();
     const url = ios ? (APPLE_ID ? "https://apps.apple.com/app/id" + APPLE_ID + "?action=write-review" : "https://apps.apple.com/fr/search?term=EasyCards") : "https://play.google.com/store/apps/details?id=fr.cartes.simples&showAllReviews=true";
     const el = document.createElement("div"); el.id = "xlvl";
-    el.innerHTML = `<div class="lv"><img src="icon-512.png" alt=""><h2>${why === "ligue" ? "Nouvelle ligue ! 🏆" : "Bravo, tu progresses ! ⭐"}</h2><p>Tu as l'air de te régaler 😺 Une petite note sur ${ios ? "l'App Store" : "Google Play"}, ça aide énormément EasyCards à se faire connaître.</p><div class="rw"><button class="b m" id="rv_go">⭐ Noter EasyCards</button><button class="b" id="rv_no">Plus tard</button></div></div>`;
+    el.innerHTML = `<div class="lv"><button type="button" class="xcl" aria-label="Fermer">✕</button><img src="icon-512.png" alt=""><h2>${why === "ligue" ? "Nouvelle ligue ! 🏆" : "Bravo, tu progresses ! ⭐"}</h2><p>Tu as l'air de te régaler 😺 Une petite note sur ${ios ? "l'App Store" : "Google Play"}, ça aide énormément EasyCards à se faire connaître.</p><div class="rw"><button class="b m" id="rv_go">⭐ Noter EasyCards</button><button class="b" id="rv_no">Plus tard</button></div></div>`;
     document.body.appendChild(el);
-    el.querySelector("#rv_no").onclick = () => el.remove();
+    el.querySelector("#rv_no").onclick = el.querySelector(".xcl").onclick = () => el.remove();
     el.querySelector("#rv_go").onclick = () => { P.revDone = 1; C.save(); el.remove(); try { window.open(url, "_blank"); } catch (e) { location.href = url; } };
   }
   window.EC_askReview = askReview;

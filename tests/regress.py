@@ -203,6 +203,75 @@ async def cat_tests(b):
         await pg.close()
     for k in range(0, len(L), 3): await asyncio.gather(*[one(m, n) for m, n in L[k:k + 3]])
 
+async def lot2712(b):
+    """Lot du Word du 27/12/2026 (Antoine)"""
+    pg = await page(b)
+    r = await pg.evaluate("""(()=>{const D=EC_DECORS.map(d=>d[2]);return [D.length, [...Array(24)].every((_,i)=>D.includes(i+2)||D.includes(i+1)&&i===0), new Set(EC_DECORS.map(d=>d[0])).size===D.length]})()""")
+    check('27/12 : un fond d\'ecran a chaque niveau, de 2 a 25', r[0] >= 24 and r[1] and r[2], r)
+    bg = os.path.join(os.path.dirname(__file__), '..', 'bg'); ids = await pg.evaluate('EC_DECORS.map(d=>d[0])')
+    check('27/12 : chaque fond a son image et sa vignette', all(os.path.exists(os.path.join(bg, f)) for i in ids for f in (f't_{i}.jpg', f'{i}.jpg') if f != 'jour.jpg'), [i for i in ids if not os.path.exists(os.path.join(bg, i + '.jpg'))])
+    r = await pg.evaluate("""(()=>{const c=(s,r)=>({s,r}),o={t:"H",me:0,hist:[],voids:[0,1,2,3].map(()=>new Set())},n=(L)=>L.map(x=>x.r+x.s).sort().join(" ");
+      const h1=[c("H","A"),c("H","8"),c("S","K")],h2=[c("H","9"),c("H","8"),c("S","K"),c("D","A")],h3=[c("H","J"),c("H","8"),c("S","K")];
+      return [n(CATAI.conv({...o,taker:0,hand:h1,trick:[{p:2,c:c("H","J")},{p:3,c:c("H","7")}]},h1.slice(0,2))), n(CATAI.conv({...o,taker:1,hand:h2,trick:[]},h2)), n(CATAI.conv({...o,taker:2,hand:h3,trick:[]},h3)),
+        CATAI.reply({me:0,hand:[c("C","J"),c("C","8"),c("S","K"),c("D","7"),c("D","8"),c("H","7"),c("H","8"),c("S","9")],said:[{p:2,v:80,s:"C"}],cur:{p:2,v:80,s:"C"},coinche:0})]})()""")
+    check('27/12 : As 8 sur le valet du partenaire = l\'As', r[0] == 'AH', r)
+    check('27/12 : jamais atout quand les adversaires ont pris', 'H' not in r[1], r)
+    check('27/12 : on commence par le valet d\'atout quand on a pris', r[2] == 'JH', r)
+    check('27/12 : contree, valet second = +20 sur l\'annonce du partenaire', r[3] and r[3].get('v') == 100 and r[3].get('s') == 'C', r)
+    r = await pg.evaluate("""(()=>{const f=(a,b,co)=>scoreDeal("contree",{tricksPts:[a,162-a],tricksWon:[5,3],beloteTeam:b,takerTeam:0,contract:{v:100,coinche:co||0}}).res;return [f(110,-1),f(90,-1),f(110,-1,1),f(110,0)]})()""")
+    check('27/12 : contree, seuls les points annonces comptent', r == [[100, 0], [0, 160], [200, 0], [120, 0]], r)
+    r = await pg.evaluate("""(()=>{const c=(s,r)=>({s,r}),a=[c("H","K"),c("S","Q")];return [barbuOver("barbu",a),barbuOver("barbu",[c("S","Q")])]})()""")
+    check('27/12 : barbu, la donne s\'arrete quand il n\'y a plus rien a prendre', bool(r[0]) and not r[1], r)
+    # la pause arrete vraiment la partie
+    await pg.click('[data-m="belote"]'); await pg.click('#m_go'); await pg.wait_for_timeout(1500)
+    await pg.evaluate('(()=>{const G=SC_CORE.G();G.speed=.05;G.autoPlay=true;const e=document.querySelector("#xsoc");e.classList.add("on")})()'); await pg.wait_for_timeout(700)
+    sn = 'JSON.stringify([SC_CORE.G().hands,SC_CORE.G().scores])'
+    a = await pg.evaluate(sn); await pg.wait_for_timeout(2500); c = await pg.evaluate(sn)
+    check('27/12 : une fenetre ouverte met vraiment la partie en pause contre l\'ordi', a == c)
+    await pg.evaluate('document.querySelector("#xsoc").classList.remove("on")'); await pg.evaluate('window.__iv=setInterval(()=>{const G=SC_CORE.G();if(G._autoWake){const w=G._autoWake;G._autoWake=null;w()}},200)'); await pg.wait_for_timeout(3000)
+    check('27/12 : la partie reprend apres la pause', c != await pg.evaluate(sn))
+    # le chat se ferme avec la croix
+    await pg.evaluate('SC_CORE.home()'); await pg.wait_for_timeout(500); await pg.click('#m_go'); await pg.wait_for_timeout(1200)
+    await pg.evaluate('document.querySelector("#chatBtn").click()'); await pg.wait_for_timeout(300); o1 = await pg.locator('#chX').is_visible()
+    await pg.click('#chX'); await pg.wait_for_timeout(500)
+    check('27/12 : la fenetre du chat se ferme avec la croix', o1 and not await pg.evaluate('document.querySelector("#chat").classList.contains("on")'))
+    # menu en ligne : ligue + progression sur 10 ; croix sur la fenetre
+    await pg.evaluate('SC_CORE.home()'); await pg.wait_for_timeout(600); await pg.click('#m_friends'); await pg.wait_for_timeout(500)
+    check('27/12 : menu en ligne, ligue et progression sur 10', 'sur 10' in await pg.inner_text('#ng_lg'), await pg.inner_text('#ng_lg'))
+    await pg.click('#modal .xcl'); await pg.wait_for_timeout(400)
+    check('27/12 : la croix ferme la fenetre en ligne', await pg.locator('#modal.on .box.home').count() == 1)
+    # filtre des photos : nudite refusee, photo normale acceptee, pas de photo sans verification
+    r = await pg.evaluate("""(async()=>{const c=document.createElement("canvas");c.width=c.height=8;let v="Porn";window.nsfwjs={load:async()=>({classify:async()=>[{className:v,probability:.9}]})};const a=await EC_photoOk(c);v="Neutral";const b=await EC_photoOk(c);v="Sexy";return [a,b,await EC_photoOk(c)]})()""")
+    check('27/12 : filtre automatique des photos', r == [False, True, False], r)
+    # le Chat apprend
+    r = await pg.evaluate('(()=>{const P=SC_CORE.P;return [typeof P.catX==="number"||P.catX===undefined, CATAI.CAT.hab]})()')
+    check('27/12 : le Chat a une memoire des habitudes', r[0] and 'belote' in r[1], r)
+    check('lot 27/12 sans erreur', not pg._errs, pg._errs[:3]); await pg.close()
+    # huit americain a la table
+    pg = await page(b); await start(pg, 'huit'); await pg.wait_for_timeout(1200)
+    r = await pg.evaluate("""(()=>{const s=[...document.querySelectorAll("#xg .h8r .xc")].map(e=>e.dataset.i),H=document.querySelectorAll("#xg .h8s").length,d=document.querySelector("#xg .h8d");return [s.length,H,d&&d.textContent]})()""")
+    check('27/12 : huit americain, 3 adversaires autour de la table, ma main et le bouton Piocher', r[0] >= 5 and r[1] == 3 and 'iocher' in (r[2] or ''), r)
+    check('huit sans erreur', not pg._errs, pg._errs[:3]); await pg.close()
+    # recherche de joueurs (serveur simule)
+    pg = await page(b); seen = []
+    async def srv(route):
+        u = route.request.url; H = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*'}; o = None
+        if route.request.method == 'OPTIONS': return await route.fulfill(status=200, headers=H, body='')
+        if '/auth/' in u: o = {'access_token': 'x', 'refresh_token': 'y', 'expires_at': 9999999999, 'user': {'id': 'moi'}}
+        if 'set_profile' in u: o = {'id': 'moi', 'name': 'Testeur', 'rating': 1000}
+        if 'players_search' in u: o = [{'id': 'a', 'name': 'Marion', 'level': 7, 'online': True, 'friend': False, 'ally': False}]
+        if 'friends_list' in u: o = [{'id': 'c', 'name': 'Domko', 'level': 9, 'online': True, 'status': 'ok'}]
+        if 'alliance_info' in u: o = {'name': 'Les As', 'ceo': 'moi', 'members': [{'id': 'moi', 'name': 'Testeur', 'level': 5, 'online': True}]}
+        if 'alliance_invite' in u or 'friend_request' in u: seen.append(json.loads(route.request.post_data)['p_name']); o = 'ok' if 'alliance' in u else 'envoye'
+        await route.fulfill(status=200, headers=H, content_type='application/json', body=json.dumps(o))
+    await pg.unroute('https://stocrptwvdqndbtknfae.supabase.co/**'); await pg.route('https://stocrptwvdqndbtknfae.supabase.co/**', srv)
+    await pg.click('#ec_fr'); await pg.wait_for_selector('#fr_n'); await pg.fill('#fr_n', 'mar'); await pg.wait_for_selector('#fr_s [data-pick]', timeout=5000); await pg.click('#fr_s [data-pick]'); await pg.wait_for_timeout(400)
+    check('27/12 : amis, on tape le debut du pseudo et on ajoute', seen == ['Marion'], seen)
+    await pg.evaluate('EC_allianceUI()'); await pg.wait_for_selector('#al_f [data-pick]', timeout=5000); await pg.click('#al_f [data-pick]'); await pg.wait_for_timeout(400)
+    await pg.fill('#al_i', 'mar'); await pg.wait_for_selector('#al_s [data-pick]', timeout=5000); await pg.click('#al_s [data-pick]'); await pg.wait_for_timeout(400)
+    check('27/12 : alliance, inviter un ami puis un joueur cherche', seen == ['Marion', 'Domko', 'Marion'], seen)
+    check('recherche de joueurs sans erreur', not pg._errs, pg._errs[:3]); await pg.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**({'executable_path': os.environ['PW_CHROME']} if os.environ.get('PW_CHROME') else {}))
@@ -282,13 +351,13 @@ async def main():
         check('acces complet : decor galaxie applique en plein ecran', 'bg/galaxie.jpg' in bg and bg.endswith('|block'), bg)
         await pg.click('#m_prof'); await pg.wait_for_timeout(500)
         lk = await pg.locator('#xon .dc.lk').count()
-        check('acces complet : tous les decors debloques dans le profil', lk == 0 and await pg.locator('#xon .dc').count() == 12, lk)
+        check('acces complet : tous les decors debloques dans le profil', lk == 0 and await pg.locator('#xon .dc').count() == await pg.evaluate('EC_DECORS.length'), lk)
         await pg.close()
         # 6. felicitations du chat au passage de niveau
         pg = await page(b)
         await pg.evaluate('window.EC_levelUp(6)'); await pg.wait_for_timeout(400)
         txt = await pg.inner_text('#xlvl') if await pg.locator('#xlvl').count() else ''
-        check('felicitations niveau 6 avec nouveau decor', 'Niveau 6' in txt and 'Plage' in txt, txt[:80]); await pg.close()
+        check('felicitations niveau 6 avec nouveau decor', 'Niveau 6' in txt and await pg.evaluate('EC_DECORS.find(d=>d[2]===6)[1]') in txt, txt[:300]); await pg.close()
         # 7. premier lancement : choix du pseudo
         pg = await page(b, name=False); await pg.wait_for_timeout(1500)
         check('premier lancement : choix du pseudo', await pg.locator('#wl_n').count() == 1); await pg.close()
@@ -363,9 +432,7 @@ async def main():
         check('couronne en haut a droite', await pg.locator('#modal .ec-crown:not(.ec-ref)').count() == 1)
         await pg.click('#ec_crown'); await pg.wait_for_timeout(300)
         check('recompenses visibles', 'récompenses' in (await pg.inner_text('#xsoc')).lower()); await pg.click('#sc_x')
-        check('boutons amis, forum, alliance, VIP', await pg.locator('#ec_fr, #ec_fo, #ec_al, #ec_vp').count() == 4)
-        await pg.click('#ec_fo'); await pg.wait_for_timeout(300)
-        check('forum verrouille avant le niveau 3', 'niveau 3' in await pg.inner_text('#xsoc')); await pg.click('#sc_x')
+        check('boutons amis, alliance, VIP ; plus de forum (27/12)', await pg.locator('#ec_fr, #ec_al, #ec_vp').count() == 3 and await pg.locator('#ec_fo').count() == 0)
         await pg.click('#ec_vp'); await pg.wait_for_timeout(300); await pg.click('#vp_buy'); await pg.wait_for_timeout(300)
         check('VIP jamais active sans paiement', not await pg.evaluate('window.EC_isVIP()') and 'Bientôt' in await pg.inner_text('#ectoast'))
         check('bouton restaurer mes achats', await pg.locator('#vp_rest').count() == 1)
@@ -394,7 +461,7 @@ async def main():
         check('blackjack retire, echecs caches avant le niveau 5 : 2 lignes de 5', r['tiles'] == ['belote','contree','manille','whist','barbu','tarot','president','cinqrois','huit','solitaire'] and r['cols'] == 5, r)
         check('15/12 : plus de bouton Mode fun (le Chat fait les blagues), pas d\'alsacien avant le niveau 5', not r['fun'] and not r['als'] and not r['lv3'], r)
         check('logos de jeux en couleur (contree rouge)', '255, 77, 94' in r['col'], r['col'])
-        check('rangee de 6 icones (ligues, profil, amis, forum, alliance, VIP)', r['row6'] == 6, r)
+        check('27/12 : rangee de 5 icones (ligues, profil, amis, alliance, VIP), sans forum', r['row6'] == 5, r)
         await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.xp=1200;P.lvlMax=5;window.SC_CORE.save();window.SC_CORE.home()})()'); await pg.wait_for_timeout(300)
         check('echecs debloques au niveau 5', await pg.locator('#modal [data-m="echecs"]').count() == 1)
         await pg.close(); pg = await b.new_page(viewport={'width': 390, 'height': 844}); pg._errs = []
@@ -419,10 +486,7 @@ async def main():
         check('belote : choix 501 / 1000 points', await pg.locator('#btRow:visible [data-bt="501"]').count() == 1)
         await pg.click('[data-bt="501"]'); await pg.click('#m_go'); await pg.wait_for_timeout(1500)
         check('belote en 501 points', await pg.evaluate('window.SC_CORE.G().target') == 501)
-        check('bouton donne honnete sur la table', await pg.locator('#honB').count() == 1)
-        await pg.evaluate('document.querySelector("#honB").click()'); await pg.wait_for_timeout(300)
-        check('donne honnete : explication du melange au hasard', 'hasard' in (await pg.inner_text('#xlvl')).lower())
-        await pg.click('#xlvl [data-i="0"]')
+        check('27/12 : plus de bouton donne honnete', await pg.locator('#honB').count() == 0)
         r = await pg.evaluate('(()=>{const P=window.SC_CORE.P;const t=P.tokens,l=JSON.stringify(P.lg||{});window.SC_END(true,true);document.querySelectorAll("#xcel,#xxp,#xlvl").forEach(e=>e.remove());return [P.tokens-t, JSON.stringify(P.lg||{})===l]})()')
         check('contre l\'ordinateur : ni jetons ni points de ligue (seulement l\'XP)', r == [0, True], r)
         await pg.evaluate('window.SC_CORE.home()'); await pg.wait_for_timeout(300)
@@ -534,14 +598,13 @@ async def main():
         check('15/12 : le descriptif du niveau Chat dit qu\'il fait des blagues', 'blagues' in (await pg.inner_text('#lvDesc')).lower())
         await pg.click('[data-lv="1"]')
         check('mode alsacien cache avant le niveau 5', await pg.locator('#alsRow').count() == 0)
-        r = await pg.evaluate("""(()=>{const t=[...document.querySelectorAll('.box.home .gtiles .btn span')].map(e=>e.textContent);return [t.includes('Rami royal'),t.includes('8 américain'),!!document.querySelector('#ec_medal'),getComputedStyle(document.querySelector('#hand'),'::before').backgroundImage]})()""")
-        check('accueil : Rami royal et 8 americain en entier, medaille du top 5 sous le cadeau', r[0] and r[1] and r[2], r)
+        r = await pg.evaluate("""(()=>{const t=[...document.querySelectorAll('.box.home .gtiles .btn span')].map(e=>e.textContent);return [t.includes('Rami royal'),t.includes('Américain'),!document.querySelector('#ec_medal'),getComputedStyle(document.querySelector('#hand'),'::before').backgroundImage]})()""")
+        check('accueil : Rami royal et Americain en entier, plus de medaille (27/12)', r[0] and r[1] and r[2], r)
         check('plus de tapis vert sous la main', '47, 125, 69' not in r[3] and '27, 90, 48' not in r[3], r[3])
-        await pg.click('#ec_medal'); await pg.wait_for_timeout(600)
-        check('medaille : classement du jour (top 5)', 'top 5' in (await pg.inner_text('#xsoc')).lower())
-        await pg.evaluate('(()=>{const o=document.querySelector("#xsoc");o.classList.remove("on");o.innerHTML=""})()')
         await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.xp=Math.max(P.xp||0,1200);P.lvlMax=Math.max(P.lvlMax||0,5);window.SC_CORE.save();window.SC_CORE.home()})()'); await pg.wait_for_timeout(300)
-        check('mode alsacien propose au niveau 5', await pg.locator('#alsRow').count() == 1)
+        check('27/12 : mode alsacien absent sans cadeau, meme au niveau 5', await pg.locator('#alsRow').count() == 0)
+        await pg.evaluate('(()=>{window.SC_CORE.P.alsSrv=true;window.SC_CORE.save();window.SC_CORE.home()})()'); await pg.wait_for_timeout(300)
+        check('27/12 : mode alsacien propose quand il est offert', await pg.locator('#alsRow').count() == 1)
         await pg.click('#alsRow [data-as="1"]')
         r = await pg.evaluate('(()=>{const G=window.SC_CORE.G();return [G.alsa,G.als,JSON.parse(localStorage.getItem("atout")).alsa]})()')
         check('mode alsacien (option niveau 5) enregistre, sans mode fun', r[0] is True and not r[1] and r[2] == 1, r)
@@ -607,7 +670,7 @@ async def main():
           P.lg.barbu=49; G.lvl=2; window.SC_END(true,false); const i3=window.EC_lgInfo("barbu"); const bel=window.EC_lgInfo("belote");N.role="solo";
           document.querySelectorAll("#xcel,#xxp").forEach(e=>e.remove());
           return [a.up,i1.name,i1.step,i2.name,i2.step,i3.name,i3.world,i3.cls,bel.name]})()''')
-        check('ligues : Newbie -> Bronze, jamais de retour en arriere, mondial apres Diamant, propre a chaque jeu', r == [True, 'Bronze', 0, 'Bronze', 0, 'Mondial', 1, 'lgn lg5', 'Newbie'], r)
+        check('ligues : Newbie -> Bronze, jamais de retour en arriere, mondial apres Diamant, propre a chaque jeu', r == [True, 'Bronze', 0, 'Bronze', 0, 'Mondial', 1, 'lgn lg5', 'Débutant'], r)
         await pg.evaluate('window.SC_CORE.save()')
         await pg.close()
         pg = await page(b)
@@ -784,7 +847,7 @@ async def main():
             await pg.click('#xlvl [data-i="0"]'); await pg.wait_for_timeout(300); await pg.click('#ecintro')
             await pg.wait_for_timeout(2500)
             r = await pg.evaluate('''(()=>{const G=window.SC_CORE.G(); const seats=[...document.querySelectorAll("#table .seat.catseat")].filter(s=>s.offsetParent).map(s=>s.querySelector(".nm").textContent);
-              const x=[...document.querySelectorAll("img.xcat")].filter(i=>i.offsetParent).length, t=document.body.innerText;
+              const x=[...document.querySelectorAll("img.xcat,#xg img.h8a")].filter(i=>i.offsetParent).length, t=document.body.innerText;
               return {run:G.catRun, lvl:G.lvl, seats, x, chat:/Le Chat/.test(t)}})()''')
             if mode in ('huit', 'echecs'):
                 ok = r['run'] and r['x'] >= 1 and r['chat']
@@ -904,6 +967,7 @@ async def main():
         pt = subprocess.run(['node', os.path.join(os.path.dirname(__file__), 'payments_test.js')], capture_output=True, text=True)
         check('paiements : achat 10 parties, rattrapage, pas de double credit', pt.returncode == 0 and 'restore2 parties (pas de double) 20' in pt.stdout, (pt.stdout + pt.stderr)[-300:])
         check('paiements : packs 5 et 20 parties credites, pack inconnu refuse', 'pack5 ok parties 25' in pt.stdout and 'pack20 ok parties 45' in pt.stdout and 'restore20 parties 65' in pt.stdout and 'pack inconnu erreur parties 65' in pt.stdout, pt.stdout[-300:])
+        await lot2712(b)
         # 18. tables en ligne (serveur local) : retour d'un joueur, partie fantome, meme code
         await net_tests(b)
         await b.close()

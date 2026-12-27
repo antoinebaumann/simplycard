@@ -28,6 +28,7 @@ AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEYFILE" -authenticatio
 rm -rf www && mkdir www
 cp index.html cat.js extra.js social.js payments.js privacy.html manifest.json icon-192.png icon-512.png apple-touch-icon.png bg-day.jpg www/
 cp -R bg www/bg
+cp -R nsfw www/nsfw
 npm install --no-audit --no-fund
 npx cap add ios
 

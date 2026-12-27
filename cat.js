@@ -5,7 +5,7 @@
    Cartes = entiers et mains = masques de bits : c'est ce qui permet beaucoup plus d'essais que l'ancienne version. */
 (function (root) {
   "use strict";
-  const CAT = { ms: 750, maxN: 1500, slice: 14, fail: 0, ok: 0 }; /* ok, fail : compteurs pour les tests */
+  const CAT = { ms: 750, maxN: 1500, slice: 14, fail: 0, ok: 0, hab: { belote: 50, contree: 18 } }; /* hab : habitudes du joueur humain (siege 0) quand il prend, apprises partie apres partie */ /* ok, fail : compteurs pour les tests */
   const rnd = Math.random, now = () => Date.now();
   const pop = (x) => { x -= x >>> 1 & 0x55555555; x = (x & 0x33333333) + (x >>> 2 & 0x33333333); return (x + (x >>> 4) & 0x0f0f0f0f) * 0x01010101 >>> 24; };
   const low1 = (x) => 31 - Math.clz32(x & -x);
@@ -337,23 +337,119 @@
       if (x >= y) r = x - y; else r = B[tk] - (cap === 1 - tk ? 252 : 162) - B[1 - tk];
     } else {
       const c = o.contract, m = c.coinche === 2 ? 4 : c.coinche === 1 ? 2 : 1, made = c.capot ? cap === tk : p[tk] + B[tk] >= c.v && p[tk] >= 82, val = c.capot ? 250 : c.v;
-      r = made ? val * m + (cap === tk ? 252 : p[tk]) + B[tk] - (m > 1 ? 0 : p[1 - tk]) - B[1 - tk] : B[tk] - (160 + val) * m - B[1 - tk];
+      r = made ? val * m + B[tk] - B[1 - tk] : B[tk] - Math.max(160, val) * m - B[1 - tk]; /* 27/12 : seuls les points annonces comptent */
     }
     return (tk ? -r : r) + p0 * 0.05;
   }
+  /* ---------- CONVENTIONS DE JEU (27/12/2026, Antoine), communes au Chat et a l'Expert, belote et contree ----------
+     Atout quand on a pris, jamais quand ce sont les adversaires ; on ne laisse pas trainer un gros atout sous le maitre du partenaire ;
+     appels a l'As ; pas de passe quand le capot est en jeu. conv renvoie les cartes a garder parmi les cartes permises. */
+  function callSuit(o, mate, unseen) {
+    /* petite carte defaussee par le partenaire sur un pli que notre camp tenait = il a l'As de cette couleur */
+    for (let i = 0; i + 3 < o.hist.length; i += 4) {
+      let wc = -1, wp = -1, ls = -1;
+      for (let j = 0; j < 4; j++) {
+        const x = o.hist[i + j], c = id(x.c), s = c >> 3;
+        if (x.p === mate && j && s !== ls && s !== TS && (c & 7) < 3 && ((wp ^ mate) & 1) === 0 && unseen >>> (c | 7) & 1) return s;
+        if (!j) ls = s; if (!j || beats(c, wc)) { wc = c; wp = x.p; }
+      }
+    }
+    return -1;
+  }
+  function convMask(o, L) {
+    if (!(L & L - 1)) return L;
+    const me = o.me, mate = me ^ 2, op = [me + 1 & 3, me + 3 & 3], mine = mask(o.hand), k = o.trick.length, vd = (p, s) => !!(o.voids && s >= 0 && o.voids[p] && o.voids[p].has(SU[s]));
+    let gone = 0; for (const x of o.hist) gone |= 1 << id(x.c); for (const x of o.trick) gone |= 1 << id(x.c);
+    const un = ~(mine | gone), outT = un & TM, oppT = !!outT && !(vd(op[0], TS) && vd(op[1], TS)), n = o.hist.length >> 2, tw = o.tw || [1, 1];
+    const cut = (p, s) => !!outT && vd(p, s) && !vd(p, TS), sure1 = (m) => { let r = 0; for (let x = m; x; x &= x - 1) { const c = low1(x); if (!(HI[c] & un)) r |= 1 << c; } return r; };
+    if (!k) {
+      if (TS < 0) return L;
+      const our = (o.taker & 1) === (me & 1), T = L & TM, N = L & ~TM, call = callSuit(o, mate, un);
+      if (our) {
+        let led = false; for (let i = 0; i < o.hist.length; i += 4) if (((o.hist[i].p ^ me) & 1) === 0 && o.hist[i].c.s === SU[TS]) led = true;
+        if (!led && T && oppT) { /* on a pris : toujours commencer par l'atout ; le valet s'il est la, jamais le 9 tant que le valet est dehors */
+          const M = sure1(T); if (M) return M;
+          const nine = 1 << TS * 8 + 2; return T & ~nine || T;
+        }
+        if (!oppT && N && call >= 0 && N & sm(call)) return sure1(N) | N & sm(call);
+        return L;
+      }
+      if (!N) return L; /* les adversaires ont pris : jamais atout */
+      if (call >= 0 && N & sm(call) && !cut(op[0], call) && !cut(op[1], call)) return N & sm(call) | sure1(N);
+      let G = 0;
+      for (let s = 0; s < 4; s++) { const x = N & sm(s); if (!x) continue; if (cut(mate, s)) G |= x; if (cut(op[0], s) || cut(op[1], s)) continue; G |= sure1(x); if (T && pop(x) === 1 && !(HI[low1(x)] & 0) && (low1(x) & 7) !== 3) G |= x; }
+      return G || N;
+    }
+    let wc = 0, wp = 0, ls = 0; o.trick.forEach((x, i) => { const c = id(x.c); if (!i) ls = c >> 3; if (!i || beats(c, wc)) { wc = c; wp = x.p; } });
+    const nextOp = k < 3 ? op[0] : -1, held = !(HI[wc] & un), safe = k === 3 || held && ((wc >> 3) === TS || nextOp < 0 || !cut(nextOp, ls));
+    if (wp === mate && safe) {
+      if (TS >= 0 && !(L & ~TM) && ls === TS) { /* le partenaire est maitre a l'atout : on donne le plus gros atout qui ne serait pas maitre ensuite (As plutot que 8) */
+        const F = L & ~sure1(L); return 1 << (F ? maxPt(F) : minPt(L));
+      }
+      if (!(L & sm(ls))) {
+        const N = L & ~TM; if (!N) return L;
+        let a10 = 0, low = 0; for (let s = 0; s < 4; s++) { if (s === TS) continue; const x = N & sm(s), a = 1 << s * 8 + 7, t = 1 << s * 8 + 3; if (!(x & a)) continue; if (x & t) a10 |= a; else if (x & 7 << s * 8 && !o.hist.some((y) => y.p === me && (id(y.c) >> 3) === s)) low |= x & 7 << s * 8; }
+        if (a10) return a10; /* As-dix : on peut envoyer l'As, le dix devient maitre */
+        if (low) { let b = 0, bn = -1; for (let s = 0; s < 4; s++) { const x = low & sm(s); if (x && pop(N & sm(s)) > bn) { bn = pop(N & sm(s)); b = x; } } return b & -b; } /* appel : la petite dit ou est l'As, on garde l'As */
+        const A = 0x80808080 | 0, R = N & ~A; return R ? 1 << maxPt(R) : N;
+      }
+      return L;
+    }
+    if ((n >= 5 || o.contract && o.contract.capot) && (!tw[0] || !tw[1])) { /* capot en jeu (a faire ou a eviter) : pas de passe, on prend quand c'est sur */
+      let S = 0; for (let m = sure1(L); m; m &= m - 1) { const c = low1(m); if (beats(c, wc) && ((c >> 3) === TS || nextOp < 0 || !cut(nextOp, ls))) S |= 1 << c; }
+      if (S) return S;
+    }
+    return L;
+  }
+  function conv(o, legalCards) { setup(0, o.t, 4); const m = convMask(o, mask(legalCards)); const r = legalCards.filter((c) => m >>> id(c) & 1); return r.length ? r : legalCards; }
+  /* ---------- REPONSES AU PARTENAIRE A LA CONTREE (27/12/2026, Antoine) ----------
+     valet sec, 9 second, 3 atouts ou belote = +10 ; valet second, 9 troisieme ou 4 atouts = +20 ; ainsi de suite.
+     Premier tour : seulement le soutien a l'atout ; au second tour on annonce ses As. Prudence a partir de 120. */
+  function support(h, t) {
+    const n = pop(h & sm(t)), J = h >>> t * 8 + 4 & 1, N9 = h >>> t * 8 + 2 & 1, bel = (h >>> t * 8 + 5 & 3) === 3 ? 1 : 0;
+    return Math.max(0, J ? n + (N9 ? 1 : 0) : 0, N9 ? n - 1 : 0, n - 2) + bel;
+  }
+  function reply(o) {
+    const said = o.said || [], me = o.me, mate = me ^ 2, h = mask(o.hand); let last = null;
+    for (const x of said) if (x.p === mate) last = x;
+    if (!last || last.capot || last.v >= 250 || o.coinche) return null;
+    const mineS = said.filter((x) => x.p === me && x.s === last.s), mateS = said.filter((x) => x.p === mate && x.s === last.s), first = said.find((x) => (x.p & 1) === (me & 1) && x.s === last.s);
+    if (mineS.length && first && first.p === me) return null; /* c'est ma couleur : je connais deja mon jeu */
+    if (mineS.length >= 2) return null;
+    const t = SU.indexOf(last.s), aces = [7, 15, 23, 31].filter((c) => h >>> c & 1 && c >> 3 !== t).length;
+    let u;
+    if (t < 0) { if (mineS.length || mateS.length > 1) return null; u = last.s === "SA" ? aces : pop(h & 0x10101010); }
+    else u = mineS.length || mateS.length > 1 ? aces : support(h, t);
+    if (!u) return { u: 0, s: last.s };
+    const v = Math.max(last.v, Math.min(last.v + 10 * u, u >= 4 ? 130 : 120)); /* prudence a partir de 120 */
+    return v > (o.cur ? o.cur.v : 70) ? { u, s: last.s, v } : { u, s: last.s };
+  }
+  /* vraisemblance d'une repartition par rapport aux annonces entendues (0 = compatible) */
+  function saidFit(said, W, me) {
+    let v = 0; const seen = {};
+    for (const x of said) {
+      const t = SU.indexOf(x.s), key = (x.p & 1) + x.s, prev = seen[key]; seen[key] = seen[key] || x;
+      if (x.p === me || t < 0) continue;
+      if (prev && prev.p !== x.p) { if (!x._ok) v -= Math.max(0, 1 - support(W[x.p], t)) * 25; }
+      else if (!prev) v += Math.min(0, evalT(W[x.p], t) - Math.min(100, x.v - (x.p === 0 ? CAT.hab.contree : 18)));
+    }
+    return v;
+  }
+
   /* carte a jouer : o = {game, t, me, hand, sizes, trick, hist:[{p,c}], voids, taker, contract, known:[{p,c}], tp, tw, bel} */
   async function team4(o, opt) {
     setup(o.game === "manille" ? 1 : 0, o.t, 4);
     const me = o.me, mine = mask(o.hand), k = o.trick.length;
     let wc = 0, wp = 0, ls = 0, tp = 0; o.trick.forEach((x, i) => { const c = id(x.c); tp += PT[c]; if (!i) ls = c >> 3; if (!i || beats(c, wc)) { wc = c; wp = x.p; } });
-    const L = bits(legalM(mine, k, ls, wc, wp, me)); if (L.length === 1) return o.hand.find((c) => id(c) === L[0]);
+    const L0 = legalM(mine, k, ls, wc, wp, me), L = bits(o.game === "manille" || o.free ? L0 : convMask(o, L0) & L0 || L0); if (L.length === 1) return o.hand.find((c) => id(c) === L[0]);
     let gone = 0; const by = new Int32Array(4); for (const x of o.hist.concat(o.trick)) { const b = 1 << id(x.c); gone |= b; by[x.p] |= b; }
     const pool0 = ~(mine | gone), okM = [0, 1, 2, 3].map((p) => voidMask(o.voids && o.voids[p])), sizes = o.sizes.slice(), fix = new Int32Array(4); let pool = pool0;
     for (const x of o.known || []) { const b = 1 << id(x.c); if (x.p !== me && pool & b) { pool &= ~b; fix[x.p] |= b; sizes[x.p]--; } }
     const deal = dealer(pool, sizes, okM, me), tk = o.taker, T = TS;
     /* le preneur (ou l'encherisseur) a forcement un jeu : on prefere les mondes ou c'est vrai */
-    const need = o.game === "manille" || tk === me || T < 0 ? 0 : o.game === "belote" ? 50 : Math.min(100, (o.contract ? o.contract.v : 80) - 18);
-    const world = () => { let b = null, bv = -1; for (let i = 0; i < 6; i++) { const W = deal(); if (!W) return b; W[me] = mine; for (let q = 0; q < 4; q++) W[q] |= fix[q]; if (!need) return W; const v = evalT(W[tk] | by[tk], T); if (v >= need) return W; if (v > bv) { bv = v; b = W; } } return b; };
+    const need = o.game === "manille" || tk === me || T < 0 ? 0 : o.game === "belote" ? (tk === 0 ? CAT.hab.belote : 50) : Math.min(100, (o.contract ? o.contract.v : 80) - (tk === 0 ? CAT.hab.contree : 18));
+    const said = o.game === "contree" && o.said && o.said.length ? o.said : null, call = o.game === "manille" ? -1 : callSuit(o, me ^ 2, pool0), callB = call >= 0 ? 1 << call * 8 + 7 : 0;
+    const world = () => { let b = null, bv = -1e9; for (let i = 0; i < 8; i++) { const W = deal(); if (!W) return b; W[me] = mine; for (let q = 0; q < 4; q++) W[q] |= fix[q]; if (!need && !callB && !said) return W; let v = 0; if (said) v = saidFit(said, W.map((x, q) => x | by[q]), me); else if (need) v = Math.min(0, evalT(W[tk] | by[tk], T) - need); if (callB && !(W[me ^ 2] & callB)) v -= 30; if (v >= 0) return W; if (v > bv) { bv = v; b = W; } } return b; };
     const kq = T < 0 || o.game === "manille" ? 0 : 1 << T * 8 + 5 | 1 << T * 8 + 6;
     const res = await bandit(L.length, world, (i, W) => {
       setupIf(o); for (let q = 0; q < 4; q++) H[q] = W[q]; OUT = W[0] | W[1] | W[2] | W[3];
@@ -379,9 +475,10 @@
     const me = o.me, h = mask(o.hand), cur = o.cur, ok = [-1, -1, -1, -1], deal = dealer(~h, [8, 8, 8, 8], ok, me), T = ["S", "H", "D", "C"];
     const aces = o.hand.filter((c) => c.r === "A").length, jacks = o.hand.filter((c) => c.r === "J").length;
     if (aces >= 2) T.push("SA"); if (jacks >= 2) T.push("TA");
+    const rep = reply(o); if (rep && rep.v) return { type: "bid", v: rep.v, s: rep.s }; /* reponse conventionnelle au partenaire */
     const said = o.said || [], world = () => {
       let b = null, bv = -1e9;
-      for (let i = 0; i < 10; i++) { const W = deal(); W[me] = h; let v = 0; for (const x of said) if (x.p !== me && T.indexOf(x.s) < 4 && SU.includes(x.s)) v += Math.min(0, evalT(W[x.p], SU.indexOf(x.s)) - Math.min(100, x.v - 18)); if (v >= 0) return W; if (v > bv) { bv = v; b = W; } }
+      for (let i = 0; i < 10; i++) { const W = deal(); W[me] = h; let v = 0; if (said.length) v = saidFit(said, W, me); if (v >= 0) return W; if (v > bv) { bv = v; b = W; } }
       return b;
     };
     const arms = T.map((t) => ({ t, tk: me })); if (cur) arms.push({ t: cur.s, tk: cur.p });
@@ -391,7 +488,7 @@
     const made = (a, v) => a.x.reduce((s, x) => { const mine = a.tk & 1 ? 162 - x.p0 : x.p0; return s + (v === 250 ? mine >= 162 : mine + (x.bel === (a.tk & 1) ? 20 : 0) >= v && mine >= 82 ? 1 : 0); }, 0) / a.x.length;
     const C = cur ? arms[arms.length - 1] : null; let pass = cur ? ev(C, cur.v, o.coinche || 0) : 0, best = { type: "pass" }, bv = pass + (cur && (cur.p & 1) === (me & 1) ? BID.raise : BID.open);
     const min = cur ? cur.v + 10 : 80;
-    if (!(cur && cur.v === 250)) for (const a of arms) if (a !== C) for (let v = min; v <= 180; v += 10) { if (v > 160 && v !== 250) v = 250; if (made(a, v) < BID.safe) { if (v === 250) break; v = 240; continue; } const e = ev(a, v, 0); if (e > bv) { bv = e; best = { type: "bid", v, s: a.t }; } if (v === 250) break; }
+    if (!(cur && cur.v === 250)) for (const a of arms) if (a !== C && !(rep && a.t === rep.s)) for (let v = min; v <= 180; v += 10) { if (v > 160 && v !== 250) v = 250; if (made(a, v) < BID.safe + (v >= 120 && v < 250 ? 0.1 : 0)) { if (v === 250) break; v = 240; continue; } const e = ev(a, v, 0); if (e > bv) { bv = e; best = { type: "bid", v, s: a.t }; } if (v === 250) break; }
     if (cur && (cur.p & 1) !== (me & 1) && !o.coinche && made(C, cur.v) < BID.coinche) { const e = ev(C, cur.v, 1); if (e > bv) best = { type: "coinche" }; }
     return best;
   }
@@ -809,5 +906,5 @@
   }
   function perft(S, d) { chLoad(S); const go = (k) => { if (!k) return 1; let n = 0; for (const m of genM(false)) { const u = mk(m); if (!att(side > 0 ? kb : kw, side)) n += go(k - 1); umk(u); } return n; }; return go(d); }
 
-  root.CATAI = { CAT, president, presGive, team4, contreeBid, beloteTake, solo, whistBid, whistAuc, reussite, tarot, tarotBid, tarotEcart, tarot, tarotBid, tarotEcart, rami, chess, _: { perft, TB2, id, mask, BID, setDD, bandit, pop, low1, bits, breathe, rnd } };
+  root.CATAI = { conv, reply, support: (hand, s) => support(mask(hand), SU.indexOf(s)), CAT, president, presGive, team4, contreeBid, beloteTake, solo, whistBid, whistAuc, reussite, tarot, tarotBid, tarotEcart, tarot, tarotBid, tarotEcart, rami, chess, _: { perft, TB2, id, mask, BID, setDD, bandit, pop, low1, bits, breathe, rnd } };
 })(typeof window !== "undefined" ? window : globalThis);

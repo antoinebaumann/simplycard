@@ -28,7 +28,8 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
 .sc small{display:block;font-size:11px;opacity:.7}.sc strong{font-size:17px}
 .sc{background:#fff;box-shadow:0 3px 10px rgba(18,48,77,.12)}.sc.us{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold),0 3px 10px rgba(18,48,77,.12)}.sc.them{box-shadow:inset 0 -3px 0 var(--coral),0 3px 10px rgba(18,48,77,.12)}
 .ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font-size:18px}
-#contract{margin:0 14px;min-height:30px;display:flex;align-items:center;gap:8px;font-size:13px;opacity:.92}
+#contract .tat{flex:1 1 100%;flex-wrap:wrap;font-size:12px;border-radius:12px;line-height:1.35}#contract .tat span{letter-spacing:.02em;opacity:.9}
+#contract{margin:0 14px;min-height:30px;flex-wrap:wrap;display:flex;align-items:center;gap:8px;font-size:13px;opacity:.92}
 .chip{background:rgba(255,255,255,.6);border-radius:99px;padding:4px 10px;display:inline-flex;gap:6px;align-items:center}
 .chip .suit{font-size:16px}
 #table{position:relative}
@@ -45,12 +46,12 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
 #s2{top:4%;left:50%;transform:translateX(-50%)}
 #s1{right:8px;top:44%;transform:translateY(-50%)}
 #s3{left:8px;top:44%;transform:translateY(-50%)}
-#s4{top:4%;left:40%;transform:translateX(-50%)}#s4 .bubble{top:100%;margin-top:4px}#s4 .av{background:#2fae8f}
+#s4{top:4%;left:40%;transform:translateX(-50%)}#s4 .bubble{top:70px}#s4 .av{background:#2fae8f}
 #table.n5 #s2{left:60%}#table.n5 #s4{left:40%}#table.n5 #s2 .backs,#table.n5 #s4 .backs{transform:scale(.62)}#table.n5 #s2 .nm,#table.n5 #s4 .nm{font-size:11px;padding:1px 6px}#table.n3 #s2,#table.n3 #s4,#table.n4 #s4{display:none}
 @keyframes cardIn{from{opacity:0;transform:translate(var(--sx,0),var(--sy,0))}}
 .bubble{position:absolute;white-space:nowrap;background:#fff;color:var(--blk);font-weight:600;font-size:13px;padding:5px 10px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.35);opacity:0;transform:scale(.8);transition:.2s;pointer-events:none;z-index:5}
 .bubble.on{opacity:1;transform:scale(1)}
-#s2 .bubble{top:100%;margin-top:4px}#s1 .bubble{right:100%;margin-right:6px;top:8px}#s3 .bubble{left:100%;margin-left:6px;top:8px}
+#s2 .bubble{top:70px}#s1 .bubble{right:100%;margin-right:6px;top:8px}#s3 .bubble{left:100%;margin-left:6px;top:8px}
 #s0b{left:50%;bottom:8px;transform:translateX(-50%)}
 #trick{position:absolute;left:50%;top:52%;width:0;height:0}
 .card{position:absolute;width:var(--cw);height:calc(var(--cw)*1.42);border-radius:calc(var(--cw)*.16);background:var(--card);color:var(--blk);box-shadow:0 2px 0 rgba(18,48,77,.12),0 8px 18px rgba(18,48,77,.28);font-weight:800}
@@ -80,8 +81,6 @@ body.comfort .box.home .hset .seg .btn,body.comfort .box.home .hset .tg .btn{min
 body.comfort .box.home .hrow6 .btn{font-size:12px!important}
 body.comfort #modal .box p,body.comfort #modal .box li{font-size:16px}
 /* 14/12 table famille : pas de messagerie (enfants) */
-body.fam #chatBtn{display:none!important}
-#honB{position:absolute;left:62px;bottom:22px;z-index:6;width:38px;height:38px;padding:0;font-size:18px;min-height:0;border-radius:50%!important;opacity:.9;display:grid;place-items:center}
 #autoB{position:fixed;left:max(6px,calc(50vw - 254px));top:58%;padding:9px 6px;font-size:12px;z-index:30;width:62px;line-height:1.15;text-align:center;white-space:normal}#autoB small{font-size:10px;opacity:.85}#autoB.on{background:linear-gradient(#ffd45c,#f2b52a)!important;color:#2a1d00!important;box-shadow:0 0 14px rgba(243,210,122,.8)}
 #hand .card.ok:active,#hand .card.ok:hover{transform:translateY(calc(var(--dy,0px) - 14px)) rotate(var(--rot,0deg))}
 #hand.play .card:not(.ok){filter:brightness(.72) saturate(.5)}
@@ -119,9 +118,10 @@ body.fam #chatBtn{display:none!important}
 .perks{list-style:none;padding:0;margin:0 0 12px;font-size:13px;opacity:.85}.perks li{padding:2px 0} .perks li::before{content:"✓ ";color:var(--coral);font-weight:800}
 #lastBtn{margin-left:auto;font-size:12px;min-height:30px;padding:0 10px;flex:0 0 auto}
 .mini{display:flex;gap:6px;justify-content:center;margin:10px 0 14px}.mini .card{position:relative;--cw:58px}
-.chatBtn{position:absolute;left:10px;bottom:10px;z-index:6;width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:var(--violet);color:#fff;font-size:22px;box-shadow:0 6px 16px rgba(18,48,77,.3);cursor:pointer}
-#chat{position:absolute;left:6px;right:6px;bottom:calc(var(--handH,calc(var(--hw)*1.42 + 26px)) + 4px);z-index:25;background:#fff;border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:0 12px 30px rgba(18,48,77,.25);display:none}
+.chatBtn{position:absolute;left:10px;bottom:calc(var(--handM,calc(var(--hw)*1.42 + 26px)) + 12px);z-index:6;width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:var(--violet);color:#fff;font-size:22px;box-shadow:0 6px 16px rgba(18,48,77,.3);cursor:pointer}
+#chat{position:absolute;left:6px;right:6px;bottom:calc(var(--handH,calc(var(--hw)*1.42 + 26px)) + 4px);z-index:25;background:#fff;border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:0 12px 30px rgba(18,48,77,.25);display:none;max-height:70%;overflow:auto}
 #chat.on{display:block}
+.chh{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;font-size:14px}.chh .xcl{position:static;float:none;margin:0}
 .emo.stk{grid-template-columns:repeat(4,1fr)}.emo.stk button{font-size:13px;font-weight:700;color:var(--ink);padding:0 2px;white-space:nowrap}.emo{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}.emo button{font-size:24px;min-height:44px;border-radius:12px;border:0;background:#eef6fc;cursor:pointer}
 .qp{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.qp button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 12px;font:600 13px Sora,sans-serif;color:var(--ink);cursor:pointer}
 .free{display:flex;gap:6px}.free input{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font:16px Sora,sans-serif;color:var(--ink)}
@@ -238,7 +238,7 @@ body.comfort #dealPts{width:106px;font-size:15px}body.comfort #dealPts b{font-si
 /* ===== 14/12 : accueil façon maquette (bulle du chat, tuiles de jeux colorées, JOUER doré) ===== */
 .box.home{background:linear-gradient(rgba(6,9,14,.10),rgba(6,9,14,.28))!important;border-color:transparent!important;box-shadow:none!important;padding:16px 14px 14px;max-width:420px}
 #modal:has(.box.home){background:linear-gradient(rgba(0,10,12,.30),rgba(0,10,12,.42))}
-#app:has(#modal.on .box.home)>header,#app:has(#modal.on .box.home)>#contract,#app:has(#modal.on .box.home)>#table,#app:has(#modal.on .box.home)>#hand,#app:has(#modal.on .box.home)>#panel,#app:has(#modal.on .box.home)>#tbar,#app:has(#modal.on .box.home)>#tnum,#app:has(#modal.on .box.home)>#live,#app:has(#modal.on .box.home)>#stand{visibility:hidden}
+#app:has(#modal.on .box.home)>header,#app:has(#modal.on .box.home)>#contract,#app:has(#modal.on .box.home)>#table,#app:has(#modal.on .box.home)>#hand,#app:has(#modal.on .box.home)>#chatBtn,#app:has(#modal.on .box.home)>#panel,#app:has(#modal.on .box.home)>#tbar,#app:has(#modal.on .box.home)>#tnum,#app:has(#modal.on .box.home)>#live,#app:has(#modal.on .box.home)>#stand{visibility:hidden}
 .box.home .hglass,.box.home .ec-soc,.box.home .hrow6 .btn{background:linear-gradient(rgba(34,62,66,.62),rgba(12,28,32,.72))!important;border:1px solid rgba(170,225,215,.28)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 16px rgba(0,0,0,.35)!important}
 .finfo{display:inline-grid;place-items:center;width:20px;height:20px;padding:0;margin-left:4px;border-radius:50%;border:1px solid rgba(243,210,122,.7);background:rgba(243,210,122,.15);color:#f3d27a;font:700 12px/1 inherit;vertical-align:middle;cursor:pointer}
 .ftip{font-size:12.5px;margin:-2px 0 8px;padding:6px 10px;border-radius:10px;background:rgba(243,210,122,.12);color:#f6ecd4}
@@ -315,6 +315,11 @@ body.comfort .recl{font-size:16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* 21/12 soir : pause des scores entre deux donnes (nuit bleue + le Chat + compte a rebours) */
+#ng_l{grid-template-columns:repeat(4,1fr)}#ng_l .btn span{font-size:12px!important;white-space:nowrap}#ng_l .btn::before{display:none!important}#ng_l .btn{padding:0 2px!important}
+.nglg{display:flex;gap:12px;align-items:center;background:rgba(80,130,230,.14);border:1px solid rgba(120,170,255,.35);border-radius:14px;padding:9px 12px;margin:0 0 10px;font-size:14px;line-height:1.45}.nglg .ngi{font-size:32px}.nglg>span:last-child{flex:1}.ngb{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;height:8px;margin-top:6px}.ngb i{border-radius:3px;background:rgba(255,255,255,.16)}.ngb i.on{background:linear-gradient(90deg,#f2b52a,#ffd45c)}
+/* 27/12 (Antoine) : toutes les fenetres (sauf l'accueil) ont les couleurs de l'ecran des scores : noir et bleu fonce */
+#modal .box:not(.home),#panel,#chat{background:linear-gradient(170deg,#0b1a3a 0%,#050a18 60%,#02040a 100%) padding-box,linear-gradient(135deg,#7fb4ff,#2f6bff 45%,#9fd0ff 75%,#2a56d8) border-box!important;box-shadow:0 0 0 1px rgba(120,170,255,.25),0 0 36px rgba(47,107,255,.45),0 22px 50px rgba(0,0,0,.7)!important;color:#eaf1ff}
+.xcl{position:sticky;top:0;float:right;z-index:9;width:38px;height:38px;margin:-8px -8px 0 6px;padding:0;border-radius:50%;border:1.5px solid #7fb4ff;background:#0d1f47;color:#fff;font:700 17px/1 Sora,system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.5)}
 #modal.pzm{background:radial-gradient(ellipse at 50% 45%,rgba(10,30,70,.55),rgba(0,0,0,.72))}
 #modal .box.pz{max-width:380px;padding:16px 18px 14px;text-align:center;border-radius:26px;background:linear-gradient(170deg,#0b1a3a 0%,#050a18 60%,#02040a 100%) padding-box,linear-gradient(135deg,#7fb4ff,#2f6bff 45%,#9fd0ff 75%,#2a56d8) border-box!important;box-shadow:0 0 0 1px rgba(120,170,255,.25),0 0 36px rgba(47,107,255,.45),0 22px 50px rgba(0,0,0,.7)!important;animation:pzIn .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes pzIn{from{transform:translateY(18px) scale(.96);opacity:0}to{transform:none;opacity:1}}
@@ -380,16 +385,16 @@ body.comfort .recl{font-size:16px}
     <div id="board"></div>
     <div id="pile5"></div>
     <div id="show"></div>
-    <button class="chatBtn" id="chatBtn" aria-label="Envoyer un message">💬</button>
   </div>
   <div id="hand"></div>
+  <button class="chatBtn" id="chatBtn" aria-label="Envoyer un message">💬</button>
   <div id="tbar"><b></b></div><div id="tnum"></div>
   <div id="panel"></div>
   <div id="chat"></div>
   <div id="modal"></div>
 </div>
-<script>window.EC_DECORS=[["foret","For\u00eat enchant\u00e9e",1],["night","Nuit \u00e9toil\u00e9e",1],["noel","No\u00ebl (offert pour les f\u00eates)",Date.now()<Date.UTC(2027,0,7)?1:11],["couchant","Coucher de soleil",5],["plage","Plage de jour",6],["prairie","Prairie printani\u00e8re",7],["montagne","Montagnes et lac",8],["automne","Automne",10],["western","Western",12],["ville","Ville de nuit",13],["espace","Espace \u00e9toil\u00e9",14],["galaxie","La galaxie",15]];</script>
-<script>(function(){var V="2026.12.27c",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>/* 27/12 (Antoine) : un fond d'ecran offert a CHAQUE niveau a partir du niveau 2 ; Noel offert a tous */window.EC_DECORS=[["foret","Forêt enchantée",1],["noel","Noël (offert)",1],["couchant","Coucher de soleil",2],["plage","Plage de jour",3],["prairie","Prairie printanière",4],["montagne","Montagnes et lac",5],["landes","Pins des Landes",6],["automne","Automne",7],["aurore","Aurore boréale",8],["lavande","Champs de lavande",9],["western","Western",10],["lune","Clair de lune",11],["ville","Ville de nuit",12],["ocean","Fonds marins",13],["espace","Espace étoilé",14],["galaxie","La galaxie",15],["brume","Montagnes roses",16],["desert","Dunes du désert",17],["phare","Le phare",18],["savane","Savane",19],["hiver","Forêt sous la neige",20],["lucioles","Nuit des lucioles",21],["arcenciel","Arc-en-ciel",22],["volcan","Volcan",23],["planete","Planète aux anneaux",24],["velours","Velours royal",25]];</script>
+<script>(function(){var V="2026.12.27d",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -876,6 +881,9 @@ function botTakeBelote(hand, retourne, round, suitOpts, lvl = 1) {
 }
 function botBidContree(hand, me, auction, lvl = 1) {
   const cur = auction.cur;
+  /* 27/12 (Antoine) : reponses conventionnelles au partenaire, meme si un adversaire a annonce entre-temps */
+  const rep = lvl >= 1 && auction.said && window.CATAI ? window.CATAI.reply({ me, hand, said: auction.said, cur, coinche: auction.coinche }) : null;
+  if (rep && rep.v) return { type: "bid", v: rep.v, s: rep.s };
   if (cur && team(cur.p) !== team(me)) {
     const e = evalSuit(hand, cur.s);
     if (auction.coinche === 0 && (e.hasJ && e.has9 && cur.v >= 100 || false)) return { type: "coinche" };
@@ -888,6 +896,7 @@ function botBidContree(hand, me, auction, lvl = 1) {
   let est = Math.round((best.e.v + 10) / 10) * 10; /* 21/12 (Antoine) : les ordis montaient trop haut et chutaient (68 % de contrats reussis, 53 % au-dela de 130) ; simule sur 4000 donnes : 87 % */
   if (!best.e.hasJ && !(best.e.has9 && best.e.n >= 3)) est -= 20;
   if (cur && team(cur.p) === team(me)) {
+    if (rep || lvl >= 1 && auction.said) return { type: "pass" };
     const e = evalSuit(hand, cur.s);
     let add = 0;
     if (e.hasJ) add += 20;
@@ -912,12 +921,16 @@ function botBidContree(hand, me, auction, lvl = 1) {
   }
   if (false && best.e.hasJ && best.e.has9 && best.e.n >= 5 && best.e.v >= 110 && (!cur || cur.v < 250)) return { type: "bid", v: 250, s: best.s };
   est = Math.min(est, 140);
+  if (lvl >= 1 && est >= 120) est -= 10; /* 27/12 (Antoine) : prudence a partir de 120 */
   const min = cur ? cur.v + 10 : 80;
   if (est >= 80 && est >= min) return { type: "bid", v: Math.max(min, Math.min(est, 160)), s: best.s };
   return { type: "pass" };
 }
 function botPlay(hand, trick, t, me, played, takerTeam, lvl = 1, voids, st) {
-  const L = legal(hand, trick, t, me);
+  let L = legal(hand, trick, t, me);
+  if (L.length === 1) return L[0];
+  /* 27/12 (Antoine) : l'Expert suit les memes conventions que le Chat (atout quand on a pris, As ou coupe sinon, appels, gros atout sous le maitre du partenaire) */
+  if (lvl >= 2 && st && st.hist && window.CATAI) try { L = window.CATAI.conv({ t, me, hand, trick, hist: st.hist, voids, taker: takerTeam, tw: st.won }, L); } catch (e) {}
   if (L.length === 1) return L[0];
   const fun = false;
   const rnd = lvl === 0 ? 0.5 : lvl === 1 ? 0.12 : 0;
@@ -1035,11 +1048,11 @@ function scoreDeal(mode, ctx) {
     made = c.capot ? ctx.tricksWon[tk] === 8 : attack >= c.v && ctx.tricksPts[tk] >= 82;
     const val = c.capot ? 250 : c.v;
     if (made) {
-      res[tk] = val * m + (capotTeam === tk ? 252 : ctx.tricksPts[tk]) + bel[tk];
-      res[df] = (m > 1 ? 0 : ctx.tricksPts[df]) + bel[df];
+      res[tk] = val * m + bel[tk]; /* 27/12 (Antoine) : a la contree, seuls les points annonces comptent (on peut remonter) */
+      res[df] = bel[df];
       label = "Contrat rempli";
     } else {
-      res[df] = (160 + val) * m + bel[df];
+      res[df] = Math.max(160, val) * m + bel[df];
       res[tk] = bel[tk];
       label = "Chut\xE9 !";
     }
@@ -1092,6 +1105,10 @@ const BARBU_C = [
 ];
 /* 22/12 (Antoine) : 10 contrats par partie. Les 6 contrats a penalites sont tires au sort a chaque partie,
    la Reussite puis le Tout compte tombent toujours au milieu (4e et 5e) et a la fin (9e et 10e). */
+function barbuOver(ch, played) { /* plus rien a prendre : roi de coeur tombe, 4 dames, 4 rois ou tous les coeurs */
+  const n = (f) => played.filter(f).length;
+  return ch === "barbu" ? n((c) => c.s === "H" && c.r === "K") === 1 : ch === "dames" ? n((c) => c.r === "Q") === 4 : ch === "rois" ? n((c) => c.r === "K") === 4 : ch === "coeurs" ? n((c) => c.s === "H") === 8 : false;
+}
 function barbuOrder() {
   const L = BARBU_C.map((c) => c.id).filter((x) => x !== "reussite" && x !== "tout");
   for (let i = L.length - 1; i > 0; i--) {
@@ -1632,7 +1649,7 @@ function botPres(hand, top, lvl, others, sq) {
   }
   return null;
 }
-const PRES_TITLES = ["Pr\xE9sident \u{1F451}", "Vice-pr\xE9sident", "Vice-trou", "Trou du cul \u{1F4A9}"];
+const PRES_TITLES = ["Pr\xE9sident \u{1F451}", "Vice-pr\xE9sident", "Avant-dernier", "Dernier \u{1F648}"];
 const PRES_PTS = [10, 5, 2, 0];
 const PRES_GOAL = 100;
 const S5 = ["S", "H", "D", "C", "X"];
@@ -1961,10 +1978,17 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     document.body.classList.remove("barbuMode");
     sc.classList.remove("four");
     sc.innerHTML = `<div class="sc us"><small>Nous</small><strong>${G2.scores[0]}</strong></div><div class="sc them"><small>Eux</small><strong>${G2.scores[1]}</strong></div>`;
+  }, tAtouts2 = function() {
+    /* 27/12 (Antoine) : tarot, atouts encore dehors (ni tombes, ni dans ma main), sous la ligne du contrat */
+    if (!G2.hands || !G2.hands[0] || G2.dp == null) return "";
+    const out = new Set(((G2.x || {}).tat || []).map(String));
+    G2.hands[0].forEach((c) => { if (c.s === "T") out.add(String(c.r)); });
+    const L = []; for (let k = 21; k >= 1; k--) if (!out.has(String(k))) L.push(k);
+    return `<span class="chip tat"><b>${L.length ? `${L.length} atout${L.length > 1 ? "s" : ""} encore dehors` : "Plus aucun atout dehors"}</b>${L.length ? `<span>${L.join(" ")}</span>` : ""}</span>`;
   }, renderContract2 = function() {
     const el = $("#contract");
     if (G2.mode === "tarot" && G2.bc != null && G2.taker != null) {
-      el.innerHTML = `<span class="chip"><b>${TBIDS[G2.bc]}</b></span><span class="chip">par ${esc2(NAMES[G2.taker])} \xB7 donne ${(G2.wi || 0) + 1}/5</span>${G2.x && G2.x.call ? `<span class="chip">Roi ${SYM[G2.x.call]}${G2.x.partner >= 0 ? " : " + (G2.x.partner === 0 ? "toi" : esc2(NAMES[G2.x.partner])) : ""}</span>` : ""}${G2.lastTrick ? '<button class="btn" id="lastBtn">Dernier pli</button>' : ""}`;
+      el.innerHTML = `<span class="chip"><b>${TBIDS[G2.bc]}</b></span><span class="chip">par ${esc2(NAMES[G2.taker])} \xB7 donne ${(G2.wi || 0) + 1}/5</span>${G2.x && G2.x.call ? `<span class="chip">Roi ${SYM[G2.x.call]}${G2.x.partner >= 0 ? " : " + (G2.x.partner === 0 ? "toi" : esc2(NAMES[G2.x.partner])) : ""}</span>` : ""}${G2.lastTrick ? '<button class="btn" id="lastBtn">Dernier pli</button>' : ""}${tAtouts2()}`;
       bindLast2();
       return;
     }
@@ -2090,7 +2114,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const cw = document.body.classList.contains("comfort") ? Math.max(80, Math.min(120, innerWidth * 0.24)) : 80;
     const n = cards.length;
     const two = n > 8;
-    const perRow = two ? Math.ceil(n / 2) : n;
+    const nr = n > 18 ? 3 : two ? 2 : 1, vo = nr === 3 ? 0.44 : 0.5; /* 27/12 (Antoine) : tarot a 3 joueurs (24 cartes et plus) = 3 rangees, chaque carte bien visible */
+    const perRow = Math.ceil(n / nr);
     /* une seule rangée : grand éventail sur toute la largeur, le bas des cartes sort de l'écran (comme une vraie main) */
     const big = !two;
     const cmf = document.body.classList.contains("comfort");
@@ -2098,27 +2123,31 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const ch = cwB * 1.42;
     const arc = Math.round(cwB * (big ? 0.3 : 0.2));
     const sink = big ? Math.round(ch * 0.24) : 0;
-    const hh = (two ? ch + ch * 0.5 + 26 : ch - sink + 30) + arc;
+    const hh = (two ? ch + ch * vo * (nr - 1) + 26 : ch - sink + 30) + arc;
     h.style.height = hh + "px";
     h.classList.toggle("big", big);
     $("#app").style.setProperty("--handH", hh + "px");
+    { /* 27/12 (Antoine) : la bulle des messages ne bouge plus : elle garde la hauteur de la plus grande main du jeu en cours */
+      const k = G2.mode + innerWidth + "x" + innerHeight + (G2.comfort ? "c" : ""); if (G2.hMk !== k) { G2.hMk = k; G2.hMx = 0; }
+      if (hh > (G2.hMx || 0)) { G2.hMx = hh; $("#app").style.setProperty("--handM", hh + "px"); }
+    }
     h.classList.toggle("play", !!playable);
     const blind = G2.mode === "whist" && G2.x && G2.x.blind && !cardsArg;
     const myD = h.querySelector("#mePl #dchip"); /* 22/12 : garde le bouton donneur quand ma main est redessinee (il clignotait) */
     h.innerHTML = cards.map((c, i) => {
-      const row = two && i < perRow ? 0 : 1;
-      const idx = two ? row === 0 ? i : i - perRow : i;
-      const m = two ? row === 0 ? perRow : n - perRow : n;
+      const row = Math.floor(i / perRow);
+      const idx = i - row * perRow;
+      const m = Math.min(perRow, n - row * perRow);
       const rmax = big ? Math.min(14, 2.2 * (m - 1)) : Math.min(13, 1.9 * (m - 1));
       const pad = big ? Math.max(2, ch * Math.sin(rmax * Math.PI / 180) - cwB / 2 * (1 - Math.cos(rmax * Math.PI / 180)) + 3) : m > 3 ? cw * 0.22 : 0;
       const step = m > 1 ? Math.min(cwB * (big ? 0.8 : 0.66), (W - 2 * pad - cwB) / (m - 1)) : 0;
       const start = (W - (cwB + step * (m - 1))) / 2;
-      const bottom = two && row === 0 ? 6 + ch * 0.5 : big ? -sink : 6;
+      const bottom = big ? -sink : 6 + ch * vo * (nr - 1 - row);
       const tt = m > 1 ? (idx - (m - 1) / 2) / ((m - 1) / 2) : 0;
       const fan = `--cw:${cwB}px;--rot:${(tt * rmax).toFixed(2)}deg;--dy:${(-(1 - tt * tt) * arc).toFixed(1)}px;`;
-      if (blind) return `<div class="card back" style="${fan}position:absolute;left:${start + idx * step}px;bottom:${bottom}px;z-index:${row * 20 + idx}"></div>`;
+      if (blind) return `<div class="card back" style="${fan}position:absolute;left:${start + idx * step}px;bottom:${bottom}px;z-index:${row * 20 + idx + (nr === 1 ? 20 : 0)}"></div>`;
       const ok = playable && playable.includes(c);
-      return cardHTML2(c, (ok ? "ok " : "") + (G2.t && c.s === G2.t || wr && isWild5(c, wr) ? "trump" : ""), `${fan}left:${start + idx * step}px;bottom:${bottom}px;z-index:${row * 20 + idx}`).replace('<div class="card', '<div data-i="' + i + '" class="card');
+      return cardHTML2(c, (ok ? "ok " : "") + (G2.t && c.s === G2.t || wr && isWild5(c, wr) ? "trump" : ""), `${fan}left:${start + idx * step}px;bottom:${bottom}px;z-index:${row * 20 + idx + (nr === 1 ? 20 : 0)}`).replace('<div class="card', '<div data-i="' + i + '" class="card');
     }).join(""); /* 21/12 (Antoine) : plus de bouton « Tri auto » (le tri reste automatique, on peut toujours glisser une carte) */
     const mine = !cardsArg || G2.hands && cardsArg === G2.hands[0];
     if (mine && n > 0) {
@@ -2130,19 +2159,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       h.appendChild(me);
     }
     /* 21/12 (Antoine) : plus de bouton « Jeu auto » (G2.autoPlay reste utilisable par les tests) */
-    if (mine && !$("#honB")) {
-      const hb = document.createElement("button");
-      hb.id = "honB"; hb.className = "btn"; hb.innerHTML = "\u{1F3B2}"; hb.title = "Donne honn\xEAte"; hb.setAttribute("aria-label", "Donne honn\xEAte");
-      hb.onclick = (e) => { e.stopPropagation(); honest2(); };
-      $("#table").appendChild(hb);
-    }
     const sb = $("#sortB");
     if (sb) { const s1 = $("#s1"), r = s1 && s1.offsetParent ? s1.getBoundingClientRect() : null, hr = h.getBoundingClientRect(); let top = r && r.bottom > 0 ? r.bottom + 12 : innerHeight * 0.55; top = Math.min(top, hr.top - sb.offsetHeight - 10); sb.style.top = Math.max(60, top) + "px"; }
     if (sb) sb.onclick = (e) => { e.stopPropagation(); let m = "auto"; try { m = localStorage.getItem("ec_sort_" + G2.mode) || "auto"; } catch (er) {} const nx = { auto: "suit", suit: "value", value: "auto", manual: "suit" }[m]; try { localStorage.setItem("ec_sort_" + G2.mode, nx); } catch (er) {} G2.manOrd = null; renderHand2(G2.lastPl); toast2({ suit: "Tri par couleur", value: "Tri par valeur", auto: "Tri automatique" }[nx] + " \xB7 glisse une carte pour la d\xE9placer"); };
-  }, honest2 = function() {
-    const t = `<h2>\u{1F3B2} Donne honn\xEAte</h2><p>Les cartes sont m\xE9lang\xE9es <b>au hasard</b> par le g\xE9n\xE9rateur al\xE9atoire s\xE9curis\xE9 de ton t\xE9l\xE9phone, comme un vrai paquet bien battu.</p><p>C'est exactement le m\xEAme m\xE9lange contre l'ordinateur et contre des joueurs en ligne. Personne ne choisit tes cartes : ni nous, ni l'ordinateur, et aucune donne n'est arrang\xE9e pour te faire perdre ou te pousser \xE0 acheter.</p><p style="font-size:13px;opacity:.8">L'ordinateur ne regarde pas tes cartes : il joue avec les siennes et ce qui est d\xE9j\xE0 tomb\xE9 sur la table.</p>`;
-    if (window.EC_pop) window.EC_pop(t, [["Compris \u{1F44D}"]]);
-    else toast2("Cartes m\xE9lang\xE9es au hasard, sans triche \u{1F3B2}");
   }, putTrick2 = function(p, c) {
     const first = !(G2.curTrick && G2.curTrick.length);
     (G2.curTrick = G2.curTrick || []).push({ p, c });
@@ -2180,6 +2199,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const chain = !!html && /id="m_next"/.test(html);
     m.classList.remove("pzm");
     m.innerHTML = html ? `<div class="box">${html}</div>` : "";
+    { /* 27/12 (Antoine) : croix en haut a droite de tous les ecrans d'explication (pause, regles, bonus, idees, jouer en ligne) */
+      const bk = html && m.querySelector("#m_res,#r_back,#m_back");
+      if (bk) { const x = document.createElement("button"); x.type = "button"; x.className = "xcl"; x.setAttribute("aria-label", "Fermer"); x.textContent = "\u2715"; x.onclick = () => { const b = m.querySelector("#m_res,#r_back,#m_back"); if (b) b.click(); else modal2(""); }; const bx = m.querySelector(".box"); bx.classList.add("hasx"); bx.prepend(x); }
+    }
     m.classList.toggle("on", !!html);
     if (chain && NET.role === "host") txt0 = m.querySelector(".box").innerText;
     if (chain) pause2(m);
@@ -2318,7 +2341,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         arm();
         let paused = false;
         iv = setInterval(() => {
-          if (G2.susp && G2.gen === gen0) { paused = true; return; } /* 21/12 : partie en pause (Accueil) : le chrono s'arrete */
+          if (G2.gen === gen0 && held2()) { if (!paused) { bar.style.transition = "none"; bar.style.width = getComputedStyle(bar).width; } paused = true; return; } /* 21/12 et 27/12 : partie en pause : le chrono s'arrete */
           if (paused) { paused = false; arm(); clearTimeout(t1); t1 = setTimeout(fire, TT * 1e3); return; } /* au retour : le temps complet */
           left--;
           num.textContent = Math.max(0, left) + " s";
@@ -2329,7 +2352,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         }, 5e3);
         function fire() {
           if (done) return;
-          if (G2.susp && G2.gen === gen0) { t1 = setTimeout(fire, 500); return; }
+          if (G2.gen === gen0 && held2()) { paused = true; return; } /* le tic du chrono relance le temps complet au retour */
           if (paused) return; /* le chrono repart au prochain tic */
           if (G2.gen !== gen0 || !G2.hands) {
             clearInterval(iv);
@@ -2348,6 +2371,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       const autoTick = () => {
         if (done) return;
         if (G2.gen !== gen0 || !G2.hands) return;
+        if (held2()) { setTimeout(autoTick, 300); return; }
         if (!G2.autoPlay || typeof auto !== "function") { G2._autoWake = autoTick; return; }
         let c; try { c = auto(); } catch (e) { c = null; }
         if (!L.includes(c)) c = L[0];
@@ -2450,9 +2474,13 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       c.classList.remove("on");
       return;
     }
-    c.innerHTML = `<div class="emo">${EMO.map((e) => `<button data-e="${e}">${e}</button>`).join("")}</div><div class="emo stk">${["\u{1F918} Yeah !", "\u{1F60B} Miam !", "\u{1F648} Oups !", "\u{1F923} Hahaha !"].map((e) => `<button data-e="${e}">${e}</button>`).join("")}</div><div class="qp">${(G2.alsa ? ["Hopla !", "Jesses !", "S\xE0l\xFC !", "Picon ?", "Kopfertami", "Allez hopp"] : QP).map((q) => `<button data-q="${q}">${q}</button>`).join("")}</div>
+    c.innerHTML = `<div class="chh"><b>Envoyer un message</b><button type="button" class="xcl" id="chX" aria-label="Fermer">\u2715</button></div><div class="emo">${EMO.map((e) => `<button data-e="${e}">${e}</button>`).join("")}</div><div class="emo stk">${["\u{1F918} Yeah !", "\u{1F60B} Miam !", "\u{1F648} Oups !", "\u{1F923} Hahaha !"].map((e) => `<button data-e="${e}">${e}</button>`).join("")}</div><div class="qp">${(G2.alsa ? ["Hopla !", "Jesses !", "S\xE0l\xFC !", "Picon ?", "Kopfertami", "Allez hopp"] : QP).map((q) => `<button data-q="${q}">${q}</button>`).join("")}</div>
   ${window.EC_chatBan && window.EC_chatBan() ? `<p id="chatBan" style="font-size:13px;margin:6px 0 0;text-align:center">\u{1F507} ${window.EC_chatBanTxt()}</p>` : level2().n >= 5 || UNLIMITED ? `<form class="free" id="freeF"><input id="freeT" maxlength="40" placeholder="Ton message (40 caract\xE8res)" autocomplete="off" aria-label="Message"><button class="btn main" type="submit">Envoyer</button></form><p style="font-size:11px;opacity:.7;margin:4px 0 0;text-align:center">Pas d'insultes : 1 avertissement, puis 1 semaine sans \xE9crire.</p>` : `<p style="font-size:12px;opacity:.75;margin:6px 0 0;text-align:center">\u{1F512} Messages libres d\xE9bloqu\xE9s au niveau 5</p>`}<div class="warn" id="warn"></div>`;
     c.classList.add("on");
+    const shut = () => { c.classList.remove("on"); document.removeEventListener("pointerdown", out, true); };
+    const out = (e) => { if (!c.classList.contains("on")) { document.removeEventListener("pointerdown", out, true); return; } if (!c.contains(e.target) && !(e.target.closest && e.target.closest("#chatBtn"))) shut(); };
+    document.addEventListener("pointerdown", out, true); /* toucher a cote ferme aussi */
+    $("#chX").onclick = shut;
     const send = (t) => {
       say2(0, t, 2200);
       if (NET.role === "guest" && NET.tbl) NET.tbl.emit("say", { txt: t }).catch(() => {
@@ -2658,62 +2686,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     }
     $("#m_back").onclick = home2;
   }, sfx2 = function(k) {
-    if (G2.snd === false) return;
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      const A = SND.ctx || (SND.ctx = new AC());
-      if (A.state === "suspended") A.resume();
-      const t = A.currentTime;
-      const tone = (f, d, type, v, at) => {
-        const o = A.createOscillator(), g = A.createGain();
-        o.type = type || "sine";
-        o.frequency.setValueAtTime(f, t + at);
-        g.gain.setValueAtTime(1e-4, t + at);
-        g.gain.linearRampToValueAtTime(v, t + at + 0.012);
-        g.gain.exponentialRampToValueAtTime(1e-4, t + at + d);
-        o.connect(g);
-        g.connect(A.destination);
-        o.start(t + at);
-        o.stop(t + at + d + 0.03);
-      };
-      const noise = (d, v, freq, at) => {
-        const n = Math.floor(A.sampleRate * d), b = A.createBuffer(1, n, A.sampleRate), ch = b.getChannelData(0);
-        for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.2);
-        const s = A.createBufferSource();
-        s.buffer = b;
-        const f = A.createBiquadFilter();
-        f.type = "bandpass";
-        f.frequency.value = freq;
-        f.Q.value = 0.8;
-        const g = A.createGain();
-        g.gain.value = v;
-        s.connect(f);
-        f.connect(g);
-        g.connect(A.destination);
-        s.start(t + at);
-      };
-      if (k === "card") {
-        noise(0.07, 0.5, 2400, 0);
-        tone(180, 0.05, "triangle", 0.05, 0);
-      } else if (k === "turn") {
-        tone(880, 0.12, "sine", 0.07, 0);
-        tone(1320, 0.16, "sine", 0.05, 0.08);
-      } else if (k === "ok") {
-        tone(523, 0.14, "triangle", 0.1, 0);
-        tone(784, 0.22, "triangle", 0.1, 0.11);
-      } else if (k === "win") {
-        [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.28, "triangle", 0.11, i * 0.11));
-      } else if (k === "boom") {
-        noise(0.5, 0.55, 220, 0);
-        noise(0.35, 0.25, 3200, 0.05);
-      } else if (k === "tap") {
-        tone(660, 0.06, "sine", 0.05, 0);
-      }
-    } catch (e) {
-    }
+    /* 27/12 (Antoine) : plus aucun son pendant le jeu, seulement a la fin de la partie (fanfare et trombone dans extra.js) */
   }, party2 = function() {
-    sfx2("win");
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const cv = document.createElement("canvas");
     Object.assign(cv.style, { position: "fixed", left: 0, top: 0, width: "100%", height: "100%", zIndex: 60, pointerEvents: "none" });
@@ -2729,7 +2703,6 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const t0 = performance.now();
     const burst = () => {
       const x = w * (0.2 + Math.random() * 0.6), y = h * (0.18 + Math.random() * 0.3), col = cols[Math.floor(Math.random() * cols.length)];
-      sfx2("boom");
       for (let i = 0; i < 70; i++) {
         const a = Math.random() * 6.283, v = 1.5 + Math.random() * 4.5;
         ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, col: Math.random() < 0.2 ? "#fff" : col });
@@ -2789,7 +2762,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     im.src = `bg/${th}.jpg`;
     if (im.complete && im.naturalWidth) show();
   }, ideaBox2 = function() {
-    modal2(`<h2>Bo\xEEte \xE0 id\xE9es \u{1F4A1}</h2><p>Une remarque, un bug, une envie de nouveau jeu ? \xC9cris-la ici, elle sera lue chaque semaine.</p>
+    modal2(`<h2>Bo\xEEte \xE0 id\xE9es \u{1F4A1}</h2><p>Une remarque, un bug, une envie de nouveau jeu ? \xC9cris-la ici, elle pourra \xEAtre prise en compte, surtout qu'il reste une place pour un jeu ^^</p>
   <textarea id="ideaT" maxlength="400" rows="5" placeholder="Ton id\xE9e ou ta remarque\u2026" aria-label="Ton id\xE9e" style="width:100%;border-radius:12px;padding:10px 12px;font:16px Sora,sans-serif;background:rgba(9,16,34,.6);color:var(--ink);border:1.5px solid #e8c66a;resize:vertical"></textarea>
   <div class="warn" id="ideaW"></div><div class="row"><button class="btn main" id="m_send">Envoyer</button><button class="btn" id="m_back">Retour</button></div>`);
     $("#m_back").onclick = home2;
@@ -2969,11 +2942,11 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   ${nFree ? `<p style="font-size:12px;opacity:.7;margin:6px 0">${nFree === 1 ? "La place libre sera prise" : "Les places libres seront prises"} par l'ordinateur si personne ne vient.</p>` : ""}
   <div class="opt">${Object.keys(MODES).filter((k) => !["huit", "blackjack", "echecs", "solitaire"].includes(k)).map((k) => `<button class="btn ${k === m ? "sel" : ""}" data-nm="${k}"><span>${MODES[k].n}</span></button>`).join("")}</div>
   ${NPL[m] ? `<div class="row">${NPL[m].map((v) => `<button class="btn ${v === nFor2(m) ? "sel" : ""}" data-np="${v}">${v} joueurs</button>`).join("")}</div>` : ""}
-  <button class="btn" id="m_inv" style="width:100%;margin-bottom:8px">\u{1F4E4} ${NET.fam ? "Inviter la famille par message" : "Inviter par message (lien direct)"}</button>
+  <button class="btn" id="m_inv" style="width:100%;margin-bottom:8px">\u{1F4E4} Inviter par message (lien direct)</button>
   <button class="btn main" id="m_start" style="width:100%">Lancer la partie</button><button class="btn" id="m_quit" style="width:100%;margin-top:8px">Quitter la table</button>`);
     $("#m_inv").onclick = async () => {
-      const link = "https://antoinebaumann.github.io/simplycard/?table=" + NET.code + (NET.fam ? "&fam=1" : "");
-      const txt = NET.fam ? `Viens jouer aux cartes avec moi sur EasyCards ! \u{1F0CF} Touche le lien, mets ton pr\xE9nom et tu arrives directement \xE0 ma table (code ${NET.code}).` : `Rejoins ma table EasyCards ! Code ${NET.code} \u{1F0CF}`;
+      const link = "https://antoinebaumann.github.io/simplycard/?table=" + NET.code;
+      const txt = `Rejoins ma table EasyCards ! Code ${NET.code} \u{1F0CF}`;
       try { if (navigator.share) { await navigator.share({ title: "EasyCards", text: txt, url: link }); return; } } catch (e) { return; }
       try { await navigator.clipboard.writeText(txt + " " + link); toast2("Invitation copi\xE9e, colle-la dans un SMS ou WhatsApp \u{1F4CB}"); } catch (e) { toast2(link); }
     };
@@ -3189,7 +3162,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       panel2("");
     }
     if (!gameKeys2().includes(G2.mode)) G2.mode = "belote";
-    const sel = { bt: G2.bt === 501 ? 501 : 1000, mode: G2.mode, speed: G2.speed, lvl: G2.lvl, als: G2.als ? 1 : 0, timer: G2.timer ? 1 : 0, np: Object.assign({}, G2.np), theme: G2.theme, snd: G2.snd === false ? 0 : 1 };
+    const sel = { bt: G2.bt === 501 ? 501 : 1000, mode: G2.mode, speed: G2.speed, lvl: G2.lvl, als: G2.als ? 1 : 0, timer: G2.timer ? 1 : 0, np: Object.assign({}, G2.np), theme: G2.theme, snd: 1 };
     let bonusMsg = "";
     if (UNLIMITED && P.tokens < 99999) { P.tokens = 99999; saveP2(); }
     if (!UNLIMITED && P.bonus !== today()) {
@@ -3205,17 +3178,16 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       return `<div class="hglass hlv"><div class="lvl"><span><b>${L.name}</b> \xB7 <span id="m_lvls" style="text-decoration:underline;cursor:pointer">bonus</span></span><span>${P.wins} victoire${P.wins > 1 ? "s" : ""} / ${P.games} partie${P.games > 1 ? "s" : ""}</span></div><div class="bar"><b style="width:${Math.round(L.x / L.need * 100)}%"></b></div></div>`;
     })()}
   ${bonusMsg}
-  <div class="opt gtiles ${[9, 10].includes(gameKeys2().length) ? "g5" : ""}" style="grid-template-columns:repeat(${[9, 10].includes(gameKeys2().length) ? 5 : 4},1fr)">${gameKeys2().map((k) => `<button class="btn" data-m="${k}"><span>${MODES[k].n.replace("Huit am\xE9ricain", "8 am\xE9ricain").replace("Rami Royal", "Rami royal")}</span><small>${MODES[k].d}</small></button>`).join("")}</div>
+  <div class="opt gtiles ${[9, 10].includes(gameKeys2().length) ? "g5" : ""}" style="grid-template-columns:repeat(${[9, 10].includes(gameKeys2().length) ? 5 : 4},1fr)">${gameKeys2().map((k) => `<button class="btn" data-m="${k}"><span>${MODES[k].n.replace("Huit am\xE9ricain", "Am\xE9ricain").replace("Rami Royal", "Rami royal")}</span><small>${MODES[k].d}</small></button>`).join("")}</div>
   <div class="hglass hset">
   <div class="row" id="npRow" style="align-items:center"></div>
   <div class="row tg" id="btRow" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Partie en</span><button class="btn" data-bt="501">501</button><button class="btn" data-bt="1000">1000</button></div>
   <div id="recRow" class="recl" role="button" tabindex="0" style="display:none"></div>
   <p style="margin:2px 0 4px;font-weight:600">Niveau de l'IA \u{1F916}</p><div class="row seg"><button class="btn" data-lv="0">Facile</button><button class="btn" data-lv="1">Moyen</button><button class="btn" data-lv="2">Expert</button><button class="btn" data-lv="4">Chat<img class="lvcat" src="icon-192.png" alt=""></button></div>
   <p id="lvDesc" style="font-size:12px;margin:-2px 0 8px;opacity:.75"></p>
-  ${level2().n >= 5 || UNLIMITED ? `<div class="row tg" id="alsRow" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Mode alsacien \u{1F968} <button type="button" id="m_alsI" class="finfo" aria-label="C\u2019est quoi ?">?</button></span><button class="btn" data-as="1">Oui</button><button class="btn" data-as="0">Non</button></div><p id="alsTip" class="ftip" style="display:none">Les ordis parlent alsacien : Hopla, Picon, bredele\u2026 \u{1F968} (d\xE9bloqu\xE9 au niveau 5)</p>` : ""}
+  ${P.alsSrv || UNLIMITED ? `<div class="row tg" id="alsRow" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Mode alsacien \u{1F968} <button type="button" id="m_alsI" class="finfo" aria-label="C\u2019est quoi ?">?</button></span><button class="btn" data-as="1">Oui</button><button class="btn" data-as="0">Non</button></div><p id="alsTip" class="ftip" style="display:none">Les ordis parlent alsacien : Hopla, Picon, bredele\u2026 \u{1F968} (cadeau rien que pour toi)</p>` : ""}
   <div class="row tg" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Grand confort \u{1F453} <button type="button" id="m_gcI" class="finfo" aria-label="C\u2019est quoi ?">i</button></span><button class="btn" data-gc="1">Oui</button><button class="btn" data-gc="0">Non</button></div>
   <p id="gcTip" class="ftip" style="display:none">Les cartes et les textes sont affich\xE9s plus grand, pour mieux voir \u{1F453}</p>
-  <div class="row tg" style="align-items:center"><span style="flex:1 1 auto;font-weight:600">Sons \u{1F50A}</span><button class="btn" data-sn="1">Oui</button><button class="btn" data-sn="0">Non</button></div>
   <div class="row seg"><button class="btn" data-sp="1.4">Tranquille<br><small>20 s</small></button><button class="btn" data-sp="1">Normal<br><small>15 s</small></button><button class="btn" data-sp=".6">Rapide<br><small>10 s</small></button></div>
   </div>
   <button class="btn hplay hpc" id="m_go" style="width:100%"><svg class="hic" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gRb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".5" stop-color="#e8c66a"/><stop offset="1" stop-color="#a87724"/></linearGradient></defs><line x1="24" y1="4" x2="24" y2="11" stroke="url(#gRb)" stroke-width="3"/><circle cx="24" cy="4.5" r="3" fill="url(#gRb)"/><rect x="5" y="20" width="5" height="11" rx="2.5" fill="url(#gRb)"/><rect x="38" y="20" width="5" height="11" rx="2.5" fill="url(#gRb)"/><rect x="9" y="11" width="30" height="29" rx="9" fill="url(#gRb)"/><rect x="13" y="19" width="22" height="11" rx="5.5" fill="#1d2e55"/><circle cx="19" cy="24.5" r="2.6" fill="#e8eef7"/><circle cx="29" cy="24.5" r="2.6" fill="#e8eef7"/><rect x="19" y="34" width="10" height="2.4" rx="1.2" fill="#8a5d16"/></svg><b>JOUER AVEC L\u2019ORDI</b></button>
@@ -3234,7 +3206,6 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       B.querySelectorAll("[data-al]").forEach((b) => b.classList.toggle("sel", +b.dataset.al === sel.als));
       B.querySelectorAll("[data-ti]").forEach((b) => b.classList.toggle("sel", +b.dataset.ti === sel.timer));
       B.querySelectorAll("[data-th]").forEach((b) => b.classList.toggle("sel", b.dataset.th === sel.theme));
-      B.querySelectorAll("[data-sn]").forEach((b) => b.classList.toggle("sel", +b.dataset.sn === sel.snd));
       B.querySelectorAll("[data-gc]").forEach((b) => b.classList.toggle("sel", +b.dataset.gc === (G2.comfort ? 1 : 0)));
       const o = NPL[sel.mode], cur = o && o.includes(sel.np[sel.mode]) ? sel.np[sel.mode] : 4;
       $("#npRow").innerHTML = o ? `<span style="flex:1 1 auto;font-weight:600">Joueurs</span>${o.map((v) => `<button class="btn ${v === cur ? "sel" : ""}" data-np="${v}" style="flex:0 0 64px">${v}</button>`).join("")}` : "";
@@ -3247,7 +3218,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         sel.np[sel.mode] = +b.dataset.np;
         upd();
       });
-      $("#lvDesc").textContent = ["Adversaires d\xE9butants, id\xE9al pour apprendre.", "Adversaires solides, quelques erreurs.", "Adversaires qui comptent les cartes.", "L'ordinateur fait des blagues \u{1F604}", "Le joueur d'en face devient le Chat \u{1F63C} : il imagine des dizaines de fins de donne avant chaque carte, et il fait des blagues \u{1F604}. Les deux autres jouent en Expert."][sel.lvl];
+      $("#lvDesc").textContent = ["Adversaires d\xE9butants, id\xE9al pour apprendre.", "Adversaires solides, quelques erreurs.", "Adversaires qui comptent les cartes.", "L'ordinateur fait des blagues \u{1F604}", "Le joueur d'en face devient le Chat \u{1F63C} : il imagine des dizaines de fins de donne avant chaque carte, et il fait des blagues \u{1F604}. Les deux autres jouent en Expert."][sel.lvl] + (sel.lvl === 4 && P.catX ? ` Il apprend \xE0 chaque partie : d\xE9j\xE0 ${P.catX} partie${P.catX > 1 ? "s" : ""} d\'exp\xE9rience.` : "");
     };
     B.querySelectorAll("[data-lv]").forEach((b) => b.onclick = () => {
       sel.lvl = +b.dataset.lv;
@@ -3279,13 +3250,6 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       saveOpts2();
       upd();
     });
-    B.querySelectorAll("[data-sn]").forEach((b) => b.onclick = () => {
-      sel.snd = +b.dataset.sn;
-      G2.snd = !!sel.snd;
-      saveOpts2();
-      sfx2("ok");
-      upd();
-    });
     const take = () => {
       G2.mode = sel.mode;
       G2.bt = sel.bt;
@@ -3295,7 +3259,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       G2.timer = true; /* 15/12 (Antoine) : plus de reglage, 10 s pour jouer toujours actives */
       G2.np = sel.np;
       G2.theme = sel.theme;
-      G2.snd = !!sel.snd;
+      G2.snd = true;
       saveOpts2();
     };
     $("#m_idea").onclick = () => {
@@ -3343,7 +3307,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       if (G2.susp) {
         const su = G2.susp; G2.susp = null;
         if (!catCh && su.gen === G2.gen && G2.hands && sel.mode === su.mode) {
-          G2.speed = sel.speed; G2.snd = !!sel.snd; saveOpts2();
+          G2.speed = sel.speed; saveOpts2();
           modal2("");
           renderHand2(G2.lastPl || null); renderBacks2(); renderContract2(); renderScores2(); renderLive2();
           toast2("On reprend ta partie \u{1F0CF}");
@@ -3417,7 +3381,13 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   const TARGET = { manille: 101, belote: 1e3, contree: 1e3, whist: 5, barbu: 7, tarot: 5, president: 100, cinqrois: 11 };
   const winnerOf = (L) => (G2.mode === "manille" ? mWinner : G2.mode === "tarot" ? tWin : G2.mode === "whist" || G2.mode === "barbu" ? win52 : trickWinner)(L, G2.t);
   /* 21/12 : partie mise en pause (Accueil) => le jeu attend le retour du joueur */
-  const sleep = (ms) => { const g = G2.gen || 0; return new Promise((r) => { const go = () => { if ((G2.gen || 0) !== g) return; if (G2.susp && G2.susp.gen === g) { setTimeout(go, 400); return; } r(); }; setTimeout(go, ms * G2.speed); }); };
+  /* 27/12 (Antoine) : contre l'ordinateur, menu Pause (ou profil, recompenses, regles ouverts en jeu, ou appli en arriere-plan) = TOUT s'arrete */
+  function held2() {
+    if (G2.susp && G2.susp.gen === (G2.gen || 0)) return true;
+    if (NET.role !== "solo" || !G2.hands) return false;
+    return document.hidden || !!document.querySelector("#modal.on .box.held,#xon.on,#xsoc.on");
+  }
+  const sleep = (ms) => { const g = G2.gen || 0; return new Promise((r) => { const go = () => { if ((G2.gen || 0) !== g) return; if (held2()) { setTimeout(go, 250); return; } r(); }; setTimeout(go, ms * G2.speed); }); };
   const G2 = { n: 4, np: {}, timer: true, mode: "belote", target: 1e3, bscores: [0, 0, 0, 0], speed: 1, lvl: 1, scores: [0, 0], dealer: 3, theme: "foret" };
   const red = (s) => s === "H" || s === "D";
   const LV = ["D\xE9butant", "Amateur", "Habitu\xE9", "Confirm\xE9", "Expert", "Ma\xEEtre", "L\xE9gende"];
@@ -3510,9 +3480,22 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     b.style.display = au && au.cur && team(au.cur.p) === 1 && au.coinche === 0 && p !== 0 ? "block" : "none";
   }
   /* le Chat reflechit PENDANT le temps d'attente habituel ; en cas de souci, l'ordi expert joue a sa place */
+  /* 27/12 (Antoine) : le Chat apprend. Il retient, donne apres donne, avec quel jeu tu prends (belote) ou tu annonces (contree) : il devine mieux tes cartes ;
+     et plus il a joue contre toi, plus il prend le temps de reflechir (jusqu'a 80 % de donnes imaginees en plus au bout de 100 parties). Il ne regarde jamais les cartes. */
+  function catLearn2(mode, v) {
+    if (v == null) return;
+    const k = P.catL = P.catL || {}, o = k[mode] = k[mode] || { m: mode === "belote" ? 62 : 8, n: 0 };
+    o.n++; o.m += (v - o.m) / Math.min(o.n + 4, 25); saveP2();
+  }
+  function catHab2() {
+    const C = window.CATAI && window.CATAI.CAT; if (!C) return; const k = P.catL || {}, x = Math.min(1, (P.catX || 0) / 100);
+    C.hab.belote = k.belote ? Math.max(35, Math.min(75, k.belote.m - 12)) : 50;
+    C.hab.contree = k.contree ? Math.max(5, Math.min(45, k.contree.m + 10)) : 18;
+    C.ms = Math.round(750 * (1 + 0.8 * x)); C.maxN = Math.round(1500 * (1 + x));
+  }
   async function catAsk2(think, fb, ms, okf) {
     const t0 = Date.now(), sp = +G2.speed || 1; let r = null;
-    try { window.CATAI.CAT.ms = sp < 0.2 ? 60 : 750; r = await think(window.CATAI); } catch (e) { if (window.CATAI) window.CATAI.CAT.why = String(e && e.stack || e).slice(0, 300); r = undefined; }
+    try { catHab2(); if (sp < 0.2) window.CATAI.CAT.ms = 60; r = await think(window.CATAI); } catch (e) { if (window.CATAI) window.CATAI.CAT.why = String(e && e.stack || e).slice(0, 300); r = undefined; }
     const good = !(r === undefined || okf && !okf(r));
     if (window.CATAI) window.CATAI.CAT[good ? "ok" : "fail"]++;
     if (!good) { if (window.CATAI && r !== undefined) window.CATAI.CAT.why = G2.mode + " : reponse refusee " + JSON.stringify(r) + " / " + String(think).slice(0, 60); r = fb(); }
@@ -3613,7 +3596,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       for (let q = 0; q < 4; q++) G2.hands[q] = sortHand(G2.hands[q], null); /* 15/12 : toutes les mains rangees des la donne */
       renderHand2(null);
       renderBacks2();
-      const au = { cur: null, coinche: 0 }, said = [];
+      const said = [], au = { cur: null, coinche: 0, said };
       let passes = 0, p = order(0);
       while (true) {
         setTurn2(p);
@@ -3685,6 +3668,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       G2.t = au.cur.s;
       G2.taker = au.cur.p;
       G2.contract = { v: au.cur.v, capot: !!au.cur.capot, coinche: au.coinche };
+      G2.said = said;
     }
     renderContract2();
     G2.dp = [0, 0];
@@ -3702,7 +3686,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const voids = [/* @__PURE__ */ new Set(), /* @__PURE__ */ new Set(), /* @__PURE__ */ new Set(), /* @__PURE__ */ new Set()];
     let lead = order(0);
     const played = [], hist = [];
-    const tp = [0, 0], tw = [0, 0];
+    const tp = [0, 0], tw = [0, 0], stp = () => ({ won: tw.slice(), n: hist.length >> 2, hist });
+    const myTake = !MN && G2.taker === 0 && !G2.autoPlay && SUITS.includes(G2.t) ? evalSuit(G2.hands[0], G2.t).v : null;
     for (let i = 0; i < 8; i++) {
       const trick = [];
       for (let k = 0; k < 4; k++) {
@@ -3710,12 +3695,12 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         setTurn2(p);
         const L = MN ? mLegal(G2.hands[p], trick, G2.t, p) : legal(G2.hands[p], trick, G2.t, p);
         let c;
-        if (p === 0) c = await humanPlay2(L, () => MN ? mBot(G2.hands[0], trick, G2.t, 0, played, 2) : botPlay(G2.hands[0], trick, G2.t, 0, played, G2.taker % 2, 2, voids));
-        else if (isRemote2(p)) c = await askCard(p, L, () => MN ? mBot(G2.hands[p], trick, G2.t, p, played, 2) : botPlay(G2.hands[p], trick, G2.t, p, played, G2.taker % 2, 2, voids));
-        else if (catLv2(p) >= CAT_LV) c = await catAsk2((A) => A.team4({ game: G2.mode, t: G2.t, me: p, hand: G2.hands[p], sizes: sizes2(), trick, hist, voids, taker: G2.taker, contract: G2.contract, known, tp, tw }), () => MN ? mBot(G2.hands[p], trick, G2.t, p, played, 2) : botPlay(G2.hands[p], trick, G2.t, p, played, G2.taker % 2, 2, voids), 800, (x) => L.includes(x));
+        if (p === 0) c = await humanPlay2(L, () => MN ? mBot(G2.hands[0], trick, G2.t, 0, played, 2) : botPlay(G2.hands[0], trick, G2.t, 0, played, G2.taker % 2, 2, voids, stp()));
+        else if (isRemote2(p)) c = await askCard(p, L, () => MN ? mBot(G2.hands[p], trick, G2.t, p, played, 2) : botPlay(G2.hands[p], trick, G2.t, p, played, G2.taker % 2, 2, voids, stp()));
+        else if (catLv2(p) >= CAT_LV) c = await catAsk2((A) => A.team4({ game: G2.mode, t: G2.t, me: p, hand: G2.hands[p], sizes: sizes2(), trick, hist, voids, taker: G2.taker, contract: G2.contract, said: G2.mode === "contree" ? G2.said : null, known, tp, tw }), () => MN ? mBot(G2.hands[p], trick, G2.t, p, played, 2) : botPlay(G2.hands[p], trick, G2.t, p, played, G2.taker % 2, 2, voids, stp()), 800, (x) => L.includes(x));
         else {
           await sleep(600);
-          c = MN ? mBot(G2.hands[p], trick, G2.t, p, played, Math.min(2, G2.lvl)) : botPlay(G2.hands[p], trick, G2.t, p, played, G2.taker % 2, Math.min(2, G2.lvl), voids, { won: tw.slice(), n: i });
+          c = MN ? mBot(G2.hands[p], trick, G2.t, p, played, Math.min(2, G2.lvl)) : botPlay(G2.hands[p], trick, G2.t, p, played, G2.taker % 2, Math.min(2, G2.lvl), voids, stp());
         }
         if (trick.length && c.s !== trick[0].c.s) {
           voids[p].add(trick[0].c.s);
@@ -3787,6 +3772,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const r = MN ? (() => { const k = tw[0] === 8 || tw[1] === 8 ? 2 : 1, res = [Math.max(0, tp[0] - 30) * k, Math.max(0, tp[1] - 30) * k]; return { res, made: null, label: tp[0] === tp[1] ? "\xC9galit\xE9 : 30 partout" : tp[0] > tp[1] ? `Nous marquons ${res[0]} \u{1F44F}` : `Eux marquent ${res[1]}` }; })() : scoreDeal(G2.mode, { tricksPts: tp, tricksWon: tw, beloteTeam: bt, takerTeam: G2.taker % 2, contract: G2.contract });
     G2.scores[0] += r.res[0];
     G2.scores[1] += r.res[1];
+    if (myTake != null) { const S1 = G2.said || []; if (G2.mode === "belote") catLearn2("belote", myTake); else { const o1 = S1.find((x) => x.p % 2 === 0 && x.s === G2.t); if (o1 && o1.p === 0) catLearn2("contree", Math.min(100, o1.v) - myTake); } } /* une fois la donne finie */
     { const cap = tw[0] === 8 ? 0 : tw[1] === 8 ? 1 : -1; /* 27/12 : statistiques (capots, belotes), aussi envoyees aux invites */
       if (NET.role === "host") NET.deal = { id: Date.now(), cap, bt: MN ? -1 : bt };
       if (window.EC_statDeal) window.EC_statDeal(G2.mode, cap === 0, !MN && bt === 0); }
@@ -4090,6 +4076,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     renderHand2(null);
     let lead = dl;
     const played = [], hist = [];
+    let early = false; /* 27/12 (Antoine) : contrat termine avant la derniere carte */
     let sc = SE().map(() => 0);
     const blv = G2.lvl === 3 ? 1 : G2.lvl;
     const LI = NC - 1;
@@ -4137,13 +4124,15 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       G2.nTrick = i + 1;
       renderLive2();
       lead = w;
+      if (i < LI && barbuOver(ch, played)) { early = true; await sleep(500); break; }
     }
+    if (early) { G2.hands = SE().map(() => []); renderHand2(null); renderBacks2(); }
     sc.forEach((v, k) => G2.bscores[k] += v);
     renderScores2();
     G2.dealer = (G2.dealer + 1) % N;
     const c = BARBU_C.find((x) => x.id === ch);
     await new Promise((res) => {
-      modal2(`<h2>${c.n}</h2><p>${G2.barbuLeft.length ? `Encore ${G2.barbuLeft.length} contrat${G2.barbuLeft.length > 1 ? "s" : ""} \xE0 jouer.` : "Dernier contrat jou\xE9 !"}</p><table class="res"><tr><td></td><td>Donne \xB7 Total</td></tr>${SE().map((k) => `<tr><td>${esc2(NAMES[k])}</td><td>${sc[k] > 0 ? "+" : ""}${sc[k]} \xB7 ${G2.bscores[k]}</td></tr>`).join("")}</table><button class="btn main" id="m_next" style="width:100%">${G2.barbuLeft.length ? "Donne suivante" : "Voir le classement"}</button>`);
+      modal2(`<h2>${early ? "Partie termin\xE9e" : c.n}</h2>${early ? `<p><b>${c.n}</b> : ${{ barbu: "le roi de c\u0153ur est tomb\xE9", dames: "les 4 dames sont tomb\xE9es", rois: "les 4 rois sont tomb\xE9s", coeurs: "tous les c\u0153urs sont tomb\xE9s" }[ch]}, inutile de jouer les derni\xE8res cartes.</p>` : ""}<p>${G2.barbuLeft.length ? `Encore ${G2.barbuLeft.length} contrat${G2.barbuLeft.length > 1 ? "s" : ""} \xE0 jouer.` : "Dernier contrat jou\xE9 !"}</p><table class="res"><tr><td></td><td>Donne \xB7 Total</td></tr>${SE().map((k) => `<tr><td>${esc2(NAMES[k])}</td><td>${sc[k] > 0 ? "+" : ""}${sc[k]} \xB7 ${G2.bscores[k]}</td></tr>`).join("")}</table><button class="btn main" id="m_next" style="width:100%">${G2.barbuLeft.length ? "Donne suivante" : "Voir le classement"}</button>`);
       $("#m_next").onclick = () => {
         modal2("");
         res();
@@ -4301,9 +4290,11 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
         catNoteVoid(tvd, trick, p, c, "T");
         G2.hands[p].splice(G2.hands[p].indexOf(c), 1);
         trick.push({ p, c });
+        if (c.s === "T") G2.x = Object.assign({}, G2.x, { tat: ((G2.x || {}).tat || []).concat(String(c.r)) });
         putTrick2(p, c);
         renderHand2(null);
         renderBacks2();
+        renderContract2();
         if (c.s === "E") say2(p, "Excuse !", 900);
         if (N === 5 && !shown && partner2 >= 0 && c.s === call && c.r === "K") {
           shown = true;
@@ -4522,7 +4513,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     renderLive2();
     G2.dealer = (G2.dealer + 1) % 4;
     await new Promise((res) => {
-      modal2(`<h2>${order[0] === 0 ? "Tu es Pr\xE9sident ! \u{1F451}" : order[3] === 0 ? "Trou du cul\u2026 \u{1F4A9}" : "Manche termin\xE9e"}</h2><p>Manche ${G2.wi + 1} sur 5. \xC0 la prochaine, le Trou du cul donne ses 2 meilleures cartes au Pr\xE9sident et le Vice-trou sa meilleure au Vice-pr\xE9sident (les jokers peuvent \xEAtre gard\xE9s).</p>
+      modal2(`<h2>${order[0] === 0 ? "Tu es Pr\xE9sident ! \u{1F451}" : order[3] === 0 ? "Tu finis dernier \u{1F648}" : "Manche termin\xE9e"}</h2><p>Manche ${G2.wi + 1} sur 5. \xC0 la prochaine, le dernier donne ses 2 meilleures cartes au Pr\xE9sident et l'avant-dernier sa meilleure au Vice-pr\xE9sident (les jokers peuvent \xEAtre gard\xE9s).</p>
     <table class="res"><tr><td></td><td>Points \xB7 Total</td></tr>${order.map((k, i) => `<tr><td>${PRES_TITLES[i]} : ${NAMES[k]}</td><td>+${PRES_PTS[i]} \xB7 ${G2.bscores[k]}</td></tr>`).join("")}</table>
     <button class="btn main" id="m_next" style="width:100%">${Math.max(...G2.bscores) >= PRES_GOAL ? "Voir le classement" : "Manche suivante"}</button>`);
       $("#m_next").onclick = () => {
@@ -4930,28 +4921,26 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       return;
     }
     NET.room = room;
-    modal2(`<h2>Table entre amis \u{1F465}</h2>${solo0 ? `<p id="ng_t">\xAB ${(MODES[solo0] || {}).n || "Ce jeu"} \xBB se joue contre l'ordinateur. Pour jouer en ligne, choisis un de ces jeux :</p><div class="opt" id="ng_l" style="gap:6px">${Object.keys(MODES).filter((k) => !SOLOG.includes(k)).map((k) => `<button class="btn ${k === G2.mode ? "sel" : ""}" type="button" data-ng="${k}" style="min-height:42px;height:42px;padding:0 8px"><span>${MODES[k].n}</span></button>`).join("")}</div>` : ""}<p style="font-size:11px;opacity:.6;margin:-6px 0 6px">Version 10 \xB7 tous les joueurs doivent avoir la m\xEAme version</p><p>1. Tape ton pr\xE9nom.<br>2. Tape un code de 4 lettres ou chiffres, le m\xEAme pour tous les joueurs.<br>3. Le premier touche \xAB Cr\xE9er une table \xBB, les autres touchent \xAB Rejoindre \xBB.</p><p style="font-size:12px;opacity:.7">Sans code, le jeu en invente un. Les places libres sont prises par l'ordinateur.</p>
+    modal2(`<h2>Table entre amis \u{1F465}</h2>${solo0 ? `<p id="ng_t">\xAB ${(MODES[solo0] || {}).n || "Ce jeu"} \xBB se joue contre l'ordinateur. Pour jouer en ligne, choisis un de ces jeux :</p>` : `<p style="margin:2px 0 6px">Choisis ton jeu :</p>`}<div class="opt" id="ng_l" style="gap:6px;margin-bottom:8px">${Object.keys(MODES).filter((k) => !SOLOG.includes(k)).map((k) => `<button class="btn ${k === G2.mode ? "sel" : ""}" type="button" data-ng="${k}" style="min-height:40px;height:40px;padding:0 3px;font-size:13px"><span>${MODES[k].n}</span></button>`).join("")}</div><div id="ng_lg"></div><p style="font-size:11px;opacity:.6;margin:-6px 0 6px">Version 10 \xB7 tous les joueurs doivent avoir la m\xEAme version</p><p>1. Tape ton pr\xE9nom.<br>2. Tape un code de 4 lettres ou chiffres, le m\xEAme pour tous les joueurs.<br>3. Le premier touche \xAB Cr\xE9er une table \xBB, les autres touchent \xAB Rejoindre \xBB.</p><p style="font-size:12px;opacity:.7">Sans code, le jeu en invente un. Les places libres sont prises par l'ordinateur.</p>
   <div class="free" style="margin-bottom:10px"><input id="nmI" maxlength="12" placeholder="Ton pr\xE9nom" aria-label="Ton pr\xE9nom"></div>
   <form id="joinF"><div class="free" style="margin-bottom:10px"><input id="codeI" maxlength="4" placeholder="Code de la table" autocomplete="off" style="text-transform:uppercase" aria-label="Code de la table"></div>
   <div style="display:flex;gap:8px"><button class="btn main" type="button" id="m_create" style="flex:1">Cr\xE9er une table</button><button class="btn main" type="submit" id="m_join" style="flex:1">Rejoindre</button></div></form>
   <div class="warn" id="fw"></div>
   <p style="margin:12px 0 6px;font-size:12px;opacity:.7;text-align:center">\u2014 ou, sans code \u2014</p><button class="btn" id="m_online" style="width:100%">\u{1F50E} Chercher des joueurs en ligne \xB7 30 s</button>
-  <button class="btn" id="m_fam" style="width:100%;margin-top:6px">\u{1F468}\u200D\u{1F469}\u200D\u{1F467} Table famille (avec les petits-enfants)</button>
   <button class="btn" id="m_back" style="width:100%;margin-top:6px">Retour</button>`);
+    const paintLg = () => { /* 27/12 (Antoine) : ma ligue et ma progression dans le jeu choisi */
+      const el = $("#ng_lg"), L = window.EC_lgInfo && window.EC_lgInfo(G2.mode); if (!el || !L) return;
+      el.innerHTML = `<div class="nglg"><span class="ngi">${L.icon}</span><span><b>${L.i < 5 ? "Ligue " + L.name : "Classement mondial"}</b> \xB7 ${esc2(MODES[G2.mode].n)}<br><small>${L.i < 5 ? `Progression : <b>${L.step} sur 10</b>${L.i < 4 ? " avant la ligue " + window.EC_LGN[L.i + 1] : " avant le classement mondial"}` : `<b>${L.world}</b> point${L.world > 1 ? "s" : ""} au classement mondial`}</small>${L.i < 5 ? `<span class="ngb">${Array.from({ length: 10 }, (_, k) => `<i class="${k < L.step ? "on" : ""}"></i>`).join("")}</span>` : ""}</span></div>`;
+    };
+    paintLg();
     $("#modal").querySelectorAll("[data-ng]").forEach((b) => b.onclick = () => {
       G2.mode = b.dataset.ng;
+      paintLg();
       $("#modal").querySelectorAll("[data-ng]").forEach((x) => x.classList.toggle("sel", x === b));
     });
     $("#m_online").onclick = () => {
       const n = getName();
       if (n) quickMatch(n);
-    };
-    $("#m_fam").onclick = () => {
-      const n = getName();
-      if (!n) return;
-      NET.fam = true;
-      document.body.classList.add("fam");
-      createTable(n);
     };
     $("#nmI").value = P.name || "";
     const getName = () => {
@@ -4972,7 +4961,6 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     $("#m_create").onclick = () => {
       const n = getName();
       if (!n) return;
-      NET.fam = false;
       const c = $("#codeI").value.trim().toUpperCase();
       if (c && !/^[A-Z0-9]{4}$/.test(c)) {
         $("#fw").textContent = "Le code fait 4 lettres ou chiffres (ou laisse vide)";
@@ -5129,8 +5117,6 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   const isTeam = (m) => m === "belote" || m === "contree" || m === "manille";
   async function leaveTable() {
     netForget2();
-    NET.fam = false;
-    if (!/[?&]fam=1/.test(location.search)) document.body.classList.remove("fam");
     G2.gen = (G2.gen || 0) + 1;
     clearTimeout(NET.idleT);
     clearInterval(NET.iv);
@@ -5284,13 +5270,13 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       document.body.classList.toggle("comfort", G2.comfort);
       G2.lvl = (_a = s.lvl) != null ? _a : 1;
       G2.als = false;
-      G2.alsa = !!s.alsa;
+      G2.alsa = !!s.alsa && !!(P.alsSrv || UNLIMITED); /* 27/12 (Antoine) : mode alsacien offert a certains joueurs seulement (serveur) */
       if (G2.lvl === 3) { G2.lvl = 1; } /* 14/12 : le niveau « Fun » devient le « Mode fun » */
       G2.timer = true;
       G2.np = s.np && typeof s.np === "object" ? s.np : {};
       G2.theme = typeof s.theme === "string" ? s.theme : "foret";
       if (!s.th2) { if (G2.theme === "night") G2.theme = "foret"; s.th2 = 1; } /* 13/12 : la forêt enchantée devient le décor par défaut */
-      G2.snd = s.snd == null ? true : !!s.snd;
+      G2.snd = true;
     }
   } catch (e) {
   }
@@ -5298,21 +5284,21 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   $("#menuBtn").onclick = () => {
     modal2(`<h2>Pause</h2><p>Partie en cours : ${G2.scores[0]} \xE0 ${G2.scores[1]}.</p><div class="row"><button class="btn main" id="m_res">Reprendre</button><button class="btn" id="m_quit">Nouvelle partie</button></div>`);
     $("#m_res").onclick = () => modal2("");
+    $("#modal .box").classList.add("held");
     if (NET.role === "solo" && !G2.daily && G2.hands) { const bx0 = $("#modal .box"); const hb = document.createElement("button"); hb.className = "btn"; hb.id = "m_home"; hb.style.cssText = "width:100%;margin-top:8px"; hb.textContent = "\u{1F3E0} Accueil (la partie reste en pause)"; bx0.appendChild(hb); hb.onclick = () => home2(true); }
     $("#m_quit").onclick = () => { if (NET.role !== "solo") return leaveTable(); home2(); try { saveOpts2(); saveP2(); } catch (e) {} }; /* 15/12 : retour a l'accueil sans recharger la page (le rechargement perdait parfois les reglages) */
     { const bx = $("#modal .box"); const pr = document.createElement("button"); pr.className = "btn"; pr.id = "m_pf"; pr.style.cssText = "width:100%;margin-top:8px"; pr.textContent = "\u{1F464} Mon profil"; bx.appendChild(pr); pr.onclick = () => { modal2(""); window.EC_ON && window.EC_ON.profileUI(true); };
       /* 21/12 (Antoine) : plus de lien confidentialite dans la pause (un seul lien discret en bas de l'accueil) */ }
-    if (window.SC_rulesHTML) { const rb = document.createElement("button"); rb.className = "btn"; rb.id = "m_rl"; rb.style.cssText = "width:100%;margin-top:8px"; rb.textContent = "R\xE8gles et astuces \u{1F4D6}"; $("#modal .box").appendChild(rb); rb.onclick = () => { modal2(window.SC_rulesHTML(G2.mode) + '<button class="btn main" id="r_back" style="width:100%">Reprendre la partie</button>'); $("#r_back").onclick = () => modal2(""); }; }
+    if (window.SC_rulesHTML) { const rb = document.createElement("button"); rb.className = "btn"; rb.id = "m_rl"; rb.style.cssText = "width:100%;margin-top:8px"; rb.textContent = "R\xE8gles et astuces \u{1F4D6}"; $("#modal .box").appendChild(rb); rb.onclick = () => { modal2(window.SC_rulesHTML(G2.mode) + '<button class="btn main" id="r_back" style="width:100%">Reprendre la partie</button>'); $("#modal .box").classList.add("held"); $("#r_back").onclick = () => modal2(""); }; }
   };
   addEventListener("resize", () => {
     if (G2.hands) renderHand2($("#hand").classList.contains("play") ? null : null);
   });
   saveP2();
   home2();
-  /* 14/12 : lien direct d'invitation (?table=CODE, &fam=1 pour une table famille sans chat) */
+  /* 14/12 : lien direct d'invitation (?table=CODE) */
   try {
     const q = new URLSearchParams(location.search), tc = (q.get("table") || "").toUpperCase();
-    if (q.get("fam") === "1") document.body.classList.add("fam");
     let kt = null; try { kt = JSON.parse(localStorage.getItem("ec_table") || "null"); } catch (e) {}
     if (kt && !tc && /^[A-Z0-9]{4}$/.test(kt.code || "") && MODES[kt.mode] && Date.now() - kt.at < 9e5) setTimeout(() => {
       if (NET.role !== "solo" || !window.EC_pop) return;
@@ -5529,9 +5515,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}</script>
-<script src="cat.js?v=2026.12.27c"></script>
-<script src="extra.js?v=2026.12.27c"></script>
-<script src="social.js?v=2026.12.27c"></script>
-<script src="payments.js?v=2026.12.27c"></script>
+<script src="cat.js?v=2026.12.27d"></script>
+<script src="extra.js?v=2026.12.27d"></script>
+<script src="social.js?v=2026.12.27d"></script>
+<script src="payments.js?v=2026.12.27d"></script>
 </body>
 </html>
