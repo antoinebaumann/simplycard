@@ -43,13 +43,14 @@ async def autoplay(pg, secs, hook=None):
                 except Exception: pass
                 break
 
-async def net_page(b, name, url):
+async def net_page(b, name, url, init=None):
     ctx = await b.new_context(viewport={'width': 390, 'height': 844})
     pg = await ctx.new_page(); pg._errs = []
     pg.on('pageerror', lambda e: pg._errs.append(str(e)))
     pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
     await pg.route('https://stocrptwvdqndbtknfae.supabase.co/**', lambda r: r.fulfill(status=503, body='{}'))
     await pg.add_init_script('localStorage.setItem("atout_p",JSON.stringify({name:%s,tokens:500,xp:0,games:0,wins:0,bonus:"",lvlMax:0,eco:2}))' % json.dumps(name))
+    if init: await pg.add_init_script(init)
     await pg.goto(url); await pg.wait_for_timeout(1500)
     return pg
 
@@ -79,6 +80,15 @@ async def net_tests(b):
         B2 = await net_page(b, 'Invite', url); await net_open(B2, 'ZZ99', False); await B2.wait_for_timeout(6000)
         st = await B2.evaluate('[window.SC_CORE.net().inGame, window.SC_CORE.net().mySeat]')
         check('joueur deconnecte : il peut revenir a sa place', st == [True, 2], st)
+        # 27/12 : telephone coupe (appli fermee) : au relancement, on propose de reprendre sa place, sans retaper le code
+        await B2.wait_for_timeout(6000)
+        raw = await B2.evaluate('localStorage.getItem("ec_table")'); await B2.context.close(); await A.wait_for_timeout(1000)
+        B2 = await net_page(b, 'Invite', url, 'localStorage.setItem("ec_table",%s)' % json.dumps(raw)); await B2.wait_for_timeout(1500)
+        tx = await B2.evaluate('(document.querySelector("#xlvl")||{innerText:""}).innerText')
+        check('partie en ligne coupee : « Reprendre ma place » propose au retour', 'Reprendre ma place' in tx, (raw, tx))
+        await B2.click('#xlvl [data-i="0"]'); await B2.wait_for_timeout(6000)
+        st = await B2.evaluate('[window.SC_CORE.net().inGame, window.SC_CORE.net().mySeat]')
+        check('partie en ligne coupee : retour a la meme place en un appui', st == [True, 2] and not B2._errs, (st, B2._errs[:2]))
         await A.click('#menuBtn'); await A.wait_for_timeout(300); await A.click('#m_quit'); await A.wait_for_timeout(9000)
         check('hote parti en cours de partie : aucune erreur, accueil stable', not A._errs and await A.evaluate('document.querySelector("#modal").classList.contains("on")'), A._errs[:2])
         await B2.context.close()
@@ -797,6 +807,76 @@ async def main():
             tx[mode] = await pg.inner_text('#xlvl'); await pg.click('#xlvl [data-i="1"]'); await pg.wait_for_timeout(300)
         check('defi (27/12) : la fenetre explique comment reussir selon le jeu', 'finis devant le Chat' in tx['whist'] and 'ton équipe doit gagner' in tx['belote'] and 'gagne la partie' in tx['echecs'], tx)
         check('defi (27/12) sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
+        # 27/12 soir : defi perdu = 0 XP, statistiques, classements, moderation du chat
+        pg = await page(b); await pg.wait_for_function('window.SC_END && window.SC_END._ec2', timeout=10000)
+        r = await pg.evaluate('''(()=>{const C=window.SC_CORE,G=C.G(),P=C.P,o=[G.mode,G.n,G.lvl,G.bscores];P.st={};
+          const t=(mode,cat,sc,win)=>{G.mode=mode;G.n=4;G.catRun=cat;G.catPrev=1;G.bscores=sc;P.xp=250;P.lvlMax=1;const x=window.SC_END(win,false).xp;document.querySelectorAll("#xcel,#xxp,#xlvl").forEach(e=>e.remove());return [x,P.xp]};
+          const out={perdu:t("belote",true,[0,9,9,9],false),devant:t("whist",true,[20,50,10,5],false),gagne:t("belote",true,[9,0,0,0],true),normal:t("belote",false,[0,9,9,9],false)};
+          t("belote",false,[9,0,0,0],true);t("belote",false,[9,0,0,0],true);window.EC_statDeal("belote",true,true);window.EC_statDeal("belote",false,true);window.EC_statDeal("belote",false,false);
+          out.st=P.st.belote;[G.mode,G.n,G.lvl,G.bscores]=o;C.save();return out})()''')
+        check('defi du Chat (27/12) : jamais d\'XP perdue, partie normale -10', r['perdu'] == [0, 250] and r['devant'] == [0, 250] and r['gagne'] == [50, 300] and r['normal'] == [-10, 240], r)
+        check('statistiques par jeu : parties, victoires, serie, capots, belotes', r['st'] == {'g': 5, 'w': 3, 'og': 0, 'ow': 0, 's': 2, 'b': 2, 'c': 1, 'r': 2}, r['st'])
+        await pg.wait_for_timeout(5600)
+        tx = await pg.evaluate('[...document.querySelectorAll("#xlvl")].map(e=>e.innerText).join(" ")')
+        check('defi perdu : le message rappelle « pas d\'experience perdue, car bonus »', "Pas d'expérience perdue, car c'est un bonus" in tx, tx[:300])
+        await pg.evaluate('document.querySelectorAll("#xlvl").forEach(e=>e.remove())')
+        await pg.evaluate('window.EC_ON.rankUI("st")'); await pg.wait_for_timeout(200)
+        tx = await pg.inner_text('#xon')
+        check('mes stats : visibles sans connexion', 'capots : 1' in tx and 'belotes : 2' in tx and '60 %' in tx, tx[:400])
+        await pg.evaluate('window.EC_ON.close()')
+        bad = ['connard', 'gros c0nnard !', 'C O N N A R D', 'f.d.p', 'connnnard', "t'es vraiment con", 'tu es une merde', 'espèce de débile', 'ta gueule', 'va niquer ta mère', 'fuck you', 'you asshole', 'hijo de puta', 'Hijoputa', 'filho da puta', 'du Arschloch', 'Hurensohn', 'halt die Fresse', 'vaffanculo', 'stronzo', 'klootzak', 'skurwysyn', 'orospu çocuğu', 'siktir', 'сука', 'иди на хуй', 'пидорас', 'μαλάκας', 'בן זונה', 'يا شرموطة', 'كس أمك', 'ابن الكلب', 'nik mok zebi', '9ahba', 'मादरचोद', 'madarchod', '傻逼', '死ね', '씨발', 'ไอ้เหี้ย', 'địt mẹ', 'haista vittu', 'pula mea', 'bazdmeg te geci']
+        good = ['Bien joué !', 'je suis trop bête', "c'est nul", 'quel idiot je suis', 'putain quelle donne', 'merde alors', 'contre', 'je coinche', 'con carne', 'salopette', 'concours de belote', 'on se retarde', 'nickel', 'le niquel', 'Salut Marie, ça va ?', 'tu es le meilleur', "t'es en retard", 'gros coup !', 'sale donne', 'pauvre de moi', 'buona partita', 'que hora es', 'as negro', 'guten Abend', 'good game well played', 'nice hand', 'اهلا وسهلا', 'صباح الخير', 'привет, как дела', 'хорошая игра', 'おいしね', 'こんにちは', '안녕하세요', '你好', 'καλημέρα', 'שלום', 'नमस्ते', 'Hopla geiss !', 'il est 7h30', 'tu as pris 100 !', 'Peder et Randi', 'à cons', 'les as, la dame', 'tu es de la partie ?', 'viens on rejoue', 'raté !', 'J ai 3 as', 'a b c d', 'peche au gros', 'grosse partie']
+        r = await pg.evaluate('([b,g])=>[b.filter(x=>!window.EC_insult(x)),g.filter(x=>window.EC_insult(x))]', [bad, [x for x in good if x != 'à cons']])
+        check('chat (27/12) : insultes reconnues dans toutes les langues testees, phrases normales acceptees', r == [[], []], r)
+        # 1 avertissement puis 1 semaine (serveur muet : regle appliquee sur le telephone)
+        r = await pg.evaluate('''(()=>{const P=window.SC_CORE.P,o=[];const tx=()=>{const e=document.querySelector("#ec_mod");return e?e.closest("#xlvl").innerText:""};
+          o.push(window.EC_chatOk("belle partie"),tx());o.push(window.EC_chatOk("connard"),tx(),window.EC_chatBan());o.push(window.EC_chatOk("merci"));o.push(window.EC_chatOk("fuck you"),tx(),Math.round((window.EC_chatBan()-Date.now())/864e5));o.push(window.EC_chatOk("bonjour"));
+          P.chatBan=Date.now()-1;o.push(window.EC_chatOk("bonjour"));document.querySelectorAll("#xlvl").forEach(e=>e.remove());return o})()''')
+        check('chat : premiere insulte = avertissement, message non envoye, il peut encore ecrire', r[0] is True and r[1] == '' and r[2] is False and 'seul avertissement' in r[3] and r[4] == 0 and r[5] is True, r)
+        check('chat : deuxieme insulte = 1 semaine sans ecrire, puis debloque', r[6] is False and '1 semaine' in r[7] and r[8] == 7 and r[9] is False and r[10] is True, r)
+        await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.xp=1200;P.lvlMax=5;P.chatBan=Date.now()+864e5;window.SC_CORE.save();document.querySelector("#modal").classList.remove("on")})()')
+        await pg.evaluate('document.querySelector("#chatBtn").click()'); await pg.wait_for_timeout(200)
+        r = await pg.evaluate('[!!document.querySelector("#chatBan"),!!document.querySelector("#freeF"),document.querySelectorAll("#chat [data-e]").length>4]')
+        check('chat bloque : plus de champ pour ecrire, smileys toujours possibles', r == [True, False, True], r)
+        await pg.evaluate('(()=>{window.SC_CORE.P.chatBan=0;const b=document.querySelector("#chatBtn");b.click();b.click()})()'); await pg.wait_for_timeout(200)
+        await pg.fill('#freeT', 'gros connard'); await pg.press('#freeT', 'Enter'); await pg.wait_for_timeout(300)
+        r = await pg.evaluate('[!!document.querySelector("#ec_mod"),[...document.querySelectorAll(".bubble.on")].map(e=>e.textContent).join("|")]')
+        check('chat de table : l\'insulte ne part pas', r[0] and 'connard' not in r[1] and '***' not in r[1], r)
+        check('defi, stats et moderation sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
+        # classement mondial : general en premier, puis par jeu (serveur simule), et repli si le serveur n'est pas a jour
+        for sql in (True, False):
+            pg = await page(b); calls = []
+            async def srv(route, request, sql=sql, calls=calls):
+                u = route.request.url; H = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*'}
+                js = lambda o, s=200: route.fulfill(status=s, headers=H, content_type='application/json', body=json.dumps(o))
+                if route.request.method == 'OPTIONS': return await route.fulfill(status=200, headers=H, body='')
+                bd = route.request.post_data or ''
+                if '/auth/' in u: return await js({'access_token': 'x', 'refresh_token': 'y', 'expires_at': 9999999999, 'user': {'id': 'moi'}})
+                if 'set_profile' in u: return await js({'id': 'moi', 'name': 'Testeur', 'rating': 1000})
+                if 'league_set' in u: calls.append(json.loads(bd)); return await js(None)
+                if 'world_ranking' in u:
+                    if not sql: return await js({'message': 'Could not find the function'}, 404)
+                    g = json.loads(bd)['p_game']
+                    return await js({'total': 2, 'rank': 2, 'pts': 14 if g else 3.5, 'top': [{'id': 'a', 'rk': 1, 'name': 'Zoe-' + (g or 'general'), 'avatar': None, 'pts': 22.5}, {'id': 'moi', 'rk': 2, 'name': 'Testeur', 'avatar': None, 'pts': 14 if g else 3.5}]})
+                if 'league_world' in u: return await js({'rank': None, 'total': 0, 'top': []})
+                if '/players?' in u: return await js([{'id': 'moi', 'name': 'Testeur', 'avatar': None, 'rating': 1000}])
+                return await js({'message': 'x'}, 404)
+            await pg.unroute('https://stocrptwvdqndbtknfae.supabase.co/**'); await pg.route('https://stocrptwvdqndbtknfae.supabase.co/**', srv)
+            await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.lg={manille:14};window.SC_CORE.save();window.EC_ON.rankUI()})()'); await pg.wait_for_timeout(1500)
+            t1 = await pg.inner_text('#xon')
+            if os.environ.get('SHOT') and sql: await pg.screenshot(path='/tmp/rank.png')
+            await pg.click('#xon [data-g="manille"]'); await pg.wait_for_timeout(700)
+            t2 = await pg.inner_text('#xon')
+            if sql:
+                ch = await pg.evaluate('[...document.querySelectorAll("#xon [data-g]")].map(e=>e.dataset.g)')
+                check('classement (27/12) : general en premier (moyenne), puis les 8 jeux', ch[0] == '' and len(ch) == 9 and 'Zoe-general' in t1 and '2e sur 2' in t1 and '3,5' in t1 and 'Moyenne' in t1, (ch, t1[:300]))
+                check('classement par jeu : la manille aussi, points envoyes au serveur', 'Zoe-manille' in t2 and '🥉 14' in t2 and {'p_game': 'manille', 'p_pts': 14} in calls, (t2[:300], calls))
+            else:
+                check('classement : serveur pas encore a jour = anciens classements, sans erreur', 'Testeur' in t1 and 'Personne pour l' in t2, (t1[:200], t2[:200]))
+            for k in ('tour', 'how', 'st', 'lig'):
+                await pg.click(f'#xon [data-t="{k}"]'); await pg.wait_for_timeout(300)
+                if os.environ.get('SHOT') and sql and k == 'st': await pg.screenshot(path='/tmp/stats.png')
+            check(f'classements sans erreur ({"a jour" if sql else "ancien serveur"})', not pg._errs, pg._errs[:2]); await pg.close()
         # abandon du defi : le niveau choisi revient
         pg = await page(b)
         await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.catDay="";P.catWin="";P.xp=Math.max(P.xp||0,300);window.SC_CORE.save()})()'); await pg.evaluate('window.SC_CORE.home()'); await pg.wait_for_timeout(400)

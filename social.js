@@ -9,8 +9,8 @@
   const lvl = () => { try { return DEV() ? 99 : C().level().n; } catch (e) { return 1; } };
   const rpc = (fn, body) => O().rpc(fn, body);
   const get = async (path) => (await O().get(path)).json();
-  const MODEN = { belote: "Belote", contree: "Contrée", whist: "Whist", barbu: "Barbu", tarot: "Tarot", president: "Président", cinqrois: "Rami Royal" };
-  const ERRTXT = (e) => /function|schema cache|404|PGRST/i.test(String(e && e.message || e)) ? "Cette fonction arrive avec la prochaine mise à jour du serveur. Réessaie un peu plus tard 🙂" : "Connexion impossible : vérifie ton internet et réessaie.";
+  const MODEN = { belote: "Belote", contree: "Contrée", manille: "Manille", whist: "Whist", barbu: "Barbu", tarot: "Tarot", president: "Président", cinqrois: "Rami Royal" };
+  const ERRTXT = (e) => /chat_bloque/.test(String(e && e.message || e)) ? (chatSync(), "🔇 Ton chat écrit est bloqué pendant une semaine à cause d'insultes.") : /function|schema cache|404|PGRST/i.test(String(e && e.message || e)) ? "Cette fonction arrive avec la prochaine mise à jour du serveur. Réessaie un peu plus tard 🙂" : "Connexion impossible : vérifie ton internet et réessaie.";
 
   /* ---------------- VIP ---------------- */
   window.EC_isVIP = () => { try { const P = C().P; return DEV() || !!P.vipSrv || (!!P.vipPay && (!P.vipPayExp || P.vipPayExp > Date.now())); } catch (e) { return false; } };
@@ -85,7 +85,7 @@
     const M = document.getElementById("modal"); const ms = M && M.querySelector("[data-m].sel"); const mode = ms ? ms.dataset.m : "";
     if (!ms || mode === "blackjack" || mode === "solitaire") { toast(mode === "solitaire" ? "Au solitaire, le chat ne peut pas jouer contre toi : choisis un autre jeu 😼" : "Choisis d'abord un jeu, puis relève le défi 😼"); return; }
     const nm = ((ms.querySelector("span") || ms).textContent || "").trim();
-    pop(`<h2>Bats le chat ! <img class="ecat" src="icon-192.png" alt=""></h2><p>Une partie de <b>${esc(nm)}</b> contre <b>le Chat</b> en personne, assis à la table, au niveau maximal : il est plus fort que l'expert.</p><p>${CAT_RANK.includes(mode) ? "Pour réussir : <b>finis devant le Chat</b> au classement, même sans être premier." : mode === "echecs" ? "Pour réussir : <b>gagne la partie</b>." : "Pour réussir : <b>ton équipe doit gagner</b> contre les deux chats."}</p><p class="big" style="font-size:20px">🏆 Défi réussi = +${CAT_LG} points dans ta ligue</p><p style="font-size:13px;opacity:.85">Plus l'XP de la partie. Une seule tentative par jour, la partie est offerte.</p>`,
+    pop(`<h2>Bats le chat ! <img class="ecat" src="icon-192.png" alt=""></h2><p>Une partie de <b>${esc(nm)}</b> contre <b>le Chat</b> en personne, assis à la table, au niveau maximal : il est plus fort que l'expert.</p><p>${CAT_RANK.includes(mode) ? "Pour réussir : <b>finis devant le Chat</b> au classement, même sans être premier." : mode === "echecs" ? "Pour réussir : <b>gagne la partie</b>." : "Pour réussir : <b>ton équipe doit gagner</b> contre les deux chats."}</p><p class="big" style="font-size:20px">🏆 Défi réussi = +${CAT_LG} points dans ta ligue</p><p style="font-size:13px;opacity:.85">C'est un bonus : tu ne perds pas d'expérience si le Chat gagne. Une seule tentative par jour, la partie est offerte.</p>`,
       [["Relever le défi", () => { P.catDay = today(); C().save(); catIntro(() => { window.EC_catPending = true; const go = document.getElementById("m_go"); if (go) go.click(); }); }], ["Plus tard"]]);
   }
   /* petite scène d'intro : le chat aux lunettes sourit et lance « On verra bien » */
@@ -122,9 +122,61 @@
       } catch (e) {}
       C().save();
       setTimeout(() => pop(`<h2>Tu as battu le chat ! 🏆</h2>${lgTxt ? `<p class="big" style="font-size:20px">${esc(lgTxt)}</p>` : ""}<p>${win ? "" : "Tu n'es pas premier, mais tu finis devant lui : défi réussi ! "}Le chat n'en revient pas. Reviens demain pour un nouveau défi !</p>`, [["Super !"]]), 5200);
-    } else setTimeout(() => pop(`<h2>Le chat a gagné <img class="ecat" src="icon-192.png" alt=""></h2><p>Il est coriace… Reviens demain pour ta revanche !</p>`, [["D'accord"]]), 5200);
+    } else setTimeout(() => pop(`<h2>Le chat a gagné <img class="ecat" src="icon-192.png" alt=""></h2><p><b>Pas d'expérience perdue, car c'est un bonus 🎁</b></p><p>Il est coriace… Reviens demain pour ta revanche !</p>`, [["D'accord"]]), 5200);
   }
   window.EC_catEnd = catEnd;
+
+  /* ---------------- modération du chat (27/12, Antoine) : insulte dans n'importe quelle langue = pas envoyée ;
+     1 avertissement, puis 1 semaine sans écrire à chaque nouvelle insulte. Serveur : supabase/2026-12-27_lot.sql ---------------- */
+  /* texte normalisé : minuscules, sans accents ni signes diacritiques, chiffres déguisés (c0nnard), lettres répétées (connnard) */
+  const nrm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u0591-\u05c7\u064b-\u065f\u0640\u200b-\u200f\u2060]/g, "").replace(/ı/g, "i").replace(/ß/g, "ss").replace(/ς/g, "σ")
+    .replace(/([a-z])[1!|](?=[a-z])/g, "$1i").replace(/0/g, "o").replace(/3/g, "e").replace(/[4@]/g, "a").replace(/[5$]/g, "s").replace(/7/g, "t").replace(/9/g, "q").replace(/([a-z])\*(?=[a-z])/g, "$1u").replace(/(.)\1+/gu, "$1");
+  const toks = (t) => nrm(t).split(/[^\p{L}\p{M}]+/u).filter(Boolean);
+  const WL = (s) => s.split("|").map((x) => toks(x).join(" "));
+  /* débuts de mots (insultes sans ambiguïté) */
+  const INS_START = WL("connard|connass|conass|encule|enculé|batard|tafiole|tarlouze|bougnoul|youpin|petasse|pouffiass|poufiass|grognass|trouduc|enfoire|salopard|salaud|niquetamere|filsdepute|motherfuck|asshole|arsehole|dickhead|nigger|nigga|faggot|wanker|hijoput|hijodeput|gilipoll|pendej|malparid|mamaguev|maricon|cabron|filhodaput|filhadaput|arrombad|cuzao|arschloch|hurensohn|hurenson|wichser|schlampe|fotze|missgeburt|miststuck|schwuchtel|drecksau|vaffancul|stronz|coglion|puttan|klootzak|hoerenjong|kankerlijer|kutwijf|skurwysyn|skurwiel|spierdal|pojeb|kurwo|bulangi|nenorocit|orospu|siktir|yavsak|gerizekal|kahpe|kuksugar|horunge|kusipaa|runkkari|faszfej|zkurvysyn|kurvysyn|zmrd|madarchod|behenchod|bhenchod|bhosdik|chutiya|sharmut|charmout|qahba|kahba|zamel|kosomak|nikmok|nikomok|bangsat|kontol|goblok|putangina|tangina|pidoras|пидор|пидар|мудак|мудил|долбоеб|уебок|уебищ|шлюх|гандон|залуп|хуесос|ебан|ублюдок|μαλακ|πουταν|πουστη|καριολ|γαμημεν|שרמוט|מניאק|שרמות|شرموط|قحب|منيوك|منيك|عاهر|زامل|کسکش|جنده|مادرجنده|حرومزاده|मादरचोद|बहनचोद|भोसड|चूतिय|रंडी|रण्डी");
+  /* mots entiers */
+  const INS_WORD = new Set(WL("fdp|ntm|tg|pd|pédé|pédés|pute|putes|salope|salopes|tapette|tapettes|gouine|nègre|bitch|bitches|whore|cunt|cunts|kys|bastard|puta|putas|subnormal|viado|frocio|frocios|spast|spasti|kurwa|cwel|muie|ibne|amk|zebi|fitta|vittu|huora|geci|buzi|kokot|čurák|pička|gandu|suka|сука|чмо|курва|хуй|пизда|זונה|كسمك|كسم|کونی|کیر"));
+  /* insultes légères : sanctionnées seulement si elles visent quelqu'un (« t'es con », « gros débile »), pas « que je suis bête » */
+  const MILD = "con|cons|conne|connes|abruti|abrutie|abrutis|débile|débiles|crétin|crétine|crétins|imbécile|imbéciles|idiot|idiote|idiots|mongol|mongole|mongolien|gogol|attardé|attardée|bouffon|bouffonne|merde|merdeux|ordure|raclure|clochard|clocharde|sous merde|porc|truie|grosse vache";
+  const MD = WL(MILD).join("|"), PHR = [
+    new RegExp("(^| )(t|tu) (es|et|est|e) (qu un |qu une |vraiment |trop |si |juste |bien |un |une |le |la |de la |une vraie |un vrai |un gros |une grosse |un sale |une sale |un petit |une petite )?(" + MD + ")( |$)"),
+    new RegExp("(^| )(espece de|sale|sales|gros|grosse|pauvre|bande de|vieux|vieille) (" + MD + ")( |$)"),
+    new RegExp("(^| )(" + WL("ta gueule|vos gueules|ferme la gueule|ferme ta gueule|va te faire foutre|va te faire enculer|va te faire mettre|allez vous faire foutre|va niquer|nique ta|nique ta mère|nique ta race|niquer ta|fils de pute|fille de pute|fils de chien|trou du cul|suce ma|suce moi|va crever|crève salaud|va mourir|suicide toi|sale arabe|sale juif|sale juive|sale noir|sale noire|sale blanc|sale race|sale gitan|sale musulman|sale chinois|pendez les|fuck you|fuck u|fuck off|fuck your|kill yourself|i will kill you|piece of shit|son of a bitch|suck my|go to hell|hijo de puta|hija de puta|hijos de puta|que te jodan|vete a la mierda|chinga tu madre|tu puta madre|filho da puta|filha da puta|vai se foder|vai tomar no cu|vai te foder|fick dich|halts maul|halt die fresse|halt dein maul|stück scheisse|figlio di puttana|pezzo di merda|vai a cagare|krijg kanker|ty kurwo|ty chuju|pierdol się|pula mea|futu ti|du te dracu|ananı sikeyim|amına koyayım|amına koyim|orospu çocuğu|haista vittu|din jävel|kurva anyád|jdi do pici|jebem ti|jebi se|teri maa ki|иди на хуй|пошел на хуй|пошла на хуй|на хуй иди|иди нахуй|твою мать ебал|убей себя|άντε γαμήσου|άντε και γαμήσου|בן זונה|בת זונה|כוס אמק|כוס אמא|לך תזדיין|كس امك|كس ام|كس اخت|كس اختك|ابن الكلب|يا كلب|يا حمار|يلعن ابوك|dit me may|du me may").join("|") + ")( |$)")
+  ];
+  /* écritures sans espaces ou à accents porteurs de sens : on cherche tel quel */
+  const RAW = ["傻逼", "傻屄", "煞笔", "操你", "草泥马", "肏你", "你妈逼", "妈逼", "婊子", "王八蛋", "狗杂种", "贱人", "賤人", "去死吧", "死全家", "干你娘", "幹你娘", "去你妈的", "脑残", "死ね", "殺すぞ", "くたばれ", "キチガイ", "クソ野郎", "くそ野郎", "売女", "씨발", "씹새", "개새끼", "병신", "좆까", "미친년", "미친놈", "창녀", "니애미", "느금마", "엿먹어", "ไอ้เหี้ย", "อีเหี้ย", "ควย", "เย็ดแม่", "ไอ้สัส", "ไอ้สัตว์", "อีดอก", "địt mẹ", "đụ má", "con đĩ", "đồ chó đẻ"].map((x) => x.normalize("NFC"));
+  function insult(t) {
+    const raw = String(t || "").toLowerCase().normalize("NFC"); if (RAW.some((x) => raw.includes(x))) return true;
+    let w = toks(t); if (!w.length) return false;
+    /* lettres séparées : « c o n n a r d », « f.d.p » */
+    const j = []; let run = ""; w.concat("--").forEach((x) => { if ([...x].length === 1) run += x; else { if ([...run].length >= 3) j.push(run.replace(/(.)\1+/gu, "$1")); run = ""; } });
+    const all = w.concat(j), hit = (x) => INS_WORD.has(x) || INS_START.some((s) => x.startsWith(s));
+    if (all.some((x) => hit(x) || (/^[\u0600-\u06ff]/.test(x) && hit(x.replace(/^(و|يا|ال|ب)+/, ""))))) return true;
+    const ph = w.join(" "); return PHR.some((r) => r.test(ph));
+  }
+  window.EC_insult = insult;
+  const chatBan = () => { try { const u = +C().P.chatBan || 0; return u > Date.now() ? u : 0; } catch (e) { return 0; } };
+  const chatBanTxt = () => `Ton chat écrit est bloqué jusqu'au ${new Date(chatBan() || Date.now()).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}, à cause d'insultes. Tu peux continuer à jouer et envoyer des smileys.`;
+  window.EC_chatBan = chatBan; window.EC_chatBanTxt = chatBanTxt;
+  function modPop() {
+    const mail = "mailto:a.baumann@hotmail.fr?subject=" + encodeURIComponent("EasyCards : erreur de modération"), err = `<p class="note">Une erreur ? <a href="${mail}" style="color:#ffe08a">Écris-nous</a>.</p>`;
+    const old = document.getElementById("ec_mod"); if (old) old.closest("#xlvl").remove();
+    if (chatBan()) pop(`<h2 id="ec_mod">Chat bloqué 1 semaine 🔇</h2><p>${chatBanTxt()}</p>${err}`, [["J'ai compris"]]);
+    else pop(`<h2 id="ec_mod">Avertissement ⚠️</h2><p>Ton message contient une insulte : il n'a pas été envoyé.</p><p><b>C'est ton seul avertissement.</b> La prochaine fois, tu ne pourras plus écrire dans le chat pendant 1 semaine.</p>${err}`, [["J'ai compris"]]);
+  }
+  /* le serveur fait foi (il s'en souvient même si l'appli est réinstallée) */
+  function modSet(r) { if (!r) return; const P = C().P, u = r.until ? Date.parse(r.until) : 0; if (r.warned) P.chatWarn = 1; if (u > (+P.chatBan || 0)) P.chatBan = u; C().save(); }
+  async function chatSync() { chatSync.done = true; try { modSet(await rpc("chat_state")); } catch (e) {} }
+  function chatOk(t) {
+    if (chatBan()) { modPop(); return false; }
+    if (!insult(t)) return true;
+    const P = C().P, had = !!P.chatWarn; if (had) P.chatBan = Date.now() + 7 * 864e5; else P.chatWarn = 1;
+    C().save(); modPop();
+    (async () => { try { const r = await rpc("chat_strike", { p_warned: had }), b = chatBan(); modSet(r); if (!b && chatBan()) modPop(); } catch (e) {} })();
+    return false;
+  }
+  window.EC_chatOk = chatOk;
 
   /* ---------------- joueurs masqués ---------------- */
   const blocked = () => LS("ec_blocked") || [];
@@ -224,7 +276,7 @@
     const Cc = C(); const L = Cc.level(); const vip = window.EC_isVIP();
     const P = Cc.P; dayFix(P);
     show(`<h2>👑 Mes récompenses</h2>
-      <div class="it"><img src="icon-192.png" style="width:46px;height:46px;border-radius:12px"><div style="flex:1"><b>${esc(L.name)}</b><div style="height:8px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px"><b style="display:block;height:100%;width:${Math.round(L.x / L.need * 100)}%;background:linear-gradient(90deg,#f2b52a,#ffd45c)"></b></div><div class="note">${L.x} / ${L.need} XP · +50 XP par victoire (+60 à 4 joueurs chacun pour soi), +15 au solitaire, −10 par défaite (un niveau gagné reste acquis). Les premiers niveaux vont vite, puis ça se mérite !</div></div></div>
+      <div class="it"><img src="icon-192.png" style="width:46px;height:46px;border-radius:12px"><div style="flex:1"><b>${esc(L.name)}</b><div style="height:8px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px"><b style="display:block;height:100%;width:${Math.round(L.x / L.need * 100)}%;background:linear-gradient(90deg,#f2b52a,#ffd45c)"></b></div><div class="note">${L.x} / ${L.need} XP · +50 XP par victoire (+60 à 4 joueurs chacun pour soi), +15 au solitaire, −10 par défaite, sauf au défi du Chat (un niveau gagné reste acquis). Les premiers niveaux vont vite, puis ça se mérite !</div></div></div>
       <h3>🎁 Aujourd'hui</h3><ul><li>Contre l'ordinateur : <b>gratuit et illimité ♾️</b> (pour s'entraîner : XP oui, jetons et ligues seulement en ligne)</li><li>En ligne : ${window.EC_freeDay("net")} partie${window.EC_freeDay("net") > 1 ? "s" : ""} gratuite${window.EC_freeDay("net") > 1 ? "s" : ""} restante${window.EC_freeDay("net") > 1 ? "s" : ""} (${FREE("net")} par jour${vip ? " avec le VIP" : ""})</li>${P.freeBonus ? `<li>🎟️ ${P.freeBonus} partie${P.freeBonus > 1 ? "s" : ""} en réserve (packs, défi, alliance)</li>` : ""}${P.netBonus ? `<li>🎁 ${P.netBonus} partie${P.netBonus > 1 ? "s" : ""} en ligne offerte${P.netBonus > 1 ? "s" : ""} par le parrainage</li>` : ""}<li class="note">Reviens chaque jour : les parties gratuites ne se cumulent pas d'un jour à l'autre.</li><li>Victoire en ligne : 20 jetons (18 en équipe)${vip ? " <b>+50 % VIP</b>" : ""}</li><li>🚀 1 chance sur 10 que le chat t'offre 10 jetons de plus</li></ul>
       ${window.SC_perksHTML ? window.SC_perksHTML().replace("<h2>", "<h3>").replace("</h2>", "</h3>") : ""}
       <h3>⭐ VIP ${vip ? "(actif)" : ""}</h3><p class="note">5 parties gratuites par jour en ligne (au lieu de 3), +50 % de récompenses, tous les décors, écrire aux joueurs qui l'acceptent, et un logo doré. 1,99 €/mois ou 19,99 €/an.</p><button class="b m" id="rw_vip">${vip ? "Mon VIP" : "Découvrir le VIP · 1,99 €/mois"}</button>`);
@@ -474,6 +526,7 @@
     on("#cv_card", () => cardUI(id, () => chatUI(id, name, back)));
     const send = async () => {
       const t = $o("#cv_t").value.trim(), w = $o("#cv_w"); if (!t) return;
+      if (!chatOk(t)) { w.textContent = chatBan() ? "🔇 " + chatBanTxt() : "Message non envoyé : pas d'insultes 🙂"; return; }
       if (C().isBad(t)) { w.textContent = "Message refusé : pas d'insultes ni de menaces 🙂"; return; }
       try { const r = await rpc("send_message", { p_to: id, p_body: t, p_kind: "msg" }); if (r === "ok") chatUI(id, name, back); else w.textContent = { filtre: "Message refusé : pas d'insultes ni de menaces 🙂", pas_ami: "Vous devez être amis pour vous écrire (ou être VIP ⭐)", prive: "Ce joueur ne souhaite recevoir des messages que de ses amis 🛡️", trop: "Doucement ! Réessaie dans une minute", longueur: "300 caractères maximum" }[r] || "Envoi impossible"; } catch (e) { w.textContent = ERRTXT(e); }
     };
@@ -508,7 +561,7 @@
     tps = tps.filter((t) => t.pinned || !window.EC_blocked(t.author_name));
     show(`<h2>💬 Forum EasyCards</h2><button class="b m" id="fo_new">✏️ Nouveau sujet</button>
       ${tps.map((t) => `<div class="it tp ${t.pinned ? "pin" : ""}" data-t="${t.id}"><span style="font-size:22px">${t.pinned ? "📌" : "💬"}</span><span class="nm"><b>${esc(C().mask(t.title))}</b><br><small class="note">${esc(t.author_name)} · ${t.n_posts} message${t.n_posts > 1 ? "s" : ""} · ${when(t.last_at)}</small></span></div>`).join("")}
-      <p class="note" style="margin-top:10px">Les insultes et menaces sont supprimées automatiquement. Touche ⚑ pour signaler un message.</p>`);
+      <p class="note" style="margin-top:10px">Les insultes et menaces sont supprimées automatiquement. 1 avertissement, puis 1 semaine sans écrire. Touche ⚑ pour signaler un message.</p>`);
     on("#fo_new", newTopicUI);
     ov.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => topicUI(+b.dataset.t));
   }
@@ -518,6 +571,7 @@
     on("#nt_ok", async () => {
       const t = $o("#nt_t").value.trim(), b = $o("#nt_b").value.trim(), w = $o("#nt_w");
       if (t.length < 3 || b.length < 2) { w.textContent = "Écris un titre et un message"; return; }
+      if (!chatOk(t + "\n" + b)) { w.textContent = chatBan() ? "🔇 " + chatBanTxt() : "Message non envoyé : pas d'insultes 🙂"; return; }
       if (C().isBad(t) || C().isBad(b)) { w.textContent = "Message refusé : pas d'insultes ni de menaces 🙂"; return; }
       try { const r = await rpc("forum_new_topic", { p_title: t, p_body: b }); if (r === "ok") forumUI(); else w.textContent = { filtre: "Message refusé : pas d'insultes ni de menaces 🙂", niveau: "Le forum s'ouvre au niveau 3", trop: "Tu as déjà créé 3 sujets cette heure-ci", longueur: "Titre de 3 à 80 caractères, message jusqu'à 1000" }[r] || "Publication impossible"; } catch (e) { w.textContent = ERRTXT(e); }
     });
@@ -533,6 +587,7 @@
     ov.querySelectorAll("[data-rep]").forEach((b) => b.onclick = () => { const p = ps.find((x) => String(x.id) === b.dataset.rep); if (p) report(p.author, p.author_name, "message du forum", p.body); });
     on("#tp_ok", async () => {
       const b = $o("#tp_b").value.trim(), w = $o("#tp_w"); if (b.length < 2) return;
+      if (!chatOk(b)) { w.textContent = chatBan() ? "🔇 " + chatBanTxt() : "Message non envoyé : pas d'insultes 🙂"; return; }
       if (C().isBad(b)) { w.textContent = "Message refusé : pas d'insultes ni de menaces 🙂"; return; }
       try { const r = await rpc("forum_post", { p_topic: id, p_body: b }); if (r === "ok") topicUI(id); else w.textContent = { filtre: "Message refusé : pas d'insultes ni de menaces 🙂", trop: "Doucement ! Réessaie dans une minute", niveau: "Le forum s'ouvre au niveau 3" }[r] || "Publication impossible"; } catch (e) { w.textContent = ERRTXT(e); }
     });
@@ -578,6 +633,7 @@
     try {
       const h = await rpc("heartbeat");
       refPoll();
+      if (!chatSync.done) chatSync();
       if (h) {
         const P = C().P; const was = !!P.vipSrv; P.vipSrv = !!h.vip; if (was !== P.vipSrv) C().save();
         /* 21/12 (Antoine) : VIP offert (par moi, un parrainage ou un cadeau) => message de félicitations une fois */

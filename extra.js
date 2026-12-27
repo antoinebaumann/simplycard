@@ -1244,6 +1244,9 @@ ${spots}</svg>`;
     setTimeout(() => { x.classList.add("out"); setTimeout(() => x.remove(), 300); }, lg ? 3400 : 2400);
   }
   window.SC_xpPop = xpPop;
+  /* 27/12 (Antoine) : statistiques par jeu, sur le telephone. g/w parties et victoires, og/ow en ligne, s serie en cours, b meilleure serie, c capots, r belotes */
+  const statOf = (P, m) => { P.st = P.st || {}; return P.st[m] = Object.assign({ g: 0, w: 0, og: 0, ow: 0, s: 0, b: 0, c: 0, r: 0 }, P.st[m]); };
+  window.EC_statDeal = (m, cap, bel) => { try { if (!cap && !bel) return; const s = statOf(C().P, m); if (cap) s.c++; if (bel) s.r++; C().save(); } catch (e) {} };
   /* ---------- fin de partie : jetons + XP ---------- */
   window.SC_END = function (win, team) {
     const core = C(); if (!core) return { xp: 0, tok: 0 };
@@ -1259,11 +1262,14 @@ ${spots}</svg>`;
     let xp;
     if (md === "solitaire") xp = win ? 15 + (window.EC_solFast ? 5 : 0) : 0;
     else xp = win ? (TEAMG.includes(md) || SOLOG.includes(md) || nP <= 3 ? 50 : 60) : -10; /* 27/12 (Antoine) : defaite -10 au lieu de -20 */
+    const catBonus = !!G0.catRun && !win; /* 27/12 (Antoine) : le defi du Chat est un bonus, on n'y perd jamais d'XP */
+    if (catBonus) xp = 0;
     window.EC_solFast = false;
     const floor = core.lvFloor(Math.max(P.lvlMax || 0, before));
     if (P.xp + xp < floor) xp = floor - P.xp;
     P.xp += xp;
     const N0 = core.net ? core.net() : null, online = !!(N0 && N0.role !== "solo");
+    { const s = statOf(P, md); s.g++; if (win) { s.w++; s.s++; s.b = Math.max(s.b, s.s); } else s.s = 0; if (online) { s.og++; if (win) s.ow++; } }
     /* 14/12 : contre l'ordinateur c'est gratuit et illimité, donc pas de jetons ni de ligue (seulement l'XP) */
     let tok = win && online ? (team ? 18 : 20) : 0, vipBase = 0;
     if (tok && window.EC_isVIP && window.EC_isVIP()) { vipBase = tok; tok = Math.round(tok * 1.5); }
@@ -1314,7 +1320,7 @@ ${spots}</svg>`;
     setTimeout(() => { try { const o = window.EC_ON; if (o && o.rpc) Promise.resolve(o.rpc("league_set", { p_game: mode, p_pts: after })).catch(() => {}); } catch (e) {} }, 2500);
     const r = lgInfo(mode); r.d = after - before; r.up = lgIdx(after) > i0; return r;
   }
-  window.EC_lgInfo = lgInfo; window.EC_LGN = LGN; window.EC_LGMODES = LGMODES; window.EC_lgDelta = lgDelta;
+  window.EC_lgInfo = lgInfo; window.EC_LGN = LGN; window.EC_lgIcon = (pts) => LGI[lgIdx(pts)]; window.EC_LGMODES = LGMODES; window.EC_lgDelta = lgDelta;
   window.EC_lgHTML = (mode, name) => { const L = lgInfo(mode); return `<span class="${L.cls}" title="${L.name}">${String(name == null ? "" : name).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";")}</span>`; };
 
   /* ---------- bonus par niveau ---------- */
@@ -1322,7 +1328,7 @@ ${spots}</svg>`;
   window.SC_PERKS = PERKS;
   window.SC_perksHTML = function () {
     const core = C(); const L = core ? core.level() : { n: 1 }; if (core && core.dev && core.dev()) L.n = 99;
-    return `<h2>Bonus de niveau ⭐</h2><p style="font-size:13px;opacity:.8">Tu gagnes de l'XP à chaque partie : +50 par victoire (+60 à 4 joueurs chacun pour soi), +15 au solitaire, −10 par défaite. Un niveau atteint est acquis pour toujours.</p><ul style="list-style:none;padding:0;margin:8px 0">${PERKS.map(([n, t]) => `<li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;gap:8px"><span>${t}</span><b style="white-space:nowrap">${L.n >= n ? "✅" : "Niv. " + n}</b></li>`).join("")}</ul><p style="font-size:12px;opacity:.6">Certains bonus arrivent avec les prochaines mises à jour.</p>`;
+    return `<h2>Bonus de niveau ⭐</h2><p style="font-size:13px;opacity:.8">Tu gagnes de l'XP à chaque partie : +50 par victoire (+60 à 4 joueurs chacun pour soi), +15 au solitaire, −10 par défaite (jamais au défi du Chat). Un niveau atteint est acquis pour toujours.</p><ul style="list-style:none;padding:0;margin:8px 0">${PERKS.map(([n, t]) => `<li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;gap:8px"><span>${t}</span><b style="white-space:nowrap">${L.n >= n ? "✅" : "Niv. " + n}</b></li>`).join("")}</ul><p style="font-size:12px;opacity:.6">Certains bonus arrivent avec les prochaines mises à jour.</p>`;
   };
   /* ---------- parchemin de règles au lancement d'une partie ---------- */
   window.SC_intro = function (mode, go) {
@@ -1421,6 +1427,10 @@ ${spots}</svg>`;
 #xon .lgs{display:grid;gap:5px}#xon .lgr{display:grid;grid-template-columns:86px 1fr 92px;align-items:center;gap:8px;background:rgba(255,255,255,.06);border-radius:10px;padding:5px 8px;font-size:13px}
 #xon .lgr .st{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;height:9px}#xon .lgr .st i{display:block;height:100%;border-radius:2px;background:rgba(255,255,255,.14)}#xon .lgr .st i.on{background:linear-gradient(90deg,#f2b52a,#ffd45c);box-shadow:0 0 4px rgba(243,210,122,.6)}#xon .lgr .st:has(em){display:block}#xon .lgr .st em{font-size:11px;font-style:normal}#xon .lgr .st:has(em){height:auto;background:none}
 #xon .lgr .lgn{justify-self:start;font-size:12px}
+#xon .gch{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}#xon .gch button{border:1px solid rgba(243,210,122,.4);border-radius:999px;padding:8px 12px;font:600 13px Sora,system-ui,sans-serif;background:rgba(255,255,255,.08);color:#fff;cursor:pointer}#xon .gch button.on{background:#f3d27a;color:#2a1d00}
+#xon .tabs .b{padding:11px 6px;font-size:13px;width:auto;flex:1 1 auto}
+#xon .stc{background:rgba(255,255,255,.07);border-radius:12px;padding:9px 11px;margin-top:7px;font-size:13px}#xon .sth{display:flex;justify-content:space-between;align-items:center;font-size:15px}#xon .sth .lgn{font-size:12px}#xon .stx{margin-top:5px;line-height:1.5}
+#xon .stc .st{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;height:8px;margin-top:6px}#xon .stc .st i{border-radius:2px;background:rgba(255,255,255,.14)}#xon .stc .st i.on{background:linear-gradient(90deg,#f2b52a,#ffd45c)}
 #xon .bar{height:8px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}#xon .bar b{display:block;height:100%;background:linear-gradient(90deg,#f2b52a,#ffd45c)}
 #xon table{width:100%;border-collapse:collapse;font-size:13px}#xon td{padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
 #xon tr.me td{background:rgba(243,210,122,.18)}
@@ -1445,33 +1455,73 @@ ${spots}</svg>`;
   const show = (html) => { ov.innerHTML = `<div class="bx">${html}<button class="b" id="on_x">Fermer</button></div>`; ov.classList.add("on"); ov.scrollTop = 0; ov.querySelector("#on_x").onclick = () => { close(); goHome(); }; };
   const avHTML = (p) => p && p.avatar ? `<img class="av" src="${esc(p.avatar)}" alt="">` : `<span class="av">${esc((p && p.name || "?")[0].toUpperCase())}</span>`;
 
+  /* 27/12 (Antoine) : en premier le classement mondial general (moyenne de tous les jeux), puis un classement par jeu, et les statistiques par jeu */
+  const GNM = { belote: "Belote", contree: "Contrée", manille: "Manille", whist: "Whist", barbu: "Barbu", tarot: "Tarot", president: "Président", cinqrois: "Rami Royal", huit: "8 américain", echecs: "Échecs", solitaire: "Solitaire" };
+  const ORD = (n) => n + (n === 1 ? "er" : "e"), NB = (x) => String(x).replace(".", ",");
+  let lgPushed = false, rankGame = "";
+  async function lgPush() { /* envoie une fois par session les points gardes sur le telephone (hors connexion, manille) */
+    if (lgPushed) return; lgPushed = true; const lg = core().P.lg || {};
+    await Promise.all((window.EC_LGMODES || []).filter((m) => lg[m] > 0).map((m) => rpc("league_set", { p_game: m, p_pts: lg[m] }).catch(() => {})));
+  }
+  const rows50 = (list, mine, right) => `<table>${list.map((x) => `<tr class="${mine(x) ? "me" : ""}"><td>${x.rk}</td><td>${avHTML(x)} ${esc(x.name)}</td><td style="text-align:right"><b>${right(x)}</b></td></tr>`).join("")}</table>`;
+  async function rankList(p, box) {
+    const g = rankGame;
+    try {
+      let r = null; try { r = await rpc("world_ranking", { p_game: g || null }); } catch (e) { r = null; }
+      if (g !== rankGame || !box.isConnected) return;
+      if (r && r.top) {
+        const head = g ? `🌍 Classement mondial · ${GNM[g]}` : "🌍 Classement mondial général";
+        box.innerHTML = `<h3>${head}</h3><p id="rk_me" style="margin:2px 0 6px">${r.rank ? `Tu es <b>${ORD(r.rank)}</b> sur ${r.total} · ${NB(r.pts)} pts` : "Tu n'es pas encore classé : gagne une partie en ligne" + (g ? " à ce jeu" : "") + " pour entrer au classement !"}</p>${r.top.length ? rows50(r.top, (x) => x.id === p.id, (x) => `${window.EC_lgIcon(x.pts)} ${NB(x.pts)}`) : `<p class="note">Personne pour l'instant : la première place est à prendre 🏆</p>`}<p class="note">${g ? "Tes points de ligue à ce jeu, gagnés en ligne." : "Moyenne de tes points de ligue sur les 8 jeux en ligne. Un jeu jamais joué compte 0 : touche à tout pour grimper !"}</p>`;
+        return;
+      }
+      /* serveur pas encore a jour : anciens classements */
+      if (g) {
+        const w = await rpc("league_world", { p_game: g }); if (g !== rankGame) return;
+        box.innerHTML = `<h3>🌍 Classement mondial · ${GNM[g]}</h3>${w && w.rank ? `<p>Tu es <b>${ORD(w.rank)}</b> sur ${w.total}</p>` : ""}${w && w.top && w.top.length ? rows50(w.top.map((x, k) => Object.assign({ rk: k + 1 }, x)), () => false, (x) => x.pts) : `<p class="note">Personne pour l'instant : la première place est à prendre 🏆</p>`}`;
+        return;
+      }
+      const rows = await (await get("players?select=id,name,avatar,rating&order=rating.desc,games.desc&limit=50")).json();
+      if (g !== rankGame) return;
+      box.innerHTML = `<h3>🌍 Classement mondial</h3>${rows50(rows.map((x, k) => Object.assign({ rk: k + 1 }, x)), (x) => x.id === p.id, (x) => x.rating)}`;
+    } catch (e) { box.innerHTML = `<p>Connexion impossible : réessaie dans un instant.</p>`; }
+  }
+  function statsHTML() {
+    const P = core().P, st = P.st || {}, pct = (w, g) => Math.round(w / g * 100) + " %";
+    const cards = Object.keys(GNM).map((m) => {
+      const s = st[m], on = (window.EC_LGMODES || []).includes(m), I = on ? window.EC_lgInfo(m) : null;
+      if (!s && !(I && I.pts)) return "";
+      const bits = s ? [`<b>${s.g}</b> partie${s.g > 1 ? "s" : ""}`, `<b>${s.w}</b> gagnée${s.w > 1 ? "s" : ""} (${pct(s.w, s.g)})`] : [];
+      if (s && s.b > 1) bits.push(`meilleure série : <b>${s.b}</b>`);
+      if (s && s.og) bits.push(`en ligne : <b>${s.ow}</b> / ${s.og}`);
+      if (s && ["belote", "contree", "manille"].includes(m)) bits.push(`capots : <b>${s.c}</b>`);
+      if (s && ["belote", "contree"].includes(m)) bits.push(`belotes : <b>${s.r}</b>`);
+      return `<div class="stc" data-st="${m}"><div class="sth"><b>${GNM[m]}</b>${I ? `<span class="${I.cls}">${I.icon} ${I.name}</span>` : ""}</div>${I && I.i < 5 ? `<div class="st">${Array.from({ length: 10 }, (_, k) => `<i class="${k < I.step ? "on" : ""}"></i>`).join("")}</div>` : I ? `<div class="note">🌍 ${I.world} pts au-dessus de Diamant</div>` : ""}${bits.length ? `<div class="stx">${bits.join(" · ")}</div>` : ""}</div>`;
+    }).join("");
+    return `<h3>📊 Mes statistiques, jeu par jeu</h3><p style="margin:2px 0 6px">Depuis le début : <b>${P.games || 0}</b> partie${(P.games || 0) > 1 ? "s" : ""}, <b>${P.wins || 0}</b> victoire${(P.wins || 0) > 1 ? "s" : ""}</p>${cards || `<p class="note">Termine une partie et tes statistiques s'affichent ici.</p>`}<button class="b" id="st_rec">🏆 Mes meilleurs scores</button><p class="note">Le détail par jeu compte à partir de la version du 27 décembre 2026. Ligues (en ligne) : Newbie → Bronze → Argent → Or → Diamant → Mondial, 10 étapes chacune. Une ligue atteinte reste acquise.</p>`;
+  }
   async function rankUI(tab) {
     tab = tab || "lig";
-    show(`<h2>🏆 Ligues & tournoi</h2><p class="note" style="text-align:center">Connexion…</p>`);
+    const tabs = `<h2>🏆 Classements</h2><div class="tabs">${[["lig", "Classement"], ["st", "Mes stats"], ["tour", "Tournoi"], ["how", "Règles"]].map(([k, n]) => `<button class="b ${tab === k ? "on" : ""}" data-t="${k}">${n}</button>`).join("")}</div>`;
+    const bind = () => ov.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => rankUI(b.dataset.t));
+    if (tab === "st") { show(tabs + `<div id="on_body">${statsHTML()}</div>`); bind(); ov.querySelector("#st_rec").onclick = () => window.EC_rec && window.EC_rec.ui(); return; }
+    show(tabs + `<div id="on_body"><p class="note" style="text-align:center">Connexion…</p></div>`); bind();
+    const tok = rankUI._n = (rankUI._n || 0) + 1;
     const p = await sync(true);
-    if (!p) { show(`<h2>🏆 Ligues & tournoi</h2><p>Connexion impossible : vérifie ton internet et réessaie.</p>`); return; }
-    const L = league(p.rating), nx = LEAGUES[LEAGUES.indexOf(L) + 1];
-    const pct = nx ? Math.max(3, Math.round((p.rating - L[1]) / (nx[1] - L[1]) * 100)) : 100;
-    let html = `<h2>🏆 Ligues & tournoi</h2>
-    <h3 style="margin-top:4px">🎖️ Mes ligues, jeu par jeu</h3><div class="lgs">${(window.EC_LGMODES || []).map((m) => { const I = window.EC_lgInfo(m); return `<div class="lgr"><span class="gm">${({ belote: "Belote", contree: "Contrée", whist: "Whist", barbu: "Barbu", tarot: "Tarot", president: "Président", cinqrois: "Rami Royal", huit: "Huit", echecs: "Échecs" })[m]}</span><span class="${I.cls}">${I.icon} ${I.name}</span><span class="st">${I.i < 5 ? Array.from({ length: 10 }, (_, k) => `<i class="${k < I.step ? "on" : ""}"></i>`).join("") : `<em data-w="${m}">${I.world} pts</em>`}</span></div>`; }).join("")}</div>
-    <p class="note">10 étapes par ligue : Newbie → Bronze → Argent → Or → Diamant → classement mondial 🌍. Une ligue atteinte reste acquise.</p>
-    <div class="tabs" style="margin-top:10px"><button class="b ${tab === "lig" ? "on" : ""}" data-t="lig">Classement</button><button class="b ${tab === "tour" ? "on" : ""}" data-t="tour">Tournoi</button><button class="b ${tab === "how" ? "on" : ""}" data-t="how">Règles</button></div><div id="on_body"><p class="note">Chargement…</p></div>`;
-    show(html);
-    ov.querySelectorAll("[data-w]").forEach(async (el) => { try { const w = await rpc("league_world", { p_game: el.dataset.w }); if (w && w.rank) el.textContent = `🌍 ${w.rank}${w.rank === 1 ? "er" : "e"} / ${w.total}`; } catch (e) {} });
-    ov.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => rankUI(b.dataset.t));
-    const body = ov.querySelector("#on_body");
+    if (tok !== rankUI._n || !ov.classList.contains("on")) return;
+    const body = ov.querySelector("#on_body"); if (!body || !ov.querySelector(`[data-t="${tab}"].on`)) return;
+    if (!p) { body.innerHTML = `<p>Connexion impossible : vérifie ton internet et réessaie.</p>`; return; }
     try {
       if (tab === "lig") {
-        const r = await get("players?select=id,name,avatar,rating,level,wins,games&order=rating.desc,games.desc&limit=50");
-        const rows = await r.json();
-        const rr = await get(`players?select=id&rating=gt.${p.rating}`, { Prefer: "count=exact", Range: "0-0" });
-        const tot = await get("players?select=id", { Prefer: "count=exact", Range: "0-0" });
-        const rank = +((rr.headers.get("content-range") || "*/0").split("/")[1]) + 1, all = +((tot.headers.get("content-range") || "*/0").split("/")[1]);
-        body.innerHTML = `<h3>🌍 Classement mondial · tu es ${rank}${rank === 1 ? "er" : "e"} sur ${all}</h3><table>${rows.map((x, i) => `<tr class="${x.id === p.id ? "me" : ""}"><td>${i + 1}</td><td>${avHTML(x)} ${esc(x.name)}</td><td>${league(x.rating)[3]}</td><td style="text-align:right"><b>${x.rating}</b></td></tr>`).join("")}</table>`;
+        const draw = () => {
+          body.innerHTML = `<div class="gch">${["", ...(window.EC_LGMODES || [])].map((m) => `<button class="${m === rankGame ? "on" : ""}" data-g="${m}">${m ? GNM[m] : "🌍 Général"}</button>`).join("")}</div><div id="rk_l"><p class="note">Chargement…</p></div>`;
+          body.querySelectorAll("[data-g]").forEach((b) => b.onclick = () => { rankGame = b.dataset.g; draw(); });
+          rankList(p, body.querySelector("#rk_l"));
+        };
+        rankGame = ""; await lgPush(); if (tok !== rankUI._n) return; draw();
       } else if (tab === "how") {
         body.innerHTML = `<h3>Comment monter ?</h3><p class="note" style="font-size:13px;opacity:.9">Chaque jeu a ses propres ligues : 🐣 Newbie → 🥉 Bronze → 🥈 Argent → 🥇 Or → 💎 Diamant, puis 🌍 classement mondial. Il faut 10 points pour franchir une ligue.</p>
         <table><tr><td>Victoire</td><td>+1 si c'est tout juste … +4 pour une belle victoire (grand écart de points)</td></tr><tr><td>Défaite</td><td>−1 si tu perds de peu … −3 pour une lourde défaite (ou dernière place)</td></tr></table>
-        <p class="note" style="font-size:13px;opacity:.9;margin-top:8px">Une ligue atteinte reste acquise. À la table, ton nom prend la couleur de ta ligue dans ce jeu (bronze, argent, or, diamant) et un laurier d'or l'entoure au classement mondial. La cote mondiale ci-contre (Elo) monte et descend à chaque partie.</p>`;
+        <p class="note" style="font-size:13px;opacity:.9;margin-top:8px">Une ligue atteinte reste acquise. À la table, ton nom prend la couleur de ta ligue dans ce jeu (bronze, argent, or, diamant) et un laurier d'or l'entoure au classement mondial. Classement mondial général = la moyenne de tes points sur les 8 jeux en ligne ; chaque jeu a aussi son propre classement.</p><h3>Chat : on reste courtois 🙂</h3><p class="note" style="font-size:13px;opacity:.9">Une insulte n'est jamais envoyée. La première fois, tu reçois un avertissement. Ensuite, chaque insulte bloque ton chat écrit pendant 1 semaine (tables, messages privés et forum). Tu peux toujours jouer et envoyer des smileys.</p>`;
       } else {
         const r = await get(`tournaments?select=*&order=starts_at.desc&limit=2`);
         const ts = await r.json();
