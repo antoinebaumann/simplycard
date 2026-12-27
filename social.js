@@ -68,6 +68,16 @@
      21/12 (Antoine) : partie gratuite, XP normale, et une victoire donne 4 points sur 10 dans la ligue en ligne de ce jeu ---------------- */
   const CAT_LG = 4, CAT_LVL = 2;
   const catDone = () => { const P = C() && C().P; return !!P && P.catDay === today(); };
+  /* 27/12 (Antoine) : jeux chacun pour soi = defi reussi des qu'on finit DEVANT le Chat au classement, meme sans etre premier.
+     Belote, contree, manille : l'equipe doit gagner ; echecs : il faut gagner. A egalite avec le Chat, on ne l'a pas battu. */
+  const CAT_RANK = ["whist", "barbu", "tarot", "president", "cinqrois", "huit"];
+  function catBeaten(G, win) {
+    if (win) return true;
+    if (!CAT_RANK.includes(G.mode)) return false;
+    const huit = G.mode === "huit", s = huit ? G.huitSc : G.bscores, k = huit ? 2 : C().catSeat();
+    if (!s || !(k > 0) || s[0] == null || s[k] == null) return false;
+    return huit || G.mode === "cinqrois" ? s[0] < s[k] : s[0] > s[k]; /* 8 americain et rami : le plus petit score gagne */
+  }
   function catUI() {
     const P = C().P;
     if (lvl() < CAT_LVL) { pop(`<h2>Défi du chat <img class="ecat" src="icon-192.png" alt=""></h2><p>🔒 Le défi du jour s'ouvre au <b>niveau ${CAT_LVL}</b>.</p><p class="note">Gagne encore une ou deux parties : le chat t'attend !</p>`, [["OK"]]); return; }
@@ -75,7 +85,7 @@
     const M = document.getElementById("modal"); const ms = M && M.querySelector("[data-m].sel"); const mode = ms ? ms.dataset.m : "";
     if (!ms || mode === "blackjack" || mode === "solitaire") { toast(mode === "solitaire" ? "Au solitaire, le chat ne peut pas jouer contre toi : choisis un autre jeu 😼" : "Choisis d'abord un jeu, puis relève le défi 😼"); return; }
     const nm = ((ms.querySelector("span") || ms).textContent || "").trim();
-    pop(`<h2>Bats le chat ! <img class="ecat" src="icon-192.png" alt=""></h2><p>Une partie de <b>${esc(nm)}</b> contre <b>le Chat</b> en personne, assis à la table, au niveau maximal : il est plus fort que l'expert.</p><p class="big" style="font-size:20px">🏆 Victoire = +${CAT_LG} points dans ta ligue</p><p style="font-size:13px;opacity:.85">Plus l'XP de la partie. Une seule tentative par jour, la partie est offerte.</p>`,
+    pop(`<h2>Bats le chat ! <img class="ecat" src="icon-192.png" alt=""></h2><p>Une partie de <b>${esc(nm)}</b> contre <b>le Chat</b> en personne, assis à la table, au niveau maximal : il est plus fort que l'expert.</p><p>${CAT_RANK.includes(mode) ? "Pour réussir : <b>finis devant le Chat</b> au classement, même sans être premier." : mode === "echecs" ? "Pour réussir : <b>gagne la partie</b>." : "Pour réussir : <b>ton équipe doit gagner</b> contre les deux chats."}</p><p class="big" style="font-size:20px">🏆 Défi réussi = +${CAT_LG} points dans ta ligue</p><p style="font-size:13px;opacity:.85">Plus l'XP de la partie. Une seule tentative par jour, la partie est offerte.</p>`,
       [["Relever le défi", () => { P.catDay = today(); C().save(); catIntro(() => { window.EC_catPending = true; const go = document.getElementById("m_go"); if (go) go.click(); }); }], ["Plus tard"]]);
   }
   /* petite scène d'intro : le chat aux lunettes sourit et lance « On verra bien » */
@@ -93,10 +103,12 @@
   function catEnd(win) {
     let G; try { G = C().G(); } catch (e) { return; }
     if (!G || !G.catRun) return;
+    const beat = catBeaten(G, win); /* avant de couper catRun : le siege du Chat en depend */
+    G.huitSc = null;
     G.catRun = false; G.lvl = G.catPrev != null ? G.catPrev : 2;
     try { const N = C().net(); if (N && N.role !== "solo") return; } catch (e) {}
     const P = C().P;
-    if (win) {
+    if (beat) {
       P.catWin = today(); P.catWins = (P.catWins || 0) + 1;
       let lgTxt = "";
       try {
@@ -109,7 +121,7 @@
         }
       } catch (e) {}
       C().save();
-      setTimeout(() => pop(`<h2>Tu as battu le chat ! 🏆</h2>${lgTxt ? `<p class="big" style="font-size:20px">${esc(lgTxt)}</p>` : ""}<p>Le chat n'en revient pas. Reviens demain pour un nouveau défi !</p>`, [["Super !"]]), 5200);
+      setTimeout(() => pop(`<h2>Tu as battu le chat ! 🏆</h2>${lgTxt ? `<p class="big" style="font-size:20px">${esc(lgTxt)}</p>` : ""}<p>${win ? "" : "Tu n'es pas premier, mais tu finis devant lui : défi réussi ! "}Le chat n'en revient pas. Reviens demain pour un nouveau défi !</p>`, [["Super !"]]), 5200);
     } else setTimeout(() => pop(`<h2>Le chat a gagné <img class="ecat" src="icon-192.png" alt=""></h2><p>Il est coriace… Reviens demain pour ta revanche !</p>`, [["D'accord"]]), 5200);
   }
   window.EC_catEnd = catEnd;
@@ -610,7 +622,7 @@
   /* ---------------- accueil : couronne + boutons ---------------- */
   function refreshHome() {
     const bd = document.getElementById("ec_unread"); if (bd) { bd.textContent = unread; bd.classList.toggle("on", unread > 0); }
-    const ct = document.getElementById("ec_cat"); if (ct) { const P = C().P; const lk = lvl() < CAT_LVL; const CI = `<i class="eci"><img src="icon-192.png" alt="Le Chat"></i>`; ct.innerHTML = lk ? `${CI}<b>Défi du jour : bats le chat</b><small>🔒 Débloqué au niveau ${CAT_LVL}</small>` : catDone() ? (P.catWin === today() ? `${CI}<b>Chat battu aujourd'hui 🏆</b>` : `${CI}<b>Défi du chat : <span style="font-weight:600;opacity:.85">revanche demain</span></b>`) : `${CI}<b>Défi du jour : bats le chat</b><small>Partie offerte · victoire = +${CAT_LG} points de ligue</small>`; ct.classList.toggle("done", lk || catDone()); ct.classList.toggle("one", !lk && catDone()); }
+    const ct = document.getElementById("ec_cat"); if (ct) { const P = C().P; const lk = lvl() < CAT_LVL; const CI = `<i class="eci"><img src="icon-192.png" alt="Le Chat"></i>`; ct.innerHTML = lk ? `${CI}<b>Défi du jour : bats le chat</b><small>🔒 Débloqué au niveau ${CAT_LVL}</small>` : catDone() ? (P.catWin === today() ? `${CI}<b>Chat battu aujourd'hui 🏆</b>` : `${CI}<b>Défi du chat : <span style="font-weight:600;opacity:.85">revanche demain</span></b>`) : `${CI}<b>Défi du jour : bats le chat</b><small>Partie offerte · défi réussi = +${CAT_LG} points de ligue</small>`; ct.classList.toggle("done", lk || catDone()); ct.classList.toggle("one", !lk && catDone()); }
     const fr = document.getElementById("ec_freeL"); if (fr) { const n = window.EC_freeLeft("net"); fr.textContent = DEV() ? "♾️ Accès complet" : `♾️ Contre l'ordi : illimité${n ? ` · 🎁 ${n} partie${n > 1 ? "s" : ""} en ligne offerte${n > 1 ? "s" : ""}` : ""}`; }
     const lg = document.querySelector("header .logo"); if (lg) lg.classList.toggle("ecvip", window.EC_isVIP());
   }

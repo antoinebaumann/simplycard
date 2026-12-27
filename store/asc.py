@@ -311,9 +311,13 @@ def testflight():
     bid = b['id']; print('BUILD', b['attributes']['version'], bid)
     if b['attributes'].get('usesNonExemptEncryption') is None: patch('builds', bid, {'usesNonExemptEncryption': False})
     bl = get(f'/v1/builds/{bid}/betaBuildLocalizations')
+    news = ('Defi du Chat : dans les jeux chacun pour soi, il suffit de finir devant lui au classement. '
+            'Niveaux plus faciles a passer : niveau 2 des 150 XP, puis 15 % de plus par niveau. Une defaite ne coute plus que 10 XP.')
     if not (bl and bl['data']):
-        print('WHATS NEW', bool(post('betaBuildLocalizations', {'locale': 'fr-FR', 'whatsNew': 'Niveaux plus faciles a passer : niveau 2 des 150 XP, puis 15 % de plus par niveau. Une defaite ne coute plus que 10 XP. Les niveaux deja atteints restent acquis.'},
-            {'build': {'data': {'type': 'builds', 'id': bid}}})))
+        print('WHATS NEW', bool(post('betaBuildLocalizations', {'locale': 'fr-FR', 'whatsNew': news}, {'build': {'data': {'type': 'builds', 'id': bid}}})))
+    else: # Apple cree parfois la fiche vide tout seul : on la remplit
+        for x in bl['data']:
+            if not x['attributes'].get('whatsNew'): print('WHATS NEW', x['attributes'].get('locale'), bool(patch('betaBuildLocalizations', x['id'], {'whatsNew': news})))
     gs = get(f'/v1/apps/{aid}/betaGroups')['data']
     g = next((x for x in gs if x['attributes']['name'] == 'Testeurs EasyCards'), None)
     if not g:

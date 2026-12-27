@@ -516,6 +516,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
       render(false);
       if (over) {
         const best = Math.min(...scores), win = scores[0] === best;
+        try { window.SC_CORE.G().huitSc = scores.slice(); } catch (e) {} /* defi du Chat : classement final */
         STATS(win);
         const recH = window.EC_rec ? window.EC_rec.add("huit", [{ n: window.EC_rec.myName(), s: scores[0] }]) : "";
         const endD = dlg(`<h3>${win ? "🏆 Tu gagnes la partie !" : "Partie terminée"}</h3><p>${lines}</p>${recH}`, [["Menu", () => { RUN++; root.classList.remove("on"); document.body.classList.remove("xgon"); EXIT(); }], ["Rejouer", () => { const C = window.SC_CORE; if (C && C.P.tokens < 10) { RUN++; root.classList.remove("on"); document.body.classList.remove("xgon"); EXIT(); return; } if (C) { C.P.tokens -= 10; C.save(); } scores = [0, 0, 0, 0]; newRound(0); }]]);

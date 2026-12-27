@@ -775,6 +775,28 @@ async def main():
                 ok = r['run'] and r['lvl'] == 4 and 'Le Chat' in r['seats']
             check(f'defi {mode} : contre le Chat, visible a la table', ok, r)
             check(f'defi {mode} sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
+        # 27/12 : defi reussi des qu'on finit devant le Chat dans les jeux chacun pour soi
+        pg = await page(b)
+        await pg.wait_for_function('window.SC_END && window.SC_END._ec2', timeout=10000)
+        r = await pg.evaluate('''(()=>{const C=window.SC_CORE,G=C.G(),P=C.P,o=[G.mode,G.n,G.lvl,G.bscores];
+          const t=(mode,n,sc,win)=>{G.mode=mode;G.n=n;G.catRun=true;G.catPrev=1;G.lvl=4;P.catWin="";P.lg={};G.huitSc=null;
+            if(mode==="huit"){G.bscores=[0,0,0,0];G.huitSc=sc}else G.bscores=sc;
+            window.SC_END(win,false);document.querySelectorAll("#xcel,#xxp,#xlvl").forEach(e=>e.remove());return [!!P.catWin,(P.lg[mode]||0),G.catRun,G.lvl]};
+          const out={deux:t("whist",4,[20,50,10,5],false),derriere:t("whist",4,[20,50,30,5],false),egal:t("barbu",4,[20,50,20,5],false),premier:t("tarot",5,[90,1,2,3,4],true),
+            trois:t("barbu",3,[20,10,50],false),trois2:t("barbu",3,[10,20,5],false),pres:t("president",4,[8,12,7,1],false),rami:t("cinqrois",4,[40,10,60,90],false),rami2:t("cinqrois",4,[40,10,30,90],false),
+            huit:t("huit",4,[40,10,60,100],false),huit2:t("huit",4,[70,10,60,100],false),belote:t("belote",4,[20,50,10,5],false),echecs:t("echecs",2,[20,10,10,5],false)};
+          [G.mode,G.n,G.lvl,G.bscores]=o;return out})()''')
+        ok4 = [True, 4, False, 1]; ko = [False, 0, False, 1]
+        check('defi (27/12) : finir devant le Chat suffit, meme 2e (whist, barbu a 3, president, rami)', all(r[k] == ok4 for k in ('deux', 'premier', 'trois', 'pres', 'rami')) and r['huit'] == [True, 0, False, 1], r)
+        check('defi (27/12) : derriere le Chat ou a egalite = perdu ; belote et echecs, il faut gagner', all(r[k] == ko for k in ('derriere', 'egal', 'trois2', 'rami2', 'huit2', 'belote', 'echecs')), r)
+        await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.catDay="";P.catWin="";P.xp=1200;P.lvlMax=5;window.SC_CORE.save();window.SC_CORE.home()})()'); await pg.wait_for_timeout(6000)
+        await pg.evaluate('document.querySelectorAll("#xlvl").forEach(e=>e.remove())')
+        tx = {}
+        for mode in ('whist', 'belote', 'echecs'):
+            await pg.click(f'[data-m="{mode}"]'); await pg.click('#ec_cat'); await pg.wait_for_timeout(300)
+            tx[mode] = await pg.inner_text('#xlvl'); await pg.click('#xlvl [data-i="1"]'); await pg.wait_for_timeout(300)
+        check('defi (27/12) : la fenetre explique comment reussir selon le jeu', 'finis devant le Chat' in tx['whist'] and 'ton équipe doit gagner' in tx['belote'] and 'gagne la partie' in tx['echecs'], tx)
+        check('defi (27/12) sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
         # abandon du defi : le niveau choisi revient
         pg = await page(b)
         await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.catDay="";P.catWin="";P.xp=Math.max(P.xp||0,300);window.SC_CORE.save()})()'); await pg.evaluate('window.SC_CORE.home()'); await pg.wait_for_timeout(400)
