@@ -311,8 +311,9 @@ def testflight():
     bid = b['id']; print('BUILD', b['attributes']['version'], bid)
     if b['attributes'].get('usesNonExemptEncryption') is None: patch('builds', bid, {'usesNonExemptEncryption': False})
     bl = get(f'/v1/builds/{bid}/betaBuildLocalizations')
-    news = ('Classement mondial general et par jeu, statistiques par jeu. Defi du Chat : finis devant lui, et jamais d experience perdue. '
-            'Chat : un avertissement en cas d insulte, puis une semaine sans ecrire. Reprise de ta place en ligne apres une coupure. Niveaux plus faciles.')
+    news = ('Un fond d ecran a chaque niveau. Huit americain autour de la table, echecs en plus grand, atouts restants au tarot. '
+            'Belote et contree : le Chat et l Expert repondent a ton annonce, appellent et retiennent tes habitudes ; seuls les points annonces comptent a la contree. '
+            'Recherche de joueurs, amis a inviter dans ton alliance, vraie pause contre l ordinateur, moins de sons.')
     if not (bl and bl['data']):
         print('WHATS NEW', bool(post('betaBuildLocalizations', {'locale': 'fr-FR', 'whatsNew': news}, {'build': {'data': {'type': 'builds', 'id': bid}}})))
     else: # Apple cree parfois la fiche vide tout seul : on la remplit
