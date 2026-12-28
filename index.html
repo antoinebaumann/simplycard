@@ -2197,7 +2197,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     card.style.setProperty("--sx", x * 260 + "px");
     card.style.setProperty("--sy", y * 320 + "px");
     card.style.zIndex = pres ? (G2.curTrick.length - same) * 10 + (x > 0 ? 9 - same : same) : G2.curTrick.length;
-    card.style.transform = `translate(${x * fx * 100}%,${y * fy * 100}%) translateX(${same * ((POSN[G2.n] || POSN[4])[p] || [0])[0] > 0 ? -same * (pres ? 14 : 24) : same * (pres ? 14 : 24)}px) rotate(${rot2}deg)`;
+    card.style.transform = `translate(${x * fx * 100}%,${y * fy * 100}%) translateX(${same * ((POSN[G2.n] || POSN[4])[p] || [0])[0] > 0 ? -same * (pres ? 14 : 24) : same * (pres ? 14 : 24) - (pres && !x ? 20 : 0)}px) rotate(${rot2}deg)`;
     card.style.animation = "cardIn .32s cubic-bezier(.2,.8,.2,1)";
     $("#trick").appendChild(card);
     sfx2("card");
