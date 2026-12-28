@@ -270,7 +270,7 @@
     tarot: ["Tarot", "78 cartes avec 21 atouts et l'Excuse. Le preneur joue seul contre les autres. Il doit faire assez de points selon le nombre de bouts (1, 21, Excuse) qu'il a.", ["Prends avec au moins 2 bouts ou beaucoup d'atouts.", "Sauve ton Petit (le 1) en le jouant au bon moment.", "L'Excuse te permet de ne pas fournir une fois."]],
     president: ["Président", "Débarrasse-toi de tes cartes le plus vite possible. Pose une carte (ou une paire, un brelan…) plus forte que la précédente. Le 2 est la plus forte, les jokers remplacent n'importe quelle carte.", ["Garde tes 2 et jokers pour reprendre la main.", "Pose tes petites cartes en premier.", "Le squeeze : égalise pour faire sauter le joueur suivant."]],
     cinqrois: ["Rami Royal", "Rami à 5 couleurs (avec la couronne 👑). À chaque manche, forme des suites ou des groupes de cartes identiques pour poser toute ta main. 11 manches, le moins de points gagne.", ["Garde les jokers pour finir tes combinaisons.", "Pose vite tes grosses cartes pour limiter les points.", "Regarde ce que les autres ramassent dans la défausse."]],
-    huit: ["Huit américain", "52 cartes. Pose une carte de la même couleur ou de la même valeur que celle du dessus. Le 8 change la couleur. Le 2 fait piocher 2 cartes et le 4 en fait piocher 4 : on peut les enchaîner (2 sur 2, 4 sur 2…) et le total s'additionne. Le Valet fait sauter le suivant, l'As change le sens. Le premier sans carte gagne la manche ; partie en 100 points (le moins de points gagne).", ["Garde tes 8 pour te sortir d'un mauvais pas.", "Garde un 2 ou un 4 pour renvoyer la pioche au suivant.", "Choisis la couleur dont tu as le plus de cartes."]],
+    huit: ["Huit américain", "52 cartes. Pose une carte de la même couleur ou de la même valeur que celle du dessus. Tu peux poser ensemble plusieurs cartes de même valeur (paire, brelan, carré) : la première doit être jouable et la dernière touchée reste dessus, elle donne la couleur. Leurs effets s'additionnent. Le 8 change la couleur. Le 2 fait piocher 2 cartes et le 4 en fait piocher 4 : on peut les enchaîner (2 sur 2, 4 sur 2…) et le total s'additionne. Le Valet fait sauter le suivant (deux Valets, deux joueurs), l'As change le sens. Le premier sans carte gagne la manche ; partie en 100 points (le moins de points gagne).", ["Garde tes 8 pour te sortir d'un mauvais pas.", "Garde un 2 ou un 4 pour renvoyer la pioche au suivant.", "Choisis la couleur dont tu as le plus de cartes."]],
     echecs: ["Échecs", "Tu joues les blancs contre l'ordinateur. Touche une pièce puis la case où l'envoyer (les points verts montrent les coups possibles). Échec et mat = victoire. Roque, prise en passant et promotion en dame sont gérés.", ["Contrôle le centre avec tes pions et tes cavaliers.", "Roque tôt pour mettre ton roi à l'abri.", "Avant chaque coup, regarde ce que menace l'adversaire."]],
     manille: ["Manille", "Le jeu du Sud-Ouest ! 2 équipes de 2, 32 cartes, 8 cartes chacun. La dernière carte du donneur, retournée, donne l'atout. Ordre des cartes : 10 (la manille) > As (le manillon) > Roi > Dame > Valet > 9 > 8 > 7. Points : 10 = 5, As = 4, Roi = 3, Dame = 2, Valet = 1 (60 en tout). Il faut fournir la couleur et monter sur l'adversaire si on peut ; sans la couleur, on coupe (et on surcoupe) sauf si ton partenaire est maître. L'équipe qui fait plus de 30 marque la différence (36 points = 6). Tous les plis = points doublés. Partie en 101.", ["Joue tes manilles (10) tôt : elles sont maîtresses.", "Quand ton partenaire tient le pli, charge-le avec tes gros points.", "Garde un petit atout pour couper les manilles adverses."]],
     solitaire: ["Solitaire", "Range les 52 cartes sur les 4 piles en haut à droite, de l'As au Roi, couleur par couleur. Dans les colonnes, pose une carte sur une carte de couleur opposée et juste au-dessus (un 6 rouge sur un 7 noir). Seul un Roi va sur une colonne vide. Touche la pioche pour retourner une carte.", ["Touche une carte : elle va toute seule à la meilleure place.", "Libère d'abord les cartes cachées des grandes colonnes.", "Garde une colonne vide pour un Roi.", "↶ Annuler permet de revenir en arrière autant que tu veux."]],
@@ -300,7 +300,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
 #xg .xrow{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;align-items:center}
 #xg .xlab{text-align:center;font-size:13px;opacity:.85}
 #xg .xmsg{text-align:center;font-weight:700;min-height:22px;color:#ffe08a}
-#xg .xbub{text-align:center;font-size:13px;min-height:18px;color:#bfe3ff;font-style:italic}
+#xg .xbub{text-align:center;font-weight:700;min-height:18px;color:#ffe08a}
 #xg .xc{position:relative;display:inline-block;width:var(--w,54px);height:calc(var(--w,54px)*1.42);border-radius:8px;background:#fffdf7;color:#1b2333;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.35);flex:0 0 auto}
 #xg .xc.r{color:#e0414b}
 #xg .xslot{background:rgba(255,255,255,.08)!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)!important;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-size:calc(var(--w,54px)*.45)}
@@ -329,7 +329,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
 #xg .h8s small{background:rgba(9,16,34,.7);border-radius:99px;padding:0 8px}
 #xg .h8c{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
 #xg .h8p{display:flex;gap:14px;justify-content:center;align-items:center;margin-bottom:8px}#xg .h8p .xback{--w:72px}
-#xg .h8 .xhand{width:100%}#xg .h8r{position:relative;width:100%}#xg .h8r+.h8r{margin-top:-34px}
+#xg .h8 .xhand{width:100%;margin-top:20px}#xg .h8r{position:relative;width:100%;isolation:isolate}#xg .h8r .xc.play.sel{transform:translateY(calc(var(--dy) - 30px)) rotate(var(--ro));outline:4px solid #7fd8ff;box-shadow:0 0 18px rgba(127,216,255,.9)}#xg .h8k{position:relative;display:inline-block;line-height:0}#xg .h8k .xc{line-height:1}#xg .h8k .xc.un{position:absolute;left:0;top:0}#xg .h8r+.h8r{margin-top:-34px}
 #xg .h8r .xc{position:absolute;bottom:0;transform-origin:50% 100%;transform:translateY(var(--dy)) rotate(var(--ro))}#xg .h8r .xc.play{transform:translateY(calc(var(--dy) - 8px)) rotate(var(--ro))}
 #xg .h8d{min-width:210px;font-size:18px;font-weight:800;padding:13px 26px;border:2px solid #fff1c2;background:linear-gradient(180deg,#fff1c2,#f3d27a 35%,#d9a93f 75%,#a87724);box-shadow:0 6px 18px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.6)}#xg .h8d.go{animation:h8g 1s ease-in-out infinite alternate}@keyframes h8g{to{box-shadow:0 0 22px rgba(255,214,92,.95),inset 0 2px 0 rgba(255,255,255,.6)}}
 #xg .xopp{display:flex;justify-content:space-around;width:100%}#xg .xdlme{display:flex;align-items:center;gap:6px;font:700 12px Sora,system-ui,sans-serif;margin-top:4px}
@@ -337,7 +337,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
 #xg .xopp div.turn{background:rgba(255,201,60,.35)}
 #xg .xchips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 #xg .xchip{width:52px;height:52px;border-radius:50%;border:4px dashed #fff;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff}
-#xg .xdlg{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:2}
+#xg .xdlg{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:200} /* 29/12 : au-dessus des cartes de la main (z-index 0 a 30) */
 #xg .xdlg>div{position:relative;background:linear-gradient(170deg,#0b1a3a 0%,#050a18 60%,#02040a 100%) padding-box,linear-gradient(135deg,#7fb4ff,#2f6bff 45%,#9fd0ff 75%,#2a56d8) border-box;border:1.5px solid transparent;border-radius:22px;padding:16px;max-width:360px;width:92%;max-height:88%;overflow:auto;text-align:center;box-shadow:0 0 36px rgba(47,107,255,.4)}
 `;
   document.head.appendChild(css);
@@ -375,10 +375,26 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
     function newRound(starter) {
       const d = deck(); H.hands = [0, 1, 2, 3].map(() => d.splice(0, 7));
       let top; do { top = d.shift(); if (["8", "2", "4", "J", "A"].includes(top.r)) d.push(top); else break; } while (true);
-      H.pile = [top]; H.draw = d; H.suit = top.s; H.dir = 1; H.turn = starter; H.msg = ""; H.pend = 0; H.dl = ((starter - 1) % N + N) % N;
+      H.pile = [top]; H.draw = d; H.suit = top.s; H.dir = 1; H.turn = starter; H.msg = ""; H.bub = ""; H.pend = 0; H.last = 1; H.sel = []; H.drew = false; H.dl = ((starter - 1) % N + N) % N;
       render(); loop();
     }
     const top = () => H.pile[H.pile.length - 1];
+    /* 29/12 (Antoine) : plusieurs cartes de meme valeur d'un coup. Un coup = { cards (dans l'ordre), c (la derniere, sur le dessus), suit } */
+    const take = (hand, cards) => { for (const c of cards) hand.splice(hand.indexOf(c), 1); };
+    const skips = (cards) => 1 + (cards[0].r === "J" ? cards.length : 0);
+    const flips = (cards) => cards[0].r === "A" && cards.length % 2 === 1;
+    const adds = (cards) => cards[0].r === "2" || cards[0].r === "4" ? +cards[0].r * cards.length : 0;
+    const NB = ["", "", "la paire", "le brelan", "le carré"];
+    /* ordis : pose toutes les cartes de la meme valeur, en gardant sur le dessus la couleur la plus utile ; un seul 8 a la fois, sauf pour finir */
+    function group(hand, c, okf) {
+      const G = hand.filter((x) => x.r === c.r), rest = hand.filter((x) => x.r !== c.r);
+      if (G.length < 2 || c.r === "8" && rest.length) return [c];
+      const cnt = (s) => rest.filter((x) => x.s === s).length;
+      let best = null;
+      for (const l of G) { const f = G.find((x) => x !== l && okf(x)); if (f && (!best || cnt(l.s) > cnt(best.l.s))) best = { f, l }; }
+      return best ? [best.f, ...G.filter((x) => x !== best.f && x !== best.l), best.l] : [c];
+    }
+    function mkMove(hand, c, okf) { const cards = group(hand, c, okf), l = cards[cards.length - 1]; return { cards, c: l, suit: l.r === "8" ? bestSuit(hand.filter((x) => !cards.includes(x))) : l.s }; }
     const ok = (c) => H.pend > 0 ? (c.r === "2" || c.r === "4") : (c.r === "8" || c.s === H.suit || c.r === top().r);
     function drawOne(p) { if (!H.draw.length) { const t = H.pile.pop(); H.draw = H.pile; H.pile = [t]; for (let i = H.draw.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [H.draw[i], H.draw[j]] = [H.draw[j], H.draw[i]]; } } const c = H.draw.shift(); if (c) H.hands[p].push(c); return c; }
     const nxt = (p, k = 1) => ((p + H.dir * k) % N + N) % N;
@@ -392,29 +408,41 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
       const W = Math.min(innerWidth, 520) - 44, big = document.body.classList.contains("comfort"), n = sorted.length, rows = n > 11 ? 2 : 1, per = Math.ceil(n / rows);
       const cw = Math.round(Math.min(big ? 104 : 86, W / 3.6)) - (rows > 1 ? 14 : 0), ch = Math.round(cw * 1.42);
       const line = (L) => { const st = L.length > 1 ? Math.min(cw * 0.74, (W - cw) / (L.length - 1)) : 0, x0 = (Math.min(innerWidth, 520) - 20 - cw - st * (L.length - 1)) / 2;
-        return `<div class="h8r" style="height:${ch + 14}px">${L.map(({ c, i }, k) => { const t = L.length > 1 ? k / (L.length - 1) * 2 - 1 : 0; return card(c, playable ? (ok(c) ? "play" : "dim") : "", `data-i="${i}" style="--w:${cw}px;left:${x0 + st * k}px;--ro:${(t * 6).toFixed(1)}deg;--dy:${(t * t * 9).toFixed(1)}px;z-index:${k}"`); }).join("")}</div>`; };
+        return `<div class="h8r" style="height:${ch + 14}px">${L.map(({ c, i }, k) => { const t = L.length > 1 ? k / (L.length - 1) * 2 - 1 : 0; return card(c, playable ? (H.sel.includes(c) ? "play sel" : ok(c) || H.sel.length && c.r === H.sel[0].r ? "play" : "dim") : "", `data-i="${i}" style="--w:${cw}px;left:${x0 + st * k}px;--ro:${(t * 6).toFixed(1)}deg;--dy:${(t * t * 9).toFixed(1)}px;z-index:${k}"`); }).join("")}</div>`; };
       const can = playable && H.turn === 0, none = can && !H.hands[0].some(ok);
       A.innerHTML = `<div class="h8t">${[1, 2, 3].map(seat).join("")}
-        <div class="h8c"><div class="h8p"><span id="xpile">${back("")}</span>${card(top(), "", 'style="--w:84px"')}</div>
+        <div class="h8c"><div class="h8p"><span id="xpile">${back("")}</span><span class="h8k">${H.pile.slice(-(H.last || 1), -1).map((c, k, L) => card(c, "un", `style="--w:84px;transform:translateY(${(k - L.length) * 16}px)"`)).join("")}${card(top(), "", 'style="--w:84px"')}</span></div>
         <div class="xlab">Couleur : <b style="color:${red(H.suit) ? "#ff9a9a" : "#fff"}">${SYM[H.suit]} ${NAMEF[H.suit]}</b> · sens ${H.dir === 1 ? "↻" : "↺"}</div></div></div>
       <div class="xbub" id="xbub">${H.bub || ""}</div><div class="xmsg">${H.msg || (can ? "À toi de jouer" : "")}</div>
       <div class="xhand" id="xh">${rows > 1 ? line(sorted.slice(0, per)) + line(sorted.slice(per)) : line(sorted)}</div>
-      <div class="xrow"><button class="xbtn main h8d ${none ? "go" : ""}" id="xdraw" ${playable ? "" : "disabled"}>${H.pend > 0 && H.turn === 0 ? "Piocher " + H.pend + " cartes" : "Piocher"}</button></div>
+      <div class="xrow">${playable && H.sel.length ? `<button class="xbtn main h8d go" id="xput">Poser ${NB[H.sel.length] || "cette carte"}</button><button class="xbtn" id="xcan" style="background:rgba(9,16,34,.8);padding:14px 16px">Annuler</button>` : ""}<button class="xbtn main h8d ${none ? "go" : ""}" id="xdraw" ${playable && H.sel.length ? 'style="display:none"' : ""} ${playable ? "" : "disabled"}>${H.drew ? "Passer" : H.pend > 0 && H.turn === 0 ? "Piocher " + H.pend + " cartes" : "Piocher"}</button></div>
       <div class="xlab">${H.dl === 0 ? '<span class="dchip" style="position:static;display:inline-grid;vertical-align:middle">D</span> Tu donnes · ' : ""}Toi : <b>${scores[0]} pts</b> · partie en 100 points</div>`;
       if (playable) {
         A.querySelectorAll(".xc.play").forEach((el) => el.onclick = () => humanPlay(+el.dataset.i));
-        A.querySelector("#xdraw").onclick = humanDraw;
+        A.querySelector("#xdraw").onclick = H.drew ? () => resolveHuman(null) : humanDraw;
+        const pu = A.querySelector("#xput"), cn = A.querySelector("#xcan");
+        if (pu) pu.onclick = () => commit(H.sel.slice());
+        if (cn) cn.onclick = () => { H.sel = []; H.msg = ""; render(true); };
         A.querySelector("#xpile").onclick = () => { const b = A.querySelector("#xdraw"); if (b && !b.disabled && /^Piocher/.test(b.textContent)) b.click(); }; /* toucher la pioche marche aussi */
       }
     }
     let resolveHuman = null;
-    function humanPlay(i) { const c = H.hands[0][i]; if (!ok(c)) return; H.hands[0].splice(i, 1); if (c.r === "8" && H.hands[0].length) { dlg("<p><b>Quelle couleur ?</b></p>", SUITS.map((s) => [SYM[s] + " " + NAMEF[s], () => resolveHuman({ c, suit: s })])); } else resolveHuman({ c, suit: c.s }); }
-    function humanDraw() { if (H.pend > 0) { const n = H.pend; for (let k = 0; k < n; k++) drawOne(0); H.pend = 0; H.bub = `Tu pioches ${n} cartes.`; resolveHuman({ penalty: true }); return; } const c = drawOne(0); H.msg = "Tu pioches."; if (c && ok(c)) { render(true); A.querySelector("#xdraw").textContent = "Passer"; A.querySelector("#xdraw").onclick = () => resolveHuman(null); } else resolveHuman(null); }
+    function humanPlay(i) {
+      const c = H.hands[0][i], S = H.sel; if (!c) return;
+      if (S.includes(c)) { S.splice(S.indexOf(c), 1); if (S.length && !ok(S[0])) { const k = S.findIndex(ok); if (k < 0) S.length = 0; else S.unshift(S.splice(k, 1)[0]); } }
+      else if (S.length && S[0].r === c.r) S.push(c);
+      else { if (!ok(c)) return; if (H.hands[0].filter((x) => x.r === c.r).length < 2) return commit([c]); H.sel = [c]; }
+      const L = H.sel, l = L[L.length - 1];
+      H.msg = !L.length ? "" : L.length === 1 ? `Touche tes autres ${LAB[l.r]} pour les poser ensemble` : l.r === "8" ? "Tu choisiras la couleur" : `Sur le dessus : ${LAB[l.r]}${SYM[l.s]} ${NAMEF[l.s]}`;
+      render(true);
+    }
+    function commit(cards) { const c = cards[cards.length - 1]; if (!cards.length || !ok(cards[0])) return; H.sel = []; take(H.hands[0], cards); if (c.r === "8" && H.hands[0].length) { render(false); dlg("<p><b>Quelle couleur ?</b></p>", SUITS.map((s) => [SYM[s] + " " + NAMEF[s], () => resolveHuman({ cards, c, suit: s })])); } else resolveHuman({ cards, c, suit: c.s }); }
+    function humanDraw() { if (H.pend > 0) { const n = H.pend; for (let k = 0; k < n; k++) drawOne(0); H.pend = 0; H.bub = `Tu pioches ${n} cartes.`; resolveHuman({ penalty: true }); return; } const c = drawOne(0); H.msg = "Tu pioches."; if (c && ok(c)) { H.drew = true; render(true); } else resolveHuman(null); }
     function bestSuit(hand) { const n = { S: 0, H: 0, D: 0, C: 0 }; hand.forEach((c) => { if (c.r !== "8") n[c.s]++; }); return SUITS.reduce((a, b) => n[b] > n[a] ? b : a, "S"); }
     function botChoose(p) {
       const LV = LVL >= 4 ? 2 : LVL;
       const hand = H.hands[p]; const legal = hand.filter(ok); if (!legal.length) return null;
-      if (LV === 0) { const c = rand(legal); return { c, suit: c.r === "8" ? rand(SUITS) : c.s }; }
+      if (LV === 0) { const c = rand(legal); if (c.r !== "8" && Math.random() < 0.5) return mkMove(hand, c, ok); return { cards: [c], c, suit: c.r === "8" ? rand(SUITS) : c.s }; }
       const nextLen = H.hands[nxt(p)].length;
       const non8 = legal.filter((c) => c.r !== "8");
       let pick;
@@ -426,7 +454,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
       if (LV >= 4 && !pick && calm.length) { const cnt = (s) => hand.filter((x) => x.s === s).length; calm.sort((a, b) => cnt(b.s) - cnt(a.s) || PTS8(b) - PTS8(a)); pick = calm[0]; }
       if (!pick && non8.length) { const cnt = (s) => hand.filter((x) => x.s === s).length; non8.sort((a, b) => cnt(b.s) - cnt(a.s) || PTS8(b) - PTS8(a)); pick = non8[0]; }
       if (!pick) pick = legal[0];
-      return { c: pick, suit: pick.r === "8" ? bestSuit(hand.filter((x) => x !== pick)) : pick.s };
+      return mkMove(hand, pick, ok);
     }
     /* ---- niveau Chat : il imagine des dizaines de fins de manche avant chaque coup (Monte-Carlo) ---- */
     function simPolicy(S, p) {
@@ -439,7 +467,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
       if (att.length && (nl <= 3 || S.pend > 0)) pick = att[0];
       if (!pick && non8.length) { const cnt = (x) => hand.filter((y) => y.s === x).length; pick = non8.slice().sort((a, b) => cnt(b.s) - cnt(a.s) || PTS8(b) - PTS8(a))[0]; }
       if (!pick) pick = legal[0];
-      return { c: pick, suit: pick.r === "8" ? bestSuit(hand.filter((x) => x !== pick)) : pick.s };
+      return mkMove(hand, pick, okS);
     }
     function simRun(S, me, first) {
       for (let step = 0; step < 300; step++) {
@@ -449,13 +477,12 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
           if (S.pend > 0) { for (let k = 0; k < S.pend; k++) { const c = S.draw.pop(); if (c) S.hands[p].push(c); } S.pend = 0; S.turn = ((p + S.dir) % N + N) % N; continue; }
           const c = S.draw.pop(); if (c) S.hands[p].push(c);
           const okS = (x) => x.r === "8" || x.s === S.suit || x.r === S.top.r;
-          if (c && okS(c)) { S.hands[p].pop(); mv = { c, suit: c.r === "8" ? bestSuit(S.hands[p]) : c.s }; }
+          if (c && okS(c)) { mv = mkMove(S.hands[p], c, okS); take(S.hands[p], mv.cards); }
           else { S.turn = ((p + S.dir) % N + N) % N; if (!S.draw.length && !c) break; continue; }
-        } else S.hands[p].splice(S.hands[p].indexOf(mv.c), 1);
-        S.top = mv.c; S.suit = mv.suit; let sk = 1;
-        if (mv.c.r === "A") S.dir *= -1;
-        if (mv.c.r === "J") sk = 2;
-        if (mv.c.r === "2" || mv.c.r === "4") S.pend += +mv.c.r;
+        } else take(S.hands[p], mv.cards);
+        S.top = mv.c; S.suit = mv.suit; const sk = skips(mv.cards);
+        if (flips(mv.cards)) S.dir *= -1;
+        S.pend += adds(mv.cards);
         if (!S.hands[p].length) break;
         S.turn = ((p + S.dir * sk) % N + N) % N;
       }
@@ -465,7 +492,10 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
     }
     async function catHuit(p, opt) {
       const hand = H.hands[p]; const legal = hand.filter(ok); if (!legal.length) return null;
-      const cand = []; for (const c of legal) { if (c.r === "8") { for (const su of SUITS) cand.push({ c, suit: su }); } else cand.push({ c, suit: c.s }); }
+      const cand = [], add = (cards) => { const c = cards[cards.length - 1]; if (c.r === "8") { for (const su of SUITS) cand.push({ cards, c, suit: su }); } else cand.push({ cards, c, suit: c.s }); };
+      for (const c of legal) add([c]);
+      for (const r of new Set(legal.map((c) => c.r))) { const G = hand.filter((c) => c.r === r); /* paires, brelans, carres : chaque carte possible sur le dessus */
+        for (let n = 2; n <= G.length; n++) for (const l of r === "8" ? G.slice(0, 1) : G) { const f = G.find((x) => x !== l && ok(x)); if (f) add([f, ...G.filter((x) => x !== f && x !== l).slice(0, n - 2), l]); } }
       if (cand.length === 1) return cand[0];
       const key = (c) => c.s + c.r, mine = new Set(hand.map(key)), seen = new Set(H.pile.map(key));
       const full = []; for (const su of SUITS) for (const r of RANKS) full.push({ s: su, r });
@@ -475,7 +505,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
         return { hands: H.hands.map((h, q) => q === p ? null : U.splice(0, h.length)), draw: U };
       }, (i, base) => {
         const S = { hands: base.hands.map((h, q) => q === p ? hand.slice() : h.slice()), draw: base.draw.slice(), top: H.pile[H.pile.length - 1], suit: H.suit, dir: H.dir, pend: H.pend, turn: p };
-        return simRun(S, p, { c: S.hands[p].find((x) => x.s === cand[i].c.s && x.r === cand[i].c.r), suit: cand[i].suit });
+        return simRun(S, p, cand[i]);
       }, opt);
       return res ? cand[res.best] : null;
     }
@@ -489,10 +519,10 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
         for (let step = 0; step < 400; step++) {
           const p = H.turn; let mv = p === 1 && useCat ? await catHuit(p, opt) : simPolicy({ hands: H.hands, top: top(), suit: H.suit, dir: H.dir, pend: H.pend }, p);
           if (!mv && H.pend > 0) { for (let k = 0; k < H.pend; k++) drawOne(p); H.pend = 0; H.turn = nxt(p); continue; }
-          if (!mv) { const c = drawOne(p); if (c && ok(c)) { H.hands[p].pop(); mv = { c, suit: c.r === "8" ? bestSuit(H.hands[p]) : c.s }; } else { H.turn = nxt(p); continue; } }
-          else H.hands[p].splice(H.hands[p].indexOf(mv.c), 1);
-          H.pile.push(mv.c); H.suit = mv.suit; let sk = 1;
-          if (mv.c.r === "A") H.dir *= -1; if (mv.c.r === "J") sk = 2; if (mv.c.r === "2" || mv.c.r === "4") H.pend += +mv.c.r;
+          if (!mv) { const c = drawOne(p); if (c && ok(c)) mv = mkMove(H.hands[p], c, ok); else { H.turn = nxt(p); continue; } }
+          take(H.hands[p], mv.cards);
+          H.pile.push(...mv.cards); H.suit = mv.suit; const sk = skips(mv.cards);
+          if (flips(mv.cards)) H.dir *= -1; H.pend += adds(mv.cards);
           if (!H.hands[p].length) break;
           H.turn = nxt(p, sk);
         }
@@ -502,7 +532,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
     };
     async function loop() {
       while (run === RUN) {
-        const p = H.turn; render(p === 0 && true);
+        const p = H.turn; H.sel = []; H.drew = false; render(p === 0 && true);
         let mv;
         if (p === 0) {
           if (H.pend > 0 && !H.hands[0].some(ok)) { H.msg = `Tu dois piocher ${H.pend} cartes !`; render(true); }
@@ -513,20 +543,20 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
           if (LVL >= 4 && p === 2) { const t0 = Date.now(); try { mv = await catHuit(p); } catch (e) { mv = null; } if (!mv) mv = botChoose(p); await wait(Math.max(60, 900 - Date.now() + t0)); }
           else { await wait(700); mv = botChoose(p); } /* niveau Chat : seul le joueur d'en face est le Chat */
           if (!mv && H.pend > 0) { const n = H.pend; for (let k = 0; k < n; k++) drawOne(p); H.pend = 0; H.bub = `${NAMES[p]} pioche ${n} cartes 😵`; mv = { penalty: true }; }
-          if (!mv) { const c = drawOne(p); H.bub = `${NAMES[p]} pioche.`; if (c && ok(c) && LVL > 0) { H.hands[p].pop(); mv = { c, suit: c.r === "8" ? bestSuit(H.hands[p]) : c.s }; } }
-          else H.hands[p].splice(H.hands[p].indexOf(mv.c), 1);
+          if (!mv) { const c = drawOne(p); H.bub = `${NAMES[p]} pioche.`; if (c && ok(c) && LVL > 0) { mv = mkMove(H.hands[p], c, ok); take(H.hands[p], mv.cards); } }
+          else if (!mv.penalty) take(H.hands[p], mv.cards);
         }
         if (run !== RUN) return;
         let skip = 1; H.msg = "";
         if (mv && mv.penalty) mv = null;
         else if (mv) {
-          H.pile.push(mv.c); H.suit = mv.suit;
+          H.pile.push(...mv.cards); H.last = mv.cards.length; H.suit = mv.suit;
           const who = p === 0 ? "Tu joues" : NAMES[p] + " joue";
-          H.bub = `${who} ${LAB[mv.c.r]}${SYM[mv.c.s]}${mv.c.r === "8" ? " et demande " + NAMEF[mv.suit] : ""}.`;
+          H.bub = `${who} ${mv.cards.map((c) => LAB[c.r] + SYM[c.s]).join(" ")}${mv.c.r === "8" ? " et demande " + NAMEF[mv.suit] : ""}.`;
           if (H.hands[p].length === 1 && p !== 0) H.bub += " Plus qu'une carte !";
-          if (mv.c.r === "A") H.dir *= -1;
-          if (mv.c.r === "J") { skip = 2; H.bub += ` ${NAMES[nxt(p)]} saute son tour.`; }
-          if (mv.c.r === "2" || mv.c.r === "4") { H.pend += +mv.c.r; const v = nxt(p); H.bub += ` ${v === 0 ? "Tu dois" : NAMES[v] + " doit"} piocher ${H.pend} cartes… ou poser un 2 ou un 4 !`; }
+          if (flips(mv.cards)) H.dir *= -1;
+          if (mv.c.r === "J") { const j = mv.cards.length; skip = skips(mv.cards); H.bub += j === 1 ? (nxt(p) === 0 ? " Tu sautes ton tour." : ` ${NAMES[nxt(p)]} saute son tour.`) : ` ${j} joueurs sautent leur tour.`; }
+          if (adds(mv.cards)) { H.pend += adds(mv.cards); const v = nxt(p); H.bub += ` ${v === 0 ? "Tu dois" : NAMES[v] + " doit"} piocher ${H.pend} cartes… ou poser un 2 ou un 4 !`; }
           if (LVL === 3 && p !== 0 && Math.random() < 0.35) H.bub += " « " + rand(JOKES) + " »";
           if (!H.hands[p].length) return endRound(p);
         }
@@ -552,6 +582,7 @@ body.day #xg .xopp div{background:rgba(0,40,70,.45)}
         const r0 = RUN; setTimeout(() => { if (RUN === r0) newRound((w + 1) % N); }, 1800);
       }
     }
+    window.SC_huitT = { H, set: (o) => { Object.assign(H, { sel: [], drew: false, msg: "", bub: "", last: 1 }, o); render(true); } }; /* tests */
     newRound(0);
   }
 
@@ -1054,7 +1085,8 @@ ${spots}</svg>`;
     start(mode, lvl, exit, stats) {
       if (SUSP && SUSP.mode === mode && SUSP.run === RUN && !window.EC_solRng && root.innerHTML) { SUSP = null; EXIT = exit || EXIT; STATS = stats || STATS; root.classList.add("on"); document.body.classList.add("xgon"); try { if (window.EC_toast) window.EC_toast("On reprend ta partie 🃏"); } catch (e) {} return; }
       SUSP = null; SUSPOK = !window.EC_solRng;
-      NAMES[2] = CATON() || (mode === "huit" && lvl >= 4) ? "Le Chat" : "Camille"; curMode = mode; LVL = lvl; EXIT = exit || (() => {}); STATS = stats || (() => {}); (mode === "huit" ? startHuit : mode === "echecs" ? startChess : mode === "solitaire" ? startSolitaire : startBJ)(); }
+      { const C = window.SC_CORE, b = C && C.P && C.P.aiNames && C.level().n >= 10 ? C.P.aiNames : ["Sarah", "Camille", "Lucas"]; for (let k = 1; k < 4; k++) NAMES[k] = b[k - 1]; } /* 29/12 : noms choisis dans le profil, aussi au 8 americain */
+      NAMES[2] = CATON() || (mode === "huit" && lvl >= 4) ? "Le Chat" : NAMES[2]; curMode = mode; LVL = lvl; EXIT = exit || (() => {}); STATS = stats || (() => {}); (mode === "huit" ? startHuit : mode === "echecs" ? startChess : mode === "solitaire" ? startSolitaire : startBJ)(); }
   };
 })();
 

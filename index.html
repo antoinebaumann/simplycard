@@ -400,7 +400,7 @@ body.comfort .recl{font-size:16px}
   <div id="modal"></div>
 </div>
 <script>/* 28/12 (Antoine) : les 15 fonds ajoutes le 27/12 sont retires (ne pas remettre) ; un fond par niveau, de 2 a 10 */window.EC_DECORS=[["foret","Forêt enchantée",1],["noel","Noël (offert)",1],["couchant","Coucher de soleil",2],["plage","Plage de jour",3],["prairie","Prairie printanière",4],["montagne","Montagnes et lac",5],["automne","Automne",6],["western","Western",7],["ville","Ville de nuit",8],["espace","Espace étoilé",9],["galaxie","La galaxie",10]];</script>
-<script>(function(){var V="2026.12.28c",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>(function(){var V="2026.12.29a",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -1809,7 +1809,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     t.classList.add("n" + n);
   }, applyNames2 = function() {
     const cs = catSeats2();
-    cs.forEach((k, i) => NAMES[k] = i ? "Le Matou" : "Le Chat");
+    /* 29/12 (Antoine) : un seul Chat a la table, avec son logo ; les autres gardent le nom choisi dans le profil (un ancien « Le Chat » restait quand on passait de 4 a 3 joueurs) */
+    if (NET.role === "solo") for (let k = 1; k < 5; k++) if (!cs.includes(k) && NAMES[k] === "Le Chat") NAMES[k] = BOTN[k];
+    cs.forEach((k) => NAMES[k] = "Le Chat");
     for (const k of OT()) {
       const el = seatEl2(k), cat = cs.includes(k);
       el.querySelector(".nm").textContent = NAMES[k];
@@ -1820,13 +1822,13 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   }, catSeats2 = function() {
     if (!G2.catRun && G2.lvl >= CAT_LV && NET.role === "solo" && G2.n) return [2]; /* 15/12 (Antoine) : niveau Chat = seul le joueur d'en face devient le Chat */
     if (!G2.catRun || NET.role !== "solo" || !G2.n) return [];
-    return ["belote", "contree", "manille"].includes(G2.mode) ? [1, 3] : [G2.n >= 4 ? 2 : 1];
+    return ["belote", "contree", "manille"].includes(G2.mode) ? [1] : [G2.n >= 4 ? 2 : 1];
   }, catSeat2 = function() {
     const c = catSeats2();
     return c.length ? c[0] : -1;
   }, catLv2 = function(p) {
     if (!G2.catRun && G2.lvl >= CAT_LV) return p === 2 ? CAT_LV : 2; /* niveau Chat : le Chat en face, les deux autres en Expert */
-    return G2.catRun && ["belote", "contree", "manille"].includes(G2.mode) && p === 2 ? 2 : G2.lvl;
+    return G2.catRun ? catSeats2().includes(p) ? CAT_LV : 2 : G2.lvl; /* defi : les autres jouent en Expert */
   }, saveP2 = function() {
     try {
       localStorage.setItem("atout_p", JSON.stringify(P));
@@ -5544,9 +5546,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}</script>
-<script src="cat.js?v=2026.12.28c"></script>
-<script src="extra.js?v=2026.12.28c"></script>
-<script src="social.js?v=2026.12.28c"></script>
-<script src="payments.js?v=2026.12.28c"></script>
+<script src="cat.js?v=2026.12.29a"></script>
+<script src="extra.js?v=2026.12.29a"></script>
+<script src="social.js?v=2026.12.29a"></script>
+<script src="payments.js?v=2026.12.29a"></script>
 </body>
 </html>

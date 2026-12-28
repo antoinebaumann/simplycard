@@ -295,6 +295,32 @@ async def lot2712(b):
     pg = await page(b); await start(pg, 'huit'); await pg.wait_for_timeout(1200)
     r = await pg.evaluate("""(()=>{const s=[...document.querySelectorAll("#xg .h8r .xc")].map(e=>e.dataset.i),H=document.querySelectorAll("#xg .h8s").length,d=document.querySelector("#xg .h8d");return [s.length,H,d&&d.textContent]})()""")
     check('27/12 : huit americain, 3 adversaires autour de la table, ma main et le bouton Piocher', r[0] >= 5 and r[1] == 3 and 'iocher' in (r[2] or ''), r)
+    # 29/12 (Antoine) : phrases en jaune, regles au-dessus des cartes, plusieurs cartes identiques d'un coup
+    HS = """(o)=>{const c=(x)=>({s:x[0],r:x.slice(1)});const H=SC_huitT.H;SC_huitT.set({hands:[o.h.map(c),["S3","S5","H6","D9","C9"].map(c),["S6","H3","D3","C3","C5"].map(c),["H5","D5","H9","S9","C6"].map(c)],pile:[c("C10"),c(o.top)],suit:o.top[0],pend:o.pend||0,dir:1,turn:0})}"""
+    tap = lambda q, x: q.evaluate('(x)=>{const H=SC_huitT.H,i=H.hands[0].findIndex(c=>c.s+c.r===x);document.querySelector(`#xh [data-i="${i}"]`).click()}', x)
+    st = "(()=>{const H=SC_huitT.H;return {n:H.hands[0].length,pile:H.pile.slice(-H.last).map(c=>c.s+c.r).join(' '),suit:H.suit,pend:H.pend,dir:H.dir,turn:H.turn,bub:H.bub,sel:H.sel.length}})()"
+    r = await pg.evaluate('[...document.querySelectorAll("#xbub,#xg .xmsg")].map(e=>getComputedStyle(e).color)')
+    check('29/12 : 8 americain, les deux phrases dans le meme jaune', r[0] == r[1] == 'rgb(255, 224, 138)', r)
+    await pg.evaluate(HS, {'h': ['S7', 'H7', 'D7', 'DK', 'C3', 'HA'], 'top': 'S4'}); await pg.click('#xr'); await pg.wait_for_timeout(200)
+    r = await pg.evaluate("""[...document.querySelectorAll("#xh .xc")].every(e=>{const b=e.getBoundingClientRect();return [.2,.5,.8].every(y=>{const x=document.elementFromPoint(Math.min(innerWidth-3,Math.max(2,b.left+b.width/2)),b.top+b.height*y);return !x||!x.closest("#xh")})})""")
+    if os.environ.get('SHOT'): await pg.screenshot(path='/tmp/h8r.png')
+    check('29/12 : 8 americain, aucune carte par-dessus les regles', r, r); await pg.click('#xg .xdlg .xcl')
+    await tap(pg, 'H7'); s0 = await pg.evaluate(st); await tap(pg, 'S7'); await tap(pg, 'H7'); await tap(pg, 'D7'); await pg.wait_for_timeout(100)
+    if os.environ.get('SHOT'): await pg.screenshot(path='/tmp/h8s.png')
+    b1 = await pg.inner_text('#xput'); await pg.click('#xput'); await pg.wait_for_timeout(150); s1 = await pg.evaluate(st)
+    if os.environ.get('SHOT'): await pg.screenshot(path='/tmp/h8p.png')
+    check('29/12 : 7 de pique, coeur et carreau poses ensemble, la derniere donne la couleur', s0['sel'] == 0 and b1 == 'Poser le brelan' and s1['n'] == 3 and s1['pile'] == 'S7 H7 D7' and s1['suit'] == 'D' and s1['turn'] == 1, (s0, b1, s1))
+    res = {}
+    for k, o, taps in (('deux', {'h': ['S2', 'H2', 'DK'], 'top': 'S5'}, ['S2', 'H2']), ('valets', {'h': ['SJ', 'HJ', 'DK'], 'top': 'S5'}, ['SJ', 'HJ']), ('as', {'h': ['SA', 'HA', 'DK'], 'top': 'S5'}, ['SA', 'HA']),
+                       ('un', {'h': ['S7', 'H7', 'DK'], 'top': 'S5'}, ['S7']), ('seule', {'h': ['S7', 'H9', 'DK'], 'top': 'S5'}, None), ('riposte', {'h': ['S2', 'H2', 'DK'], 'top': 'S4', 'pend': 4}, ['H2', 'S2'])):
+        pq = await page(b); await start(pq, 'huit'); await pq.evaluate(HS, o)
+        for t in taps or ['S7']: await tap(pq, t)
+        if taps: await pq.click('#xput')
+        await pq.wait_for_timeout(150); res[k] = await pq.evaluate(st)
+        if pq._errs: res['err'] = pq._errs
+        await pq.close()
+    check('29/12 : effets additionnes (deux 2 = 4 cartes, deux valets = deux joueurs sautes, deux as = meme sens)', res['deux']['pend'] == 4 and res['valets']['turn'] == 3 and res['as']['dir'] == 1 and res['as']['turn'] == 1 and res['riposte']['pend'] == 8, res)
+    check('29/12 : une seule des deux possible, et carte sans jumelle jouee en un appui', res['un']['n'] == 2 and res['un']['suit'] == 'S' and res['seule']['n'] == 2 and 'err' not in res, res)
     check('huit sans erreur', not pg._errs, pg._errs[:3]); await pg.close()
     # recherche de joueurs (serveur simule)
     pg = await page(b); seen = []
@@ -890,9 +916,9 @@ async def main():
         check('defi : partie au niveau Chat, offerte (ni jeton ni partie gratuite)', st == [4, True, before[0], before[1]], (st, before))
         await pg.wait_for_timeout(1500)
         cs = await pg.evaluate('[...document.querySelectorAll("#table .seat.catseat")].map(s=>[s.querySelector(".nm").textContent,!!s.querySelector(".av img")])')
-        check('defi belote : deux chats adverses avec leur image', sorted(cs) == [['Le Chat', True], ['Le Matou', True]], cs)
+        check('defi belote : un seul Chat, adversaire, avec son logo (29/12)', cs == [['Le Chat', True]], cs)
         lv = await pg.evaluate('[0,1,2,3].map(p=>window.SC_CORE.catLv(p))')
-        check('defi belote : chats au niveau max, partenaire expert', lv == [4, 4, 2, 4], lv)
+        check('defi belote : le Chat au niveau max, les autres en Expert', lv[1:] == [4, 2, 2], lv)
         fb = await pg.evaluate('window.SC_CORE.P.freeBonus||0')
         lg0 = await pg.evaluate('(window.SC_CORE.P.lg||{}).belote||0')
         await pg.evaluate('window.SC_END(true,true)'); await pg.wait_for_timeout(300)
@@ -938,6 +964,24 @@ async def main():
                 ok = r['run'] and r['lvl'] == 4 and 'Le Chat' in r['seats']
             check(f'defi {mode} : contre le Chat, visible a la table', ok, r)
             check(f'defi {mode} sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
+        # 29/12 (Antoine) : un seul Chat, toujours avec son logo, en enchainant les jeux et le nombre de joueurs ; les autres gardent leur nom du profil
+        pg = await page(b, day=6); await pg.evaluate('(()=>{const P=SC_CORE.P;P.xp=1200;P.lvlMax=5;SC_CORE.save();SC_CORE.setBots(["Gilles","Domi","Jojo","Lalou"]);SC_CORE.home()})()'); await pg.wait_for_timeout(300); bad = []
+        for defi in (False, True):
+            for mode, n in (('barbu', 4), ('barbu', 3), ('whist', 4), ('whist', 3), ('tarot', 5), ('tarot', 3), ('tarot', 4), ('president', 0), ('cinqrois', 0), ('belote', 0), ('contree', 0), ('manille', 0), ('huit', 0)):
+                await pg.evaluate('(()=>{SC_CORE.P.catDay="";SC_CORE.home()})()'); await pg.wait_for_timeout(120)
+                await pg.click(f'[data-m="{mode}"]'); await pg.click('[data-lv="4"]')
+                if n: await pg.click(f'[data-np="{n}"]')
+                if defi: await pg.click('#ec_cat'); await pg.wait_for_timeout(60); await pg.click('#xlvl [data-i="0"]'); await pg.wait_for_timeout(60); await pg.click('#ecintro'); await pg.wait_for_timeout(400)
+                else: await pg.click('#m_go')
+                await pg.wait_for_timeout(700)
+                if defi and mode == 'barbu' and n == 3 and os.environ.get('SHOT'): await pg.screenshot(path='/tmp/unchat.png')
+                v = await pg.evaluate("""(h)=>{const S=[...document.querySelectorAll(h?"#xg .h8s":"#table .seat")].filter(s=>s.offsetParent&&s.id!=="s0"&&s.id!=="s0b").map(s=>[s.querySelector(h?".h8n":".nm").textContent,!!s.querySelector("img[src*=icon-192]")]);
+                  return {S,sc:[...document.querySelectorAll("#stand")].map(e=>(e.innerText.match(/Le Chat/g)||[]).length)[0]||0}}""", mode == 'huit')
+                cats = [x for x in v['S'] if x[0] == 'Le Chat']; logos = [x for x in v['S'] if x[1]]
+                want = {'barbu': n, 'whist': n, 'tarot': n}.get(mode, 4) - 1
+                if cats != [['Le Chat', True]] or len(logos) != 1 or v['sc'] > 1 or len(v['S']) != want: bad.append((defi, mode, n, v))
+                if mode == 'huit': await pg.click('#xq'); await pg.wait_for_timeout(200)
+        check('29/12 : un seul Chat avec son logo dans tous les jeux (3, 4, 5 joueurs), niveau Chat et defi', not bad and not pg._errs, (bad, pg._errs[:2])); await pg.close()
         # 27/12 : defi reussi des qu'on finit devant le Chat dans les jeux chacun pour soi
         pg = await page(b, day=6)
         await pg.wait_for_function('window.SC_END && window.SC_END._ec2', timeout=10000)
