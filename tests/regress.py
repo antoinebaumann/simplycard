@@ -10,8 +10,13 @@ def check(name, ok, info=''):
 
 PRES = {'3':0,'4':1,'5':2,'6':3,'7':4,'8':5,'9':6,'10':7,'J':8,'Q':9,'K':10,'A':11,'2':12}
 
-async def page(b, name=True, size=(390, 844)):
+def weekday(d):
+    """decale la date de la page au prochain jour voulu (0 = dimanche, 6 = samedi), a midi ; l'heure continue d'avancer"""
+    return '(()=>{const R=Date,n=new R(),t=R.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+(%d-n.getUTCDay()+7)%%7,12)-R.now();window.Date=class extends R{constructor(...a){a.length?super(...a):super(R.now()+t)}static now(){return R.now()+t}}})()' % d
+
+async def page(b, name=True, size=(390, 844), day=None):
     pg = await b.new_page(viewport={'width': size[0], 'height': size[1]})
+    if day is not None: await pg.add_init_script(weekday(day))
     pg._errs = []
     pg.on('pageerror', lambda e: pg._errs.append(str(e)))
     await pg.route('https://stocrptwvdqndbtknfae.supabase.co/**', lambda r: r.fulfill(status=503, body='{}'))
@@ -206,8 +211,11 @@ async def cat_tests(b):
 async def lot2712(b):
     """Lot du Word du 27/12/2026 (Antoine)"""
     pg = await page(b)
-    r = await pg.evaluate("""(()=>{const D=EC_DECORS.map(d=>d[2]);return [D.length, [...Array(24)].every((_,i)=>D.includes(i+2)||D.includes(i+1)&&i===0), new Set(EC_DECORS.map(d=>d[0])).size===D.length]})()""")
-    check('27/12 : un fond d\'ecran a chaque niveau, de 2 a 25', r[0] >= 24 and r[1] and r[2], r)
+    r = await pg.evaluate("""(()=>{const D=EC_DECORS.map(d=>d[2]);return [D.length, [...Array(9)].every((_,i)=>D.includes(i+2)), new Set(EC_DECORS.map(d=>d[0])).size===D.length]})()""")
+    check('28/12 : les 15 fonds ajoutes le 27/12 sont retires, un fond par niveau de 2 a 10', r == [11, True, True], r)
+    gone = [x for x in 'arcenciel aurore brume desert hiver landes lavande lucioles lune ocean phare planete savane velours volcan'.split() if os.path.exists(os.path.join(os.path.dirname(__file__), '..', 'bg', x + '.jpg'))]
+    r = await pg.evaluate('(()=>{SC_CORE.setTheme("lavande");return SC_CORE.theme()})()')
+    check('28/12 : un joueur qui avait un fond retire retrouve la foret', r == 'foret' and not gone, (r, gone))
     bg = os.path.join(os.path.dirname(__file__), '..', 'bg'); ids = await pg.evaluate('EC_DECORS.map(d=>d[0])')
     check('27/12 : chaque fond a son image et sa vignette', all(os.path.exists(os.path.join(bg, f)) for i in ids for f in (f't_{i}.jpg', f'{i}.jpg') if f != 'jour.jpg'), [i for i in ids if not os.path.exists(os.path.join(bg, i + '.jpg'))])
     r = await pg.evaluate("""(()=>{const c=(s,r)=>({s,r}),o={t:"H",me:0,hist:[],voids:[0,1,2,3].map(()=>new Set())},n=(L)=>L.map(x=>x.r+x.s).sort().join(" ");
@@ -219,7 +227,39 @@ async def lot2712(b):
     check('27/12 : on commence par le valet d\'atout quand on a pris', r[2] == 'JH', r)
     check('27/12 : contree, valet second = +20 sur l\'annonce du partenaire', r[3] and r[3].get('v') == 100 and r[3].get('s') == 'C', r)
     r = await pg.evaluate("""(()=>{const f=(a,b,co)=>scoreDeal("contree",{tricksPts:[a,162-a],tricksWon:[5,3],beloteTeam:b,takerTeam:0,contract:{v:100,coinche:co||0}}).res;return [f(110,-1),f(90,-1),f(110,-1,1),f(110,0)]})()""")
-    check('27/12 : contree, seuls les points annonces comptent', r == [[100, 0], [0, 160], [200, 0], [120, 0]], r)
+    check('27/12 : contree, seuls les points annonces comptent', r == [[100, 0], [0, 160], [320, 0], [120, 0]], r)
+    r = await pg.evaluate("""(()=>{const f=(a,w,v,co,cap)=>scoreDeal("contree",{tricksPts:[a,162-a],tricksWon:w,beloteTeam:-1,takerTeam:0,contract:{v,capot:!!cap,coinche:co}}).res;return [f(110,[5,3],80,1),f(90,[5,3],100,1),f(110,[5,3],80,2),f(90,[5,3],100,2),f(162,[8,0],250,1,1)]})()""")
+    check('28/12 : contree, contre = 320 et surcontre = 640, reussi ou chute', r == [[320, 0], [0, 320], [640, 0], [0, 640], [500, 0]], r)
+    r = await pg.evaluate("""(async()=>{const c=(x)=>({s:x[0],r:x.slice(1)}),A=CATAI,V=(...p)=>[0,1,2,3].map(q=>new Set(p.includes(q)?["H"]:[])),T=(a,...h)=>h.map((x,i)=>({p:(a+i)%4,c:c(x)}));
+      /* je (0) prends a coeur, le Chat (2) est en face. pli 1 : atout, les adversaires n'en ont plus ; pli 2 : trefle du Chat, je defausse le 7 de pique = appel */
+      const h1=T(0,"HJ","S8","H7","D7"),h2=T(2,"CA","C7","S7","C8"),out={};
+      const both=async(o)=>{const r=[];for(let i=0;i<4;i++)r.push(await A.team4({game:"contree",me:2,sizes:[o.hand.length,o.hand.length,o.hand.length,o.hand.length],contract:{v:100,coinche:0},said:[{p:0,v:100,s:"H"}],known:[],tp:[40,0],tw:[2,0],trick:[],...o},{ms:60}),botPlay(o.hand,o.trick||[],o.t,2,o.hist.map(x=>x.c),o.taker%2,2,o.voids,{tk:o.taker,won:[2,0],n:o.hist.length>>2,hist:o.hist}));return [...new Set(r.map(x=>x.s+x.r))].sort().join(" ")};
+      const base={t:"H",taker:0,hist:h1.concat(h2),voids:V(1,3)};
+      out.appel=await both({...base,hand:["SK","DK","D8","D9","DQ","CQ"].map(c)});
+      out.appelAtoutDehors=await both({...base,voids:V(),taker:2,hist:T(2,"HJ","H7","H8","HQ").concat(T(2,"CA","C7","S7","C8")),hand:["SK","DK","D8","DQ","CQ"].map(c)});
+      out.appelDefense=await both({...base,taker:1,voids:V(),hist:T(2,"CA","C7","S7","C8"),hand:["SK","DK","D8","DQ","CQ","H9"].map(c)});
+      out.appelValet=await both({...base,hist:h1.concat(T(2,"CA","C7","SJ","C8")),hand:["SK","DK","D8","CQ"].map(c)});
+      out.sansAtout=await both({...base,hist:h1,hand:["HA","H9","DK","D8","CQ"].map(c)});
+      out.probable=await both({...base,voids:V(),hist:T(0,"HJ","H8","H7","HQ"),hand:["HA","DK","D8","CQ"].map(c)});
+      out.asDix=await both({...base,hist:h1,hand:["DA","D10","C7","S8"].map(c)});
+      out.asDixSuivre=await both({...base,hist:h1,trick:T(1,"D7"),hand:["DA","D10","C7","S8"].map(c)});
+      out.asDixPerdu=A.aceFirst({t:"H",me:2,trick:T(0,"D7","H8")},c("D10"),["DA","D10"].map(c)).r;
+      return out})()""")
+    check('28/12 : le partenaire joue la couleur appelee (petite carte ou valet), a l\'attaque comme en defense', r['appel'] == r['appelAtoutDehors'] == r['appelDefense'] == r['appelValet'] == 'SK', r)
+    check('28/12 : plus jamais atout quand les adversaires n\'en ont plus', 'H' not in r['sansAtout'] and 'H' not in r['probable'], r)
+    check('28/12 : avec As et dix, l\'As d\'abord', 'DA' in r['asDix'] and 'D10' not in r['asDix'] and r['asDixSuivre'] == 'DA' and r['asDixPerdu'] == '10', r)
+    r = await pg.evaluate("""(()=>{const o=[],D=["belote","solitaire","tarot","manille","contree","president","whist"];let bad=0,rep=0,we=0;const cnt={};
+      for(let n=20450;n<20450+700;n++){const d=new Date(n*864e5),g=EC_catGame(d.toISOString().slice(0,10)),w=d.getUTCDay();if(w===0||w===6){if(g!==null)we++;continue}if(g===D[n%7]||g===D[(n-1)%7]||!g)bad++;cnt[g]=(cnt[g]||0)+1;if(w===1)o.length=0;if(o.includes(g))rep++;o.push(g)}
+      return {bad,rep,we,n:Object.keys(cnt).length,min:Math.min(...Object.values(cnt))}})()""")
+    check('28/12 : defi du Chat, jeu au hasard en semaine (jamais la donne du jour, jamais deux fois la meme semaine), libre le week-end', r['bad'] == 0 and r['rep'] == 0 and r['we'] == 0 and r['n'] == 9 and r['min'] >= 25, r)
+    r = await pg.evaluate('[[...document.querySelectorAll("#modal [data-sp]")].map(b=>b.dataset.sp),document.querySelectorAll("#modal [data-sp].sel").length,document.querySelector("#modal").innerText.includes("15 s")]')
+    check('28/12 : plus de mode Normal 15 secondes, un choix toujours selectionne', r == [['1.4', '.6'], 1, False], r)
+    pw = await page(b, day=2); await pw.evaluate('(()=>{const P=SC_CORE.P;P.xp=300;P.lvlMax=2;SC_CORE.save();SC_CORE.home()})()'); await pw.wait_for_timeout(300)
+    g = await pw.evaluate('EC_catGame()'); await pw.click('[data-m="solitaire"]'); await pw.click('#ec_cat'); await pw.wait_for_timeout(300); tx = await pw.inner_text('#xlvl')
+    check('28/12 : defi en semaine, jeu impose et regle du week-end indiquee', bool(g) and 'Samedi et dimanche' in tx and not await pw.locator('#ec_catL').count(), (g, tx))
+    if os.environ.get('SHOT'): await pw.screenshot(path='/tmp/defi_sem.png')
+    await pw.click('#xlvl [data-i="0"]'); await pw.wait_for_timeout(300); await pw.click('#ecintro'); await pw.wait_for_timeout(1500)
+    r = await pw.evaluate('[SC_CORE.G().mode,SC_CORE.G().catRun]'); check('28/12 : la partie du defi est bien le jeu tire au hasard', r == [g, True] and not pw._errs, (r, g, pw._errs[:2])); await pw.close()
     r = await pg.evaluate("""(()=>{const c=(s,r)=>({s,r}),a=[c("H","K"),c("S","Q")];return [barbuOver("barbu",a),barbuOver("barbu",[c("S","Q")])]})()""")
     check('27/12 : barbu, la donne s\'arrete quand il n\'y a plus rien a prendre', bool(r[0]) and not r[1], r)
     # la pause arrete vraiment la partie
@@ -809,7 +849,7 @@ async def main():
         check('numero de version visible a l\'accueil', 'Version 20' in r['ver'], r)
         await pg.close()
         # 19. niveau Chat (plus fort que l'expert), defi du jour, pack 10 parties
-        pg = await page(b)
+        pg = await page(b, day=6)
         check('niveau Chat propose a l\'accueil', await pg.locator('[data-lv="4"]').count() == 1)
         r = await pg.evaluate("""(async()=>{ let ok=true, tm=0, why=[]; const T=async(n,f)=>{const t=Date.now(); const v=await f(); tm=Math.max(tm,Date.now()-t); if(!v){ok=false;why.push(n)}};
           const V=(n)=>Array.from({length:n},()=>new Set()), A=CATAI, N0=NPN;
@@ -861,7 +901,7 @@ async def main():
         savedP = await pg.evaluate('(()=>{const P=JSON.parse(localStorage.getItem("atout_p")||"{}");return [P.catDay,P.catWin,P.freeBonus]})()')
         # relance de l'appli : nouvelle page avec le meme stockage (le rechargement de Chrome perd parfois les ecritures recentes en test)
         raw = await pg.evaluate('JSON.stringify({p:localStorage.getItem("atout_p"),o:localStorage.getItem("atout")})')
-        await pg.close(); pg = await b.new_page(viewport={'width': 390, 'height': 844}); pg._errs = []
+        await pg.close(); pg = await b.new_page(viewport={'width': 390, 'height': 844}); pg._errs = []; await pg.add_init_script(weekday(6))
         pg.on('pageerror', lambda e: pg._errs.append(str(e)))
         await pg.route('https://stocrptwvdqndbtknfae.supabase.co/**', lambda r: r.fulfill(status=503, body='{}'))
         await pg.add_init_script('(()=>{const S=' + raw + ';if(!sessionStorage.getItem("rs")){sessionStorage.setItem("rs","1");localStorage.setItem("atout_p",S.p);if(S.o)localStorage.setItem("atout",S.o);}})()')
@@ -884,7 +924,7 @@ async def main():
         check('defi et pack sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
         # defi possible sur tous les jeux, le chat visible en face
         for mode in ['contree', 'whist', 'barbu', 'tarot', 'president', 'cinqrois', 'huit', 'echecs']:
-            pg = await page(b)
+            pg = await page(b, day=6)
             await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.catDay="";P.catWin="";P.xp=Math.max(P.xp||0,1200);P.lvlMax=Math.max(P.lvlMax||0,5);window.SC_CORE.save()})()'); await pg.evaluate('window.SC_CORE.home()'); await pg.wait_for_timeout(400)
             await pg.click('[data-lv="1"]'); await pg.click(f'[data-m="{mode}"]'); await pg.click('#ec_cat'); await pg.wait_for_timeout(300)
             await pg.click('#xlvl [data-i="0"]'); await pg.wait_for_timeout(300); await pg.click('#ecintro')
@@ -899,7 +939,7 @@ async def main():
             check(f'defi {mode} : contre le Chat, visible a la table', ok, r)
             check(f'defi {mode} sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
         # 27/12 : defi reussi des qu'on finit devant le Chat dans les jeux chacun pour soi
-        pg = await page(b)
+        pg = await page(b, day=6)
         await pg.wait_for_function('window.SC_END && window.SC_END._ec2', timeout=10000)
         r = await pg.evaluate('''(()=>{const C=window.SC_CORE,G=C.G(),P=C.P,o=[G.mode,G.n,G.lvl,G.bscores];
           const t=(mode,n,sc,win)=>{G.mode=mode;G.n=n;G.catRun=true;G.catPrev=1;G.lvl=4;P.catWin="";P.lg={};G.huitSc=null;
@@ -918,6 +958,12 @@ async def main():
         for mode in ('whist', 'belote', 'echecs'):
             await pg.click(f'[data-m="{mode}"]'); await pg.click('#ec_cat'); await pg.wait_for_timeout(300)
             tx[mode] = await pg.inner_text('#xlvl'); await pg.click('#xlvl [data-i="1"]'); await pg.wait_for_timeout(300)
+        # 28/12 : le week-end, on choisit son jeu dans la fenetre du defi
+        await pg.click('#ec_cat'); await pg.wait_for_timeout(200); await pg.click('#ec_catL [data-cg="manille"]'); await pg.wait_for_timeout(200)
+        if os.environ.get('SHOT'): await pg.screenshot(path='/tmp/defi_we.png')
+        w = await pg.evaluate('[document.querySelectorAll("#xlvl").length,document.querySelector("#ec_catL .m").dataset.cg,[...document.querySelectorAll("#ec_catL [data-cg]")].map(b=>b.dataset.cg).join(" ")]')
+        check('28/12 : defi du week-end, jeu au choix dans la fenetre (sans la donne du jour)', w == [1, 'manille', 'belote contree manille whist barbu tarot president cinqrois huit echecs'], w)
+        await pg.click('#xlvl [data-i="1"]')
         check('defi (27/12) : la fenetre explique comment reussir selon le jeu', 'finis devant le Chat' in tx['whist'] and 'ton équipe doit gagner' in tx['belote'] and 'gagne la partie' in tx['echecs'], tx)
         check('defi (27/12) sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
         # 27/12 soir : defi perdu = 0 XP, statistiques, classements, moderation du chat
@@ -991,7 +1037,7 @@ async def main():
                 if os.environ.get('SHOT') and sql and k == 'st': await pg.screenshot(path='/tmp/stats.png')
             check(f'classements sans erreur ({"a jour" if sql else "ancien serveur"})', not pg._errs, pg._errs[:2]); await pg.close()
         # abandon du defi : le niveau choisi revient
-        pg = await page(b)
+        pg = await page(b, day=6)
         await pg.evaluate('(()=>{const P=window.SC_CORE.P;P.catDay="";P.catWin="";P.xp=Math.max(P.xp||0,300);window.SC_CORE.save()})()'); await pg.evaluate('window.SC_CORE.home()'); await pg.wait_for_timeout(400)
         await pg.click('[data-lv="2"]'); await pg.click('[data-m="belote"]'); await pg.click('#ec_cat'); await pg.wait_for_timeout(300); await pg.click('#xlvl [data-i="0"]'); await pg.wait_for_timeout(300); await pg.click('#ecintro'); await pg.wait_for_timeout(1200)
         await pg.click('#menuBtn'); await pg.wait_for_timeout(300); await pg.click('#m_quit'); await pg.wait_for_timeout(1800)

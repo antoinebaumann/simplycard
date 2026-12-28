@@ -78,16 +78,39 @@
     if (!s || !(k > 0) || s[0] == null || s[k] == null) return false;
     return huit || G.mode === "cinqrois" ? s[0] < s[k] : s[0] > s[k]; /* 8 americain et rami : le plus petit score gagne */
   }
-  function catUI() {
+  /* 28/12 (Antoine) : du lundi au vendredi, jeu tire au hasard (le meme pour tous, jamais celui de la Donne du jour ni deux fois dans la semaine) ;
+     samedi et dimanche, le joueur choisit. Les echecs ne sont proposes que le week-end. */
+  const CAT_GAMES = ["belote", "contree", "manille", "whist", "barbu", "tarot", "president", "cinqrois", "huit"];
+  const dayNum = (day) => Math.floor(Date.parse(day + "T00:00:00Z") / 864e5);
+  function catGame(day) {
+    const n = dayNum(day || today()), wd = (n + 3) % 7; /* 0 = lundi */
+    if (wd > 4) return null;
+    const used = []; let g = "";
+    for (let d = n - wd; d <= n; d++) {
+      const no = [DAILY_GAMES[(d - 1) % DAILY_GAMES.length], DAILY_GAMES[d % DAILY_GAMES.length]]; /* la Donne du jour change a 19 h : on evite les deux */
+      const L = CAT_GAMES.filter((x) => !no.includes(x) && !used.includes(x));
+      let h = Math.imul(d ^ d >>> 7, 2654435761) >>> 0; h = Math.imul(h ^ h >>> 15, 2246822519) >>> 0; h = (h ^ h >>> 13) >>> 0;
+      g = L[h % L.length]; used.push(g);
+    }
+    return g;
+  }
+  window.EC_catGame = catGame;
+  const tileOf = (m) => document.querySelector(`#modal [data-m="${m}"]`);
+  const tileName = (m) => { const t = tileOf(m); return t ? ((t.querySelector("span") || t).textContent || "").trim() : m; };
+  function catUI(ev, pick) {
     const P = C().P;
     if (lvl() < CAT_LVL) { pop(`<h2>Défi du chat <img class="ecat" src="icon-192.png" alt=""></h2><p>🔒 Le défi du jour s'ouvre au <b>niveau ${CAT_LVL}</b>.</p><p class="note">Gagne encore une ou deux parties : le chat t'attend !</p>`, [["OK"]]); return; }
     if (catDone()) { pop(`<h2>Défi du chat <img class="ecat" src="icon-192.png" alt=""></h2><p>${P.catWin === today() ? "Tu as battu le chat aujourd'hui, bravo ! 🏆" : "Le chat a gagné aujourd'hui. Il t'attend demain pour la revanche !"}</p>`, [["OK"]]); return; }
-    const M = document.getElementById("modal"); const ms = M && M.querySelector("[data-m].sel"); const mode = ms ? ms.dataset.m : "";
-    if (!ms || mode === "blackjack" || mode === "solitaire") { toast(mode === "solitaire" ? "Au solitaire, le chat ne peut pas jouer contre toi : choisis un autre jeu 😼" : "Choisis d'abord un jeu, puis relève le défi 😼"); return; }
-    const nm = ((ms.querySelector("span") || ms).textContent || "").trim();
-    if (dailyInfo().mode === mode) { pop(`<h2>Défi du chat <img class="ecat" src="icon-192.png" alt=""></h2><p>Aujourd'hui, la <b>${esc(nm)}</b> est déjà le jeu de la <b>Donne du jour</b>.</p><p>Choisis un autre jeu pour défier le Chat 😼</p>`, [["OK"]]); return; } /* 27/12 (Antoine) : jamais le meme jeu */
-    pop(`<h2>Bats le chat ! <img class="ecat" src="icon-192.png" alt=""></h2><p>Une partie de <b>${esc(nm)}</b> contre <b>le Chat</b> en personne, assis à la table, au niveau maximal : il est plus fort que l'expert.</p><p>${CAT_RANK.includes(mode) ? "Pour réussir : <b>finis devant le Chat</b> au classement, même sans être premier." : mode === "echecs" ? "Pour réussir : <b>gagne la partie</b>." : "Pour réussir : <b>ton équipe doit gagner</b> contre les deux chats."}</p><p class="big" style="font-size:20px">🏆 Défi réussi = 1 partie en ligne offerte<br>+${CAT_LG} points dans ta ligue</p><p style="font-size:13px;opacity:.85">C'est un bonus : tu ne perds pas d'expérience si le Chat gagne. Une seule tentative par jour, la partie est offerte.</p>`,
-      [["Relever le défi", () => { P.catDay = today(); C().save(); catIntro(() => { window.EC_catPending = true; const go = document.getElementById("m_go"); if (go) go.click(); }); }], ["Plus tard"]]);
+    const M = document.getElementById("modal"), dayG = catGame(), dl = dailyInfo().mode;
+    const list = dayG ? [dayG] : CAT_GAMES.concat("echecs").filter((m) => m !== dl && tileOf(m));
+    const ms = M && M.querySelector("[data-m].sel"), cur = pick || (ms ? ms.dataset.m : ""), mode = list.includes(cur) ? cur : list[0];
+    if (!tileOf(mode)) return;
+    const nm = tileName(mode);
+    const how = dayG ? `<p class="note">Du lundi au vendredi, le jeu est tiré au hasard. <b>Samedi et dimanche, c'est toi qui choisis !</b></p>`
+      : `<p style="margin-bottom:4px"><b>C'est le week-end : choisis ton jeu !</b></p><div id="ec_catL" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 8px">${list.map((m) => `<button type="button" class="b${m === mode ? " m" : ""}" data-cg="${m}" style="flex:0 0 auto;width:auto;padding:8px 12px;font-size:14px">${esc(tileName(m))}</button>`).join("")}</div>`;
+    pop(`<h2>Bats le chat ! <img class="ecat" src="icon-192.png" alt=""></h2><p>Une partie de <b>${esc(nm)}</b> contre <b>le Chat</b> en personne, assis à la table, au niveau maximal : il est plus fort que l'expert.</p>${how}<p>${CAT_RANK.includes(mode) ? "Pour réussir : <b>finis devant le Chat</b> au classement, même sans être premier." : mode === "echecs" ? "Pour réussir : <b>gagne la partie</b>." : "Pour réussir : <b>ton équipe doit gagner</b> contre les deux chats."}</p><p class="big" style="font-size:20px">🏆 Défi réussi = 1 partie en ligne offerte<br>+${CAT_LG} points dans ta ligue</p><p style="font-size:13px;opacity:.85">C'est un bonus : tu ne perds pas d'expérience si le Chat gagne. Une seule tentative par jour, la partie est offerte.</p>`,
+      [["Relever le défi", () => { P.catDay = today(); C().save(); const tl = tileOf(mode); if (tl) tl.click(); catIntro(() => { window.EC_catPending = true; const go = document.getElementById("m_go"); if (go) go.click(); }); }], ["Plus tard"]]);
+    document.querySelectorAll("#ec_catL [data-cg]").forEach((b) => b.onclick = () => { b.closest("#xlvl").remove(); catUI(null, b.dataset.cg); });
   }
   /* petite scène d'intro : le chat aux lunettes sourit et lance « On verra bien » */
   function catIntro(done) {
@@ -709,7 +732,7 @@
   /* ---------------- accueil : couronne + boutons ---------------- */
   function refreshHome() {
     const bd = document.getElementById("ec_unread"); if (bd) { bd.textContent = unread; bd.classList.toggle("on", unread > 0); }
-    const ct = document.getElementById("ec_cat"); if (ct) { const P = C().P; const lk = lvl() < CAT_LVL; const CI = `<i class="eci"><img src="icon-192.png" alt="Le Chat"></i>`; ct.innerHTML = lk ? `${CI}<b>Défi du jour : bats le chat</b><small>🔒 Débloqué au niveau ${CAT_LVL}</small>` : catDone() ? (P.catWin === today() ? `${CI}<b>Chat battu aujourd'hui 🏆</b>` : `${CI}<b>Défi du chat : <span style="font-weight:600;opacity:.85">revanche demain</span></b>`) : `${CI}<b>Défi du jour : bats le chat</b><small>Défi réussi = 1 partie en ligne offerte + ${CAT_LG} points de ligue</small>`; ct.classList.toggle("done", lk || catDone()); ct.classList.toggle("one", !lk && catDone()); }
+    const ct = document.getElementById("ec_cat"); if (ct) { const P = C().P; const lk = lvl() < CAT_LVL; const CI = `<i class="eci"><img src="icon-192.png" alt="Le Chat"></i>`; ct.innerHTML = lk ? `${CI}<b>Défi du jour : bats le chat</b><small>🔒 Débloqué au niveau ${CAT_LVL}</small>` : catDone() ? (P.catWin === today() ? `${CI}<b>Chat battu aujourd'hui 🏆</b>` : `${CI}<b>Défi du chat : <span style="font-weight:600;opacity:.85">revanche demain</span></b>`) : `${CI}<b>Bats le chat : ${catGame() ? esc(tileName(catGame())) : "choisis ton jeu"}</b><small>${catGame() ? "Jeu au hasard · samedi et dimanche, tu choisis !" : "C'est le week-end : défie-le au jeu de ton choix !"}</small>`; ct.classList.toggle("done", lk || catDone()); ct.classList.toggle("one", !lk && catDone()); }
     const fr = document.getElementById("ec_freeL"); if (fr) { const n = window.EC_freeLeft("net"); fr.textContent = DEV() ? "♾️ Accès complet" : `♾️ Contre l'ordi : illimité${n ? ` · 🎁 ${n} partie${n > 1 ? "s" : ""} en ligne offerte${n > 1 ? "s" : ""}` : ""}`; }
     const lg = document.querySelector("header .logo"); if (lg) lg.classList.toggle("ecvip", window.EC_isVIP());
   }

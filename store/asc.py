@@ -311,8 +311,10 @@ def testflight():
     bid = b['id']; print('BUILD', b['attributes']['version'], bid)
     if b['attributes'].get('usesNonExemptEncryption') is None: patch('builds', bid, {'usesNonExemptEncryption': False})
     bl = get(f'/v1/builds/{bid}/betaBuildLocalizations')
-    news = ('Tableau des scores plus petit, colle sous le menu : il ne cache plus ni joueur ni carte. Manche et contrat en haut, cartes jouees toujours visibles. '
-            'Un fond d ecran a chaque niveau. Huit americain autour de la table, echecs en plus grand, atouts restants au tarot. '
+    news = ('Contree : contre 320, surcontre 640. Le Chat et les ordinateurs suivent tes appels, gardent leurs atouts quand les adversaires n en ont plus et jouent l As avant le dix. '
+            'Defi du Chat : jeu au hasard en semaine, a ton choix le samedi et le dimanche. Deux vitesses seulement : Tranquille ou Rapide. '
+            'Tableau des scores plus petit, colle sous le menu : il ne cache plus ni joueur ni carte. Manche et contrat en haut, cartes jouees toujours visibles. '
+            'Huit americain autour de la table, echecs en plus grand, atouts restants au tarot. '
             'Belote et contree : le Chat et l Expert repondent a ton annonce, appellent et retiennent tes habitudes ; seuls les points annonces comptent a la contree. '
             'Recherche de joueurs, amis a inviter dans ton alliance, vraie pause contre l ordinateur, moins de sons.')
     if not (bl and bl['data']):

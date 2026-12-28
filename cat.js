@@ -336,25 +336,27 @@
       const x = q[tk] + B[tk], y = q[1 - tk] + B[1 - tk];
       if (x >= y) r = x - y; else r = B[tk] - (cap === 1 - tk ? 252 : 162) - B[1 - tk];
     } else {
-      const c = o.contract, m = c.coinche === 2 ? 4 : c.coinche === 1 ? 2 : 1, made = c.capot ? cap === tk : p[tk] + B[tk] >= c.v && p[tk] >= 82, val = c.capot ? 250 : c.v;
-      r = made ? val * m + B[tk] - B[1 - tk] : B[tk] - Math.max(160, val) * m - B[1 - tk]; /* 27/12 : seuls les points annonces comptent */
+      const c = o.contract, co = c.coinche ? c.coinche === 2 ? 4 : 2 : 0, made = c.capot ? cap === tk : p[tk] + B[tk] >= c.v && p[tk] >= 82, val = c.capot ? 250 : c.v;
+      r = made ? (co ? Math.max(160, val) * co : val) + B[tk] - B[1 - tk] : B[tk] - Math.max(160, val) * (co || 1) - B[1 - tk]; /* 27/12 : seuls les points annonces comptent ; 28/12 : contre 320, surcontre 640 */
     }
     return (tk ? -r : r) + p0 * 0.05;
   }
   /* ---------- CONVENTIONS DE JEU (27/12/2026, Antoine), communes au Chat et a l'Expert, belote et contree ----------
      Atout quand on a pris, jamais quand ce sont les adversaires ; on ne laisse pas trainer un gros atout sous le maitre du partenaire ;
      appels a l'As ; pas de passe quand le capot est en jeu. conv renvoie les cartes a garder parmi les cartes permises. */
-  function callSuit(o, mate, unseen) {
-    /* petite carte defaussee par le partenaire sur un pli que notre camp tenait = il a l'As de cette couleur */
+  function callSuits(o, mate, unseen) {
+    /* petite carte defaussee par le partenaire sur un pli que notre camp tenait = il a l'As de cette couleur ; rend toutes les couleurs appelees.
+       Le joueur (siege 0) appelle aussi avec un valet ; les ordis seulement avec 7, 8 ou 9. */
+    const out = [];
     for (let i = 0; i + 3 < o.hist.length; i += 4) {
       let wc = -1, wp = -1, ls = -1;
       for (let j = 0; j < 4; j++) {
         const x = o.hist[i + j], c = id(x.c), s = c >> 3;
-        if (x.p === mate && j && s !== ls && s !== TS && (c & 7) < 3 && ((wp ^ mate) & 1) === 0 && unseen >>> (c | 7) & 1) return s;
+        if (x.p === mate && j && s !== ls && s !== TS && ((c & 7) < 3 || mate === 0 && (c & 7) === 4) && ((wp ^ mate) & 1) === 0 && unseen >>> (c | 7) & 1 && !out.includes(s)) out.push(s);
         if (!j) ls = s; if (!j || beats(c, wc)) { wc = c; wp = x.p; }
       }
     }
-    return -1;
+    return out;
   }
   function convMask(o, L) {
     if (!(L & L - 1)) return L;
@@ -363,19 +365,24 @@
     const un = ~(mine | gone), outT = un & TM, oppT = !!outT && !(vd(op[0], TS) && vd(op[1], TS)), n = o.hist.length >> 2, tw = o.tw || [1, 1];
     const cut = (p, s) => !!outT && vd(p, s) && !vd(p, TS), sure1 = (m) => { let r = 0; for (let x = m; x; x &= x - 1) { const c = low1(x); if (!(HI[c] & un)) r |= 1 << c; } return r; };
     if (!k) {
-      if (TS < 0) return L;
-      const our = (o.taker & 1) === (me & 1), T = L & TM, N = L & ~TM, call = callSuit(o, mate, un);
+      if (o.t === "TA") return L;
+      const our = (o.taker & 1) === (me & 1), T = L & TM, N = L & ~TM;
+      const cutS = (s) => cut(op[0], s) || cut(op[1], s), sure = () => { let r = sure1(N); for (let s = 0; s < 4; s++) if (cutS(s)) r &= ~sm(s); return r; };
+      let called = 0; for (const s of callSuits(o, mate, un)) if (!cutS(s)) called |= N & sm(s); /* couleurs appelees ou il nous reste une carte */
+      if (TS < 0) return called ? called | sure() : L;
       if (our) {
-        let led = false; for (let i = 0; i < o.hist.length; i += 4) if (((o.hist[i].p ^ me) & 1) === 0 && o.hist[i].c.s === SU[TS]) led = true;
+        let led = false, mateLed = false, mateT = 0; for (let i = 0; i < o.hist.length; i++) { const x = o.hist[i]; if (x.c.s !== SU[TS]) continue; if (x.p === mate) mateT++; if (i % 4 === 0 && ((x.p ^ me) & 1) === 0) { led = true; if (x.p === mate) mateLed = true; } }
+        /* 28/12 (Antoine) : plus d'atout chez les adversaires (vu, ou tres probable : le partenaire a pris, a deja fait tomber un tour et doit avoir au moins 4 atouts) => on ne tire plus atout */
+        const alone = !oppT || o.taker === mate && mateLed && pop(outT) <= 4 - mateT;
         if (!led && T && oppT) { /* on a pris : toujours commencer par l'atout ; le valet s'il est la, jamais le 9 tant que le valet est dehors */
           const M = sure1(T); if (M) return M;
           const nine = 1 << TS * 8 + 2; return T & ~nine || T;
         }
-        if (!oppT && N && call >= 0 && N & sm(call)) return sure1(N) | N & sm(call);
-        return L;
+        if (called) return called | sure() | (alone ? 0 : sure1(T)); /* appel du partenaire : on lui joue sa couleur (ou d'abord une carte maitresse) */
+        return alone && N ? N : L;
       }
       if (!N) return L; /* les adversaires ont pris : jamais atout */
-      if (call >= 0 && N & sm(call) && !cut(op[0], call) && !cut(op[1], call)) return N & sm(call) | sure1(N);
+      if (called) return called | sure();
       let G = 0;
       for (let s = 0; s < 4; s++) { const x = N & sm(s); if (!x) continue; if (cut(mate, s)) G |= x; if (cut(op[0], s) || cut(op[1], s)) continue; G |= sure1(x); if (T && pop(x) === 1 && !(HI[low1(x)] & 0) && (low1(x) & 7) !== 3) G |= x; }
       return G || N;
@@ -400,6 +407,14 @@
       if (S) return S;
     }
     return L;
+  }
+  /* 28/12 (Antoine) : avec As et dix de la meme couleur, l'As se joue toujours avant le dix (sauf si l'adversaire tient deja le pli : on lui donne le moins possible) */
+  function aceFirst(o, c, legalCards) {
+    if (!c || c.r !== "10") return c;
+    const a = legalCards.find((x) => x.s === c.s && x.r === "A"); if (!a) return c;
+    if (!o.trick.length) return a;
+    setup(0, o.t, 4); let wc = 0, wp = 0; o.trick.forEach((x, i) => { const y = id(x.c); if (!i || beats(y, wc)) { wc = y; wp = x.p; } });
+    return wp === (o.me ^ 2) || beats(id(c), wc) ? a : c;
   }
   function conv(o, legalCards) { setup(0, o.t, 4); const m = convMask(o, mask(legalCards)); const r = legalCards.filter((c) => m >>> id(c) & 1); return r.length ? r : legalCards; }
   /* ---------- REPONSES AU PARTENAIRE A LA CONTREE (27/12/2026, Antoine) ----------
@@ -448,8 +463,8 @@
     const deal = dealer(pool, sizes, okM, me), tk = o.taker, T = TS;
     /* le preneur (ou l'encherisseur) a forcement un jeu : on prefere les mondes ou c'est vrai */
     const need = o.game === "manille" || tk === me || T < 0 ? 0 : o.game === "belote" ? (tk === 0 ? CAT.hab.belote : 50) : Math.min(100, (o.contract ? o.contract.v : 80) - (tk === 0 ? CAT.hab.contree : 18));
-    const said = o.game === "contree" && o.said && o.said.length ? o.said : null, call = o.game === "manille" ? -1 : callSuit(o, me ^ 2, pool0), callB = call >= 0 ? 1 << call * 8 + 7 : 0;
-    const world = () => { let b = null, bv = -1e9; for (let i = 0; i < 8; i++) { const W = deal(); if (!W) return b; W[me] = mine; for (let q = 0; q < 4; q++) W[q] |= fix[q]; if (!need && !callB && !said) return W; let v = 0; if (said) v = saidFit(said, W.map((x, q) => x | by[q]), me); else if (need) v = Math.min(0, evalT(W[tk] | by[tk], T) - need); if (callB && !(W[me ^ 2] & callB)) v -= 30; if (v >= 0) return W; if (v > bv) { bv = v; b = W; } } return b; };
+    const said = o.game === "contree" && o.said && o.said.length ? o.said : null, callB = o.game === "manille" || o.t === "TA" ? 0 : callSuits(o, me ^ 2, pool0).reduce((m, s) => m | 1 << s * 8 + 7, 0);
+    const world = () => { let b = null, bv = -1e9; for (let i = 0; i < 8; i++) { const W = deal(); if (!W) return b; W[me] = mine; for (let q = 0; q < 4; q++) W[q] |= fix[q]; if (!need && !callB && !said) return W; let v = 0; if (said) v = saidFit(said, W.map((x, q) => x | by[q]), me); else if (need) v = Math.min(0, evalT(W[tk] | by[tk], T) - need); if (callB) v -= 30 * pop(callB & ~W[me ^ 2]); if (v >= 0) return W; if (v > bv) { bv = v; b = W; } } return b; };
     const kq = T < 0 || o.game === "manille" ? 0 : 1 << T * 8 + 5 | 1 << T * 8 + 6;
     const res = await bandit(L.length, world, (i, W) => {
       setupIf(o); for (let q = 0; q < 4; q++) H[q] = W[q]; OUT = W[0] | W[1] | W[2] | W[3];
@@ -458,7 +473,8 @@
       return (me & 1 ? -1 : 1) * utilTeam(o, p0, o.tw[0] || p0 > 0 ? 1 : 0, o.tw[1] || p0 < tot ? 1 : 0, bel);
     }, opt);
     if (!res) return null;
-    return o.hand.find((c) => id(c) === L[res.best]);
+    const c = o.hand.find((x) => id(x) === L[res.best]);
+    return o.game === "manille" || o.free ? c : aceFirst(o, c, o.hand.filter((x) => L0 >>> id(x) & 1));
   }
   /* deux reflexions ne se melangent jamais, mais on revalide les tables par prudence apres chaque pause */
   let cur = null; const setupIf = (o) => { if (cur !== o) { setup(o.game === "manille" ? 1 : o.game === "whist" ? 2 : o.game === "barbu" ? 3 : 0, o.t, o.N || 4); cur = o; } };
@@ -906,5 +922,5 @@
   }
   function perft(S, d) { chLoad(S); const go = (k) => { if (!k) return 1; let n = 0; for (const m of genM(false)) { const u = mk(m); if (!att(side > 0 ? kb : kw, side)) n += go(k - 1); umk(u); } return n; }; return go(d); }
 
-  root.CATAI = { conv, reply, support: (hand, s) => support(mask(hand), SU.indexOf(s)), CAT, president, presGive, team4, contreeBid, beloteTake, solo, whistBid, whistAuc, reussite, tarot, tarotBid, tarotEcart, tarot, tarotBid, tarotEcart, rami, chess, _: { perft, TB2, id, mask, BID, setDD, bandit, pop, low1, bits, breathe, rnd } };
+  root.CATAI = { conv, aceFirst, reply, support: (hand, s) => support(mask(hand), SU.indexOf(s)), CAT, president, presGive, team4, contreeBid, beloteTake, solo, whistBid, whistAuc, reussite, tarot, tarotBid, tarotEcart, tarot, tarotBid, tarotEcart, rami, chess, _: { perft, TB2, id, mask, BID, setDD, bandit, pop, low1, bits, breathe, rnd } };
 })(typeof window !== "undefined" ? window : globalThis);
