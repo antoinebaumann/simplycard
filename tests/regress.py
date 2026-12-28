@@ -303,6 +303,15 @@ async def score2812(b):
             await pg.wait_for_timeout(60)
         check(f'28/12 {nm} : Score sous les jetons, contrat entre logo et jetons, aucun chevauchement', seen > 10 and not bad and (cards > 0 or mode == 'cinqrois'), [seen, cards, bad])
         check(f'28/12 {nm} sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
+    for gc in (0, 1):
+        for w, h in ((392, 755), (360, 640)):
+            pg = await page(b, size=(w, h)); await pg.goto(URL + '?sctest=1'); await pg.wait_for_timeout(1200)
+            await pg.click(f'[data-gc="{gc}"]'); await pg.click('[data-m="president"]'); await pg.click('#m_go'); await pg.wait_for_timeout(900)
+            r = await pg.evaluate("""()=>{const G=SC_CORE.G();G.gen=(G.gen||0)+1;const s=document.querySelector('#stand').getBoundingClientRect(),out=[];
+              for(const p of [1,2,3]){document.querySelector('#trick').innerHTML='';G.curTrick=[];for(const c of ['S','H','D','C'])SC_T.putTrick(p,{s:c,r:'7'});
+                document.querySelectorAll('#trick .card').forEach(e=>{e.style.animation='none';e.style.transition='none';const r=e.getBoundingClientRect();if(r.right>innerWidth||r.left<0||(r.right>s.left+1&&r.top<s.bottom-1))out.push([p,Math.round(r.right),Math.round(r.top),Math.round(s.left),Math.round(s.bottom)])})}
+              return [document.querySelectorAll('#trick .card').length,out]}""")
+            check(f'28/12 president {w}x{h} confort {gc} : un carre pose reste visible, sans toucher le Score', r == [4, []], r); await pg.close()
     L = [(m, n, g) for m, n in [('belote', 0), ('contree', 0), ('manille', 0), ('whist', 3), ('whist', 4), ('barbu', 4), ('tarot', 3), ('tarot', 4), ('tarot', 5), ('president', 0), ('cinqrois', 0)] for g in (0, 1)]
     for k in range(0, len(L), 4): await asyncio.gather(*[one(*x) for x in L[k:k + 4]])
 

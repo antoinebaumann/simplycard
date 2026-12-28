@@ -400,7 +400,7 @@ body.comfort .recl{font-size:16px}
   <div id="modal"></div>
 </div>
 <script>/* 27/12 (Antoine) : un fond d'ecran offert a CHAQUE niveau a partir du niveau 2 ; Noel offert a tous */window.EC_DECORS=[["foret","Forêt enchantée",1],["noel","Noël (offert)",1],["couchant","Coucher de soleil",2],["plage","Plage de jour",3],["prairie","Prairie printanière",4],["montagne","Montagnes et lac",5],["landes","Pins des Landes",6],["automne","Automne",7],["aurore","Aurore boréale",8],["lavande","Champs de lavande",9],["western","Western",10],["lune","Clair de lune",11],["ville","Ville de nuit",12],["ocean","Fonds marins",13],["espace","Espace étoilé",14],["galaxie","La galaxie",15],["brume","Montagnes roses",16],["desert","Dunes du désert",17],["phare","Le phare",18],["savane","Savane",19],["hiver","Forêt sous la neige",20],["lucioles","Nuit des lucioles",21],["arcenciel","Arc-en-ciel",22],["volcan","Volcan",23],["planete","Planète aux anneaux",24],["velours","Velours royal",25]];</script>
-<script>(function(){var V="2026.12.28a",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>(function(){var V="2026.12.28b",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -2193,11 +2193,11 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const card = el.firstChild;
     const [x, y] = (POSN[G2.n] || POSN[4])[p] || [0, 0];
     const rot2 = pres ? 0 : (Math.random() * 6 - 3).toFixed(1);
-    const fx = pres ? 0.55 : 1.1, fy = pres ? 0.42 : 0.76;
+    const fx = pres ? 0.55 : 1.1, fy = pres ? 0.28 : 0.76;
     card.style.setProperty("--sx", x * 260 + "px");
     card.style.setProperty("--sy", y * 320 + "px");
     card.style.zIndex = pres ? (G2.curTrick.length - same) * 10 + (x > 0 ? 9 - same : same) : G2.curTrick.length;
-    card.style.transform = `translate(${x * fx * 100}%,${y * fy * 100}%) translateX(${same * ((POSN[G2.n] || POSN[4])[p] || [0])[0] > 0 ? -same * 24 : same * 24}px) rotate(${rot2}deg)`;
+    card.style.transform = `translate(${x * fx * 100}%,${y * fy * 100}%) translateX(${same * ((POSN[G2.n] || POSN[4])[p] || [0])[0] > 0 ? -same * (pres ? 14 : 24) : same * (pres ? 14 : 24)}px) rotate(${rot2}deg)`;
     card.style.animation = "cardIn .32s cubic-bezier(.2,.8,.2,1)";
     $("#trick").appendChild(card);
     sfx2("card");
@@ -5537,9 +5537,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}</script>
-<script src="cat.js?v=2026.12.28a"></script>
-<script src="extra.js?v=2026.12.28a"></script>
-<script src="social.js?v=2026.12.28a"></script>
-<script src="payments.js?v=2026.12.28a"></script>
+<script src="cat.js?v=2026.12.28b"></script>
+<script src="extra.js?v=2026.12.28b"></script>
+<script src="social.js?v=2026.12.28b"></script>
+<script src="payments.js?v=2026.12.28b"></script>
 </body>
 </html>
