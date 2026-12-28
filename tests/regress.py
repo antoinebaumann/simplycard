@@ -10,8 +10,8 @@ def check(name, ok, info=''):
 
 PRES = {'3':0,'4':1,'5':2,'6':3,'7':4,'8':5,'9':6,'10':7,'J':8,'Q':9,'K':10,'A':11,'2':12}
 
-async def page(b, name=True):
-    pg = await b.new_page(viewport={'width': 390, 'height': 844})
+async def page(b, name=True, size=(390, 844)):
+    pg = await b.new_page(viewport={'width': size[0], 'height': size[1]})
     pg._errs = []
     pg.on('pageerror', lambda e: pg._errs.append(str(e)))
     await pg.route('https://stocrptwvdqndbtknfae.supabase.co/**', lambda r: r.fulfill(status=503, body='{}'))
@@ -276,6 +276,36 @@ async def lot2712(b):
     check('27/12 : alliance, inviter un ami puis un joueur cherche', seen == ['Marion', 'Domko', 'Marion'], seen)
     check('recherche de joueurs sans erreur', not pg._errs, pg._errs[:3]); await pg.close()
 
+async def score2812(b):
+    """28/12 (Antoine) : manche/contrat entre le logo et les jetons, tableau Score sous les jetons ; rien ne se chevauche, dans tous les jeux"""
+    async def one(mode, n, gc):
+        pg = await page(b, size=(392, 755)); nm = f'{mode}{n or ""}{" grand confort" if gc else ""}'
+        if gc: await pg.click('[data-gc="1"]')
+        await pg.click(f'[data-m="{mode}"]')
+        if n: await pg.click(f'#npRow [data-np="{n}"]')
+        await pg.click('#m_go'); await pg.wait_for_timeout(700)
+        await pg.evaluate("""(sp)=>{const G=SC_CORE.G();G.speed=sp;G.autoPlay=true;setInterval(()=>{const m=document.querySelector('#modal.on #m_next');if(m)m.click();const b=[...document.querySelectorAll('#panel.on .btn')].filter(x=>!x.disabled);if(b.length)(b.find(x=>/Garde sans|Valider/.test(x.textContent))||(G.mode==='tarot'?b[0]:b.find(x=>/Passer/.test(x.textContent)))||b[0]).click();if(G._autoWake){const w=G._autoWake;G._autoWake=null;w()}},120)}""", .5 if n == 3 else .25)
+        bad = {}; seen = 0; cards = 0
+        for it in range(600):
+            if it > 130 and (cards or mode == 'cinqrois'): break
+            r = await pg.evaluate("""()=>{if(document.querySelector('#modal.on'))return null;const R=e=>e.getBoundingClientRect(),st=document.querySelector('#stand'),s=R(st),out=[],G=SC_CORE.G();
+              const vis=e=>{const r=R(e);return r.width&&getComputedStyle(e).visibility!=='hidden'},ov=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2;
+              if(!s.width)return null;const tk=R(document.querySelector('#tok')),lo=R(document.querySelector('header .logo')),mb=R(document.querySelector('#menuBtn'));
+              if(!st.innerText.trim().startsWith('Score')||st.innerText.includes('partie'))out.push('titre');if(s.top<mb.bottom-1||s.top>mb.bottom+30)out.push('score loin du menu');
+              for(const e of document.querySelectorAll('#contract .chip')){const r=R(e);if(r.left<lo.right||r.right>tk.left+1)out.push('contrat pas entre logo et jetons')}
+              for(const q of ['#table .seat .av','#table .seat .nm','#table .seat .backs i','#hand .card','#ctRow>*'])for(const e of document.querySelectorAll(q))if(vis(e)&&ov(s,R(e)))out.push('score sur '+q);
+              const cs=(G.curTrick||[]).length?[...document.querySelectorAll('#trick .card')].filter(e=>!e.getAnimations().length&&+getComputedStyle(e).opacity===1):[];
+              for(const e of cs){const r=R(e);if(ov(s,r))out.push('score sur une carte jouee');if(r.right>innerWidth+1||r.left<-1)out.push('carte hors ecran')}
+              return {out,c:cs.length}}""")
+            if r:
+                seen += 1; cards = max(cards, r['c'])
+                for x in r['out']: bad[x] = bad.get(x, 0) + 1
+            await pg.wait_for_timeout(60)
+        check(f'28/12 {nm} : Score sous les jetons, contrat entre logo et jetons, aucun chevauchement', seen > 10 and not bad and (cards > 0 or mode == 'cinqrois'), [seen, cards, bad])
+        check(f'28/12 {nm} sans erreur', not pg._errs, pg._errs[:2]); await pg.close()
+    L = [(m, n, g) for m, n in [('belote', 0), ('contree', 0), ('manille', 0), ('whist', 3), ('whist', 4), ('barbu', 4), ('tarot', 3), ('tarot', 4), ('tarot', 5), ('president', 0), ('cinqrois', 0)] for g in (0, 1)]
+    for k in range(0, len(L), 4): await asyncio.gather(*[one(*x) for x in L[k:k + 4]])
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(**({'executable_path': os.environ['PW_CHROME']} if os.environ.get('PW_CHROME') else {}))
@@ -461,7 +491,7 @@ async def main():
           const row6=[...document.querySelectorAll("#modal .hrow6 .btn")].length, txt=document.querySelector("#modal").innerText;
           return {tag:t?t.textContent:"", tiles, cols:getComputedStyle(g).gridTemplateColumns.split(" ").length, row6, fun:/Mode fun/.test(txt), als:/alsacien/i.test(txt), lv3:!!document.querySelector('[data-lv="3"]'),
             col:getComputedStyle(document.querySelector('[data-m="contree"]'),"::before").backgroundImage}})()""")
-        check('accroche : tous les jeux comme au cafe, plus de Camille', all(w in r['tag'] for w in ['Belote','contr','manille','whist','barbu','tarot','sident','rami','huit','solitaire','easy']) and 'Camille' not in r['tag'], r['tag'])
+        check('accroche du 28/12 : illimite contre l\'IA, ligues, easy fun et collaborative', all(w in r['tag'] for w in ['illimit','IA','multijoueur','classements mondiaux','easy, fun et collaborative']) and 'Camille' not in r['tag'], r['tag'])
         check('blackjack retire, echecs caches avant le niveau 5 : 2 lignes de 5', r['tiles'] == ['belote','contree','manille','whist','barbu','tarot','president','cinqrois','huit','solitaire'] and r['cols'] == 5, r)
         check('15/12 : plus de bouton Mode fun (le Chat fait les blagues), pas d\'alsacien avant le niveau 5', not r['fun'] and not r['als'] and not r['lv3'], r)
         check('logos de jeux en couleur (contree rouge)', '255, 77, 94' in r['col'], r['col'])
@@ -972,6 +1002,7 @@ async def main():
         check('paiements : achat 10 parties, rattrapage, pas de double credit', pt.returncode == 0 and 'restore2 parties (pas de double) 20' in pt.stdout, (pt.stdout + pt.stderr)[-300:])
         check('paiements : packs 5 et 20 parties credites, pack inconnu refuse', 'pack5 ok parties 25' in pt.stdout and 'pack20 ok parties 45' in pt.stdout and 'restore20 parties 65' in pt.stdout and 'pack inconnu erreur parties 65' in pt.stdout, pt.stdout[-300:])
         await lot2712(b)
+        await score2812(b)
         # 18. tables en ligne (serveur local) : retour d'un joueur, partie fantome, meme code
         await net_tests(b)
         await b.close()

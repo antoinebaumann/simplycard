@@ -28,15 +28,20 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
 .sc small{display:block;font-size:11px;opacity:.7}.sc strong{font-size:17px}
 .sc{background:#fff;box-shadow:0 3px 10px rgba(18,48,77,.12)}.sc.us{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold),0 3px 10px rgba(18,48,77,.12)}.sc.them{box-shadow:inset 0 -3px 0 var(--coral),0 3px 10px rgba(18,48,77,.12)}
 .ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font-size:18px}
-#contract .tat{flex:1 1 100%;flex-wrap:wrap;font-size:12px;border-radius:12px;line-height:1.35}#contract .tat span{letter-spacing:.02em;opacity:.9}
-#contract{margin:0 14px;min-height:30px;flex-wrap:wrap;display:flex;align-items:center;gap:8px;font-size:13px;opacity:.92}
+#ctRow .tat{flex:1 1 100%;flex-wrap:wrap;font-size:12px;border-radius:12px;line-height:1.35}#ctRow .tat span{letter-spacing:.02em;opacity:.9}
+/* 28/12 (Antoine) : manche / contrat entre le logo du Chat et les jetons ; tableau « Score » colle sous les jetons et le menu ; il ne couvre plus ni joueur ni carte (place2) */
+#contract{flex:1 1 0;min-height:40px;flex-wrap:wrap;display:flex;align-items:center;align-content:center;gap:3px 4px;font-size:12px;line-height:1.25;opacity:.96}
+#contract .chip{padding:2px 8px;border-radius:12px;gap:4px}#contract .suit{font-size:14px;line-height:1}
+#app>header{grid-row:1}#table{grid-row:3}#hand{grid-row:4}
+#ctRow{grid-row:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 132px 0 14px;font-size:13px}#ctRow:empty{display:none}
+header .score{display:none}
 .chip{background:rgba(255,255,255,.6);border-radius:99px;padding:4px 10px;display:inline-flex;gap:6px;align-items:center}
 .chip .suit{font-size:16px}
 #table{position:relative}
 .seat{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;transition:opacity .2s}
 /* 15/12 (Antoine) : bouton donneur (dealer) qui tourne a chaque donne */
 .dchip{position:absolute;top:-6px;right:-14px;z-index:6;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:900 14px/1 Sora,system-ui,sans-serif;color:#1a1a1a;background:radial-gradient(circle at 35% 30%,#fff,#e9e4d6 60%,#bdb49c);border:2px solid #1a1a1a;box-shadow:0 0 0 2px #f3d27a,0 3px 8px rgba(0,0,0,.6);pointer-events:none;transition:opacity .25s}
-#s0b .dchip{top:-12px;right:auto;left:-6px}#mePl .dchip{position:static;width:22px;height:22px;font-size:12px;flex:none}
+#s1 .dchip{right:0}#s0b .dchip{top:-12px;right:auto;left:-6px}#mePl .dchip{position:static;width:22px;height:22px;font-size:12px;flex:none}
 .seat .av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;background:var(--coral);border:3px solid #fff;box-shadow:0 4px 12px rgba(18,48,77,.25)}
 #s3 .av{background:var(--violet)}.seat.us .av{background:linear-gradient(135deg,#ffd75e,#ffab3c);color:#5a3500}
 .seat.turn .av{box-shadow:0 0 0 5px rgba(255,255,255,.85),0 4px 14px rgba(18,48,77,.35)}
@@ -44,8 +49,8 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
 .backs{display:flex;height:22px}.backs i{width:14px;height:22px;border-radius:3px;margin-left:-8px;background:repeating-linear-gradient(45deg,#2f5fa8 0 3px,#4c7fd0 3px 6px);border:1px solid #fff;display:block}
 .backs i:first-child{margin-left:0}
 #s2{top:4%;left:50%;transform:translateX(-50%)}
-#s1{right:8px;top:44%;transform:translateY(-50%)}
-#s3{left:8px;top:44%;transform:translateY(-50%)}
+#s1{right:8px;top:max(44%,var(--s1,0px));transform:translateY(-50%)}
+#s3{left:8px;top:max(44%,var(--s1,0px));transform:translateY(-50%)}
 #s4{top:4%;left:40%;transform:translateX(-50%)}#s4 .bubble{top:70px}#s4 .av{background:#2fae8f}
 #table.n5 #s2{left:60%}#table.n5 #s4{left:40%}#table.n5 #s2 .backs,#table.n5 #s4 .backs{transform:scale(.62)}#table.n5 #s2 .nm,#table.n5 #s4 .nm{font-size:11px;padding:1px 6px}#table.n3 #s2,#table.n3 #s4,#table.n4 #s4{display:none}
 @keyframes cardIn{from{opacity:0;transform:translate(var(--sx,0),var(--sy,0))}}
@@ -60,7 +65,7 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
 .card .ix span{display:block;font-size:calc(var(--cw)*.24)}
 .card .big{position:absolute;right:8%;bottom:4%;font-size:calc(var(--cw)*.52);line-height:1}
 .card.trump::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--gold)}
-#trick .card{--cw:clamp(58px,17vw,84px);margin:calc(var(--cw)*-.71) 0 0 calc(var(--cw)*-.5);transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .3s}
+#trick .card{--cw:min(clamp(58px,17vw,84px),var(--cwm,999px));margin:calc(var(--cw)*-.71) 0 0 calc(var(--cw)*-.5);transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .3s}
 #hand{position:relative;height:calc(var(--hw)*1.42 + 26px);margin:0 6px 8px}
 .seat.catseat .av{box-shadow:0 0 0 3px #f3d27a,0 0 18px rgba(243,210,122,.85)!important;overflow:hidden;padding:0}
 #hand .card{--cw:var(--hw);transition:transform .18s,filter .2s,left .25s;transform-origin:50% 100%;transform:translateY(var(--dy,0px)) rotate(var(--rot,0deg))}
@@ -69,12 +74,12 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
 #hand.big{overflow:visible}
 /* 14/12 mode Grand confort : grandes cartes, gros textes, gros boutons */
 body.comfort #app{--hw:clamp(72px,22vw,106px)}
-body.comfort #trick .card{--cw:clamp(80px,24vw,112px)}
+body.comfort #trick .card{--cw:min(clamp(80px,24vw,112px),var(--cwm,999px))}
 body.comfort #xg .xhand .xc{--w:72px!important}body.comfort #xg .xc{font-size:118%}
 body.comfort{font-size:17px}
 body.comfort .btn{font-size:16px}
 body.comfort #panel .btn{min-height:52px;font-size:17px}
-body.comfort #panel,body.comfort #live,body.comfort #contract{font-size:16px}
+body.comfort #panel,body.comfort #live{font-size:16px}body.comfort #contract{font-size:13px}
 body.comfort .seat .nm{font-size:14px}
 body.comfort .box.home .gtiles .btn span{font-size:14px}
 body.comfort .box.home .hset .seg .btn,body.comfort .box.home .hset .tg .btn{min-height:40px;font-size:15px}
@@ -116,7 +121,7 @@ body.comfort #modal .box p,body.comfort #modal .box li{font-size:16px}
 .lvl{display:flex;justify-content:space-between;font-size:13px;margin:-4px 0 6px;opacity:.9}
 .bar{height:8px;border-radius:9px;background:#e3eef7;overflow:hidden;margin-bottom:12px}.bar b{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--coral))}
 .perks{list-style:none;padding:0;margin:0 0 12px;font-size:13px;opacity:.85}.perks li{padding:2px 0} .perks li::before{content:"✓ ";color:var(--coral);font-weight:800}
-#lastBtn{margin-left:auto;font-size:12px;min-height:30px;padding:0 10px;flex:0 0 auto}
+#lastBtn{font-size:12px;min-height:30px;padding:0 10px;flex:0 0 auto}
 .mini{display:flex;gap:6px;justify-content:center;margin:10px 0 14px}.mini .card{position:relative;--cw:58px}
 .chatBtn{position:absolute;left:10px;bottom:calc(var(--handM,calc(var(--hw)*1.42 + 26px)) + 12px);z-index:6;width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:var(--violet);color:#fff;font-size:22px;box-shadow:0 6px 16px rgba(18,48,77,.3);cursor:pointer}
 #chat{position:absolute;left:6px;right:6px;bottom:calc(var(--handH,calc(var(--hw)*1.42 + 26px)) + 4px);z-index:25;background:#fff;border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:0 12px 30px rgba(18,48,77,.25);display:none;max-height:70%;overflow:auto}
@@ -148,8 +153,8 @@ body.barbuMode .logo{display:none}body.barbuMode .tok{margin-left:0}
 #tbar.on{display:block}#tbar b{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5f7e,var(--gold));border-radius:9px}
 #tnum{position:absolute;right:14px;bottom:calc(var(--handH,calc(var(--hw)*1.42 + 26px)) + 8px);z-index:5;background:#fff;border-radius:99px;padding:2px 9px;font-weight:800;font-size:13px;display:none;box-shadow:0 3px 10px rgba(18,48,77,.15)}
 #tnum.on{display:block}#tnum.hurry{color:var(--red)}
-#stand{position:absolute;right:8px;top:4px;z-index:4;background:#fff;border-radius:14px;padding:6px 10px;box-shadow:0 4px 14px rgba(18,48,77,.15);font-size:11px;width:min(31vw,128px);display:none}
-#stand.on{display:block}#stand .t{font-weight:600;opacity:.65;margin-bottom:4px}#stand .l{display:flex;justify-content:space-between;gap:8px;align-items:baseline}#stand .l b{font-size:14px}#stand .us b{color:#d98a00}
+#stand{position:absolute;right:14px;top:var(--hd,56px);z-index:4;background:#fff;border-radius:14px;padding:3px 9px 4px;box-shadow:0 4px 14px rgba(18,48,77,.15);font-size:11px;line-height:1.3;width:112px;display:none}
+#stand.on{display:block}#stand .t{font-weight:700;opacity:.65}#stand .l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#stand .l{display:flex;justify-content:space-between;gap:8px;align-items:baseline}#stand .l b{font-size:14px}#stand .us b{color:#d98a00}
 #board{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);display:none;flex-direction:column;gap:6px;z-index:3}
 #board.on{display:flex}.brow{display:flex;align-items:center;gap:3px;background:rgba(255,255,255,.55);border-radius:12px;padding:4px 8px;min-height:40px}
 .brow .su{width:22px;font-size:20px;text-align:center}.mc{width:24px;height:34px;border-radius:5px;background:var(--card);box-shadow:0 2px 5px rgba(18,48,77,.2);display:grid;place-items:center;font-weight:800;font-size:13px}.mc.r{color:var(--red)}.mc.e{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(18,48,77,.15)}
@@ -210,7 +215,7 @@ body.day #table::before{background:radial-gradient(closest-side,rgba(10,40,70,.2
 #live,#live.on{display:none!important}
 .seat .stag{background:rgba(9,16,34,.8);color:#ffe08a;border:1px solid rgba(232,198,106,.5);border-radius:99px;padding:0 8px;font:800 12px/18px Sora,system-ui,sans-serif;white-space:nowrap}
 .seat .stag.ok{color:#5fe39a}.seat .stag.ko{color:#ff8a8a}
-#contract .chip.meTag b{color:#ffe08a}
+#ctRow .chip.meTag b{color:#ffe08a}
 #dealPts{position:absolute;left:10px;top:6px;z-index:2;pointer-events:none;display:flex;flex-direction:column;background:rgba(9,16,34,.8);color:#f3ead6;border:1px solid rgba(232,198,106,.5);border-radius:12px;padding:4px 10px 5px;font:600 13px/19px Sora,system-ui,sans-serif;width:92px;box-sizing:border-box}
 #dealPts small{font-size:10px;line-height:14px;opacity:.8;white-space:nowrap}#dealPts span{display:flex;justify-content:space-between}#dealPts b{font-weight:800;font-size:15px}#dealPts .us b{color:#ffe08a}#dealPts .them b{color:#ff9d7e}
 body.comfort #dealPts{width:106px;font-size:15px}body.comfort #dealPts b{font-size:17px}
@@ -238,7 +243,7 @@ body.comfort #dealPts{width:106px;font-size:15px}body.comfort #dealPts b{font-si
 /* ===== 14/12 : accueil façon maquette (bulle du chat, tuiles de jeux colorées, JOUER doré) ===== */
 .box.home{background:linear-gradient(rgba(6,9,14,.10),rgba(6,9,14,.28))!important;border-color:transparent!important;box-shadow:none!important;padding:16px 14px 14px;max-width:420px}
 #modal:has(.box.home){background:linear-gradient(rgba(0,10,12,.30),rgba(0,10,12,.42))}
-#app:has(#modal.on .box.home)>header,#app:has(#modal.on .box.home)>#contract,#app:has(#modal.on .box.home)>#table,#app:has(#modal.on .box.home)>#hand,#app:has(#modal.on .box.home)>#chatBtn,#app:has(#modal.on .box.home)>#panel,#app:has(#modal.on .box.home)>#tbar,#app:has(#modal.on .box.home)>#tnum,#app:has(#modal.on .box.home)>#live,#app:has(#modal.on .box.home)>#stand{visibility:hidden}
+#app:has(#modal.on .box.home)>header,#app:has(#modal.on .box.home)>#ctRow,#app:has(#modal.on .box.home)>#table,#app:has(#modal.on .box.home)>#hand,#app:has(#modal.on .box.home)>#chatBtn,#app:has(#modal.on .box.home)>#panel,#app:has(#modal.on .box.home)>#tbar,#app:has(#modal.on .box.home)>#tnum,#app:has(#modal.on .box.home)>#live,#app:has(#modal.on .box.home)>#stand{visibility:hidden}
 .box.home .hglass,.box.home .ec-soc,.box.home .hrow6 .btn{background:linear-gradient(rgba(34,62,66,.62),rgba(12,28,32,.72))!important;border:1px solid rgba(170,225,215,.28)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 16px rgba(0,0,0,.35)!important}
 .finfo{display:inline-grid;place-items:center;width:20px;height:20px;padding:0;margin-left:4px;border-radius:50%;border:1px solid rgba(243,210,122,.7);background:rgba(243,210,122,.15);color:#f3d27a;font:700 12px/1 inherit;vertical-align:middle;cursor:pointer}
 .ftip{font-size:12.5px;margin:-2px 0 8px;padding:6px 10px;border-radius:10px;background:rgba(243,210,122,.12);color:#f6ecd4}
@@ -369,10 +374,12 @@ body.comfort .recl{font-size:16px}
 <div id="app">
   <header>
     <div class="logo" style="padding:3px;line-height:0"><img src="icon-192.png" alt="EasyCards" style="height:34px;width:34px;border-radius:9px;display:block"></div>
+    <div id="contract"></div>
     <div class="tok" id="tok" title="Jetons"><i></i><span id="tokN">0</span></div><div class="score"><div class="sc us"><small>Nous</small><strong id="sc0">0</strong></div><div class="sc them"><small>Eux</small><strong id="sc1">0</strong></div></div>
     <button class="ib" id="menuBtn" aria-label="Menu">☰</button>
   </header>
-  <div id="contract"></div>
+  <div id="ctRow"></div>
+  <div id="stand"></div>
   <div id="table" class="n4">
     <div class="seat us" id="s2"><div class="av">C</div><div class="nm">Camille</div><div class="backs"></div><div class="bubble"></div></div>
     <div class="seat" id="s1"><div class="av">S</div><div class="nm">Sarah</div><div class="backs"></div><div class="bubble"></div></div>
@@ -381,7 +388,6 @@ body.comfort .recl{font-size:16px}
     <div class="seat us" id="s0b" style="flex-direction:row"><div class="bubble" style="bottom:100%;margin-bottom:6px;left:50%;transform:translateX(-50%)"></div></div>
     <div id="trick"></div>
     <div id="live" aria-live="polite"></div>
-    <div id="stand"></div>
     <div id="board"></div>
     <div id="pile5"></div>
     <div id="show"></div>
@@ -394,7 +400,7 @@ body.comfort .recl{font-size:16px}
   <div id="modal"></div>
 </div>
 <script>/* 27/12 (Antoine) : un fond d'ecran offert a CHAQUE niveau a partir du niveau 2 ; Noel offert a tous */window.EC_DECORS=[["foret","Forêt enchantée",1],["noel","Noël (offert)",1],["couchant","Coucher de soleil",2],["plage","Plage de jour",3],["prairie","Prairie printanière",4],["montagne","Montagnes et lac",5],["landes","Pins des Landes",6],["automne","Automne",7],["aurore","Aurore boréale",8],["lavande","Champs de lavande",9],["western","Western",10],["lune","Clair de lune",11],["ville","Ville de nuit",12],["ocean","Fonds marins",13],["espace","Espace étoilé",14],["galaxie","La galaxie",15],["brume","Montagnes roses",16],["desert","Dunes du désert",17],["phare","Le phare",18],["savane","Savane",19],["hiver","Forêt sous la neige",20],["lucioles","Nuit des lucioles",21],["arcenciel","Arc-en-ciel",22],["volcan","Volcan",23],["planete","Planète aux anneaux",24],["velours","Velours royal",25]];</script>
-<script>(function(){var V="2026.12.27d",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
+<script>(function(){var V="2026.12.28a",n=0,seen={};window.EC_VER=V;function send(msg,stack){try{if(location.protocol!=="https:"||n>=5)return;msg=String(msg||"").slice(0,500);if(!msg||/Script error|ResizeObserver|NetworkError|Failed to fetch|Load failed/i.test(msg))return;if(seen[msg])return;seen[msg]=1;n++;var m="";try{m=window.SC_CORE?window.SC_CORE.G().mode:""}catch(e){}fetch("https://stocrptwvdqndbtknfae.supabase.co/rest/v1/client_errors",{method:"POST",keepalive:true,headers:{apikey:"sb_publishable_jQVO_BmHe-Nqx4opAOyHMg_106wFwI2","Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({ver:V,mode:String(m||"").slice(0,20),msg:msg,stack:String(stack||"").slice(0,2000),ua:navigator.userAgent.slice(0,200)})}).catch(function(){})}catch(e){}}addEventListener("error",function(e){send(e.message,e.error&&e.error.stack)});addEventListener("unhandledrejection",function(e){var r=e.reason||{};send(r.message||r,r.stack)})})();</script>
 <script>(function() {
   const DEF = [{ u: "wss://public.cloud.shiftr.io:443", user: "public", pass: "public" }, { u: "wss://broker.emqx.io:8084/mqtt" }, { u: "wss://test.mosquitto.org:8081/mqtt" }];
   function brokers() {
@@ -1890,10 +1896,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       if (!tg) { tg = document.createElement("div"); tg.className = "stag"; const nm = se.querySelector(".nm"); (nm || se).after(tg); }
       tg.textContent = t; tg.className = "stag " + cls(q);
     }
-    const ct = $("#contract"); if (!ct) return;
+    const ct = $("#ctRow"); if (!ct) return;
     let mt = ct.querySelector(".meTag");
     if (!(wh || bb)) { if (mt) mt.remove(); return; }
-    if (!mt) { mt = document.createElement("span"); mt.className = "chip meTag"; ct.appendChild(mt); }
+    if (!mt) { mt = document.createElement("span"); mt.className = "chip meTag"; ct.prepend(mt); }
     mt.innerHTML = `Toi : <b>${txt(0)}</b>`;
   }, dealPts2 = function() {
     /* 21/12 (Antoine) : belote et contree, points de la donne en cours en haut a gauche, a cote du joueur d'en face (ne couvre ni cartes ni joueurs) */
@@ -1970,11 +1976,12 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       sc.innerHTML = "";
       const lowW = G2.mode === "cinqrois";
       const rk = SE().sort((a, b) => lowW ? G2.bscores[a] - G2.bscores[b] : G2.bscores[b] - G2.bscores[a]);
-      st.innerHTML = `<div class="t">Scores${G2.mode === "cinqrois" ? " (petit = mieux)" : " de la partie"}</div>${rk.map((k) => `<div class="l ${k === 0 ? "us" : ""}"><span>${NAMES[k]}</span><b>${G2.bscores[k]}</b></div>`).join("")}`;
-      st.classList.add("on");
+      st.innerHTML = `<div class="t">Score</div>${rk.map((k) => `<div class="l ${k === 0 ? "us" : ""}"><span>${esc2(NAMES[k])}</span><b>${G2.bscores[k]}</b></div>`).join("")}`;
+      st.classList.add("on"); place2();
       return;
     }
-    st.classList.remove("on");
+    st.innerHTML = `<div class="t">Score</div><div class="l us"><span>Nous</span><b>${G2.scores[0]}</b></div><div class="l"><span>Eux</span><b>${G2.scores[1]}</b></div>`;
+    st.classList.add("on"); place2();
     document.body.classList.remove("barbuMode");
     sc.classList.remove("four");
     sc.innerHTML = `<div class="sc us"><small>Nous</small><strong>${G2.scores[0]}</strong></div><div class="sc them"><small>Eux</small><strong>${G2.scores[1]}</strong></div>`;
@@ -1986,6 +1993,17 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const L = []; for (let k = 21; k >= 1; k--) if (!out.has(String(k))) L.push(k);
     return `<span class="chip tat"><b>${L.length ? `${L.length} atout${L.length > 1 ? "s" : ""} encore dehors` : "Plus aucun atout dehors"}</b>${L.length ? `<span>${L.join(" ")}</span>` : ""}</span>`;
   }, renderContract2 = function() {
+    const r = $("#ctRow"); r.innerHTML = ""; renderCt2();
+    r.append(...document.querySelectorAll("#contract .tat,#contract #lastBtn")); place2();
+  }, place2 = function() {
+    /* 28/12 (Antoine) : la taille des cartes jouees et la hauteur des joueurs de droite et de gauche s'adaptent, pour que rien ne se chevauche */
+    const tb = $("#table"), st = $("#stand"), h = document.querySelector("header"); if (!tb || !h || !tb.clientHeight) return;
+    $("#app").style.setProperty("--hd", h.offsetTop + h.offsetHeight + "px");
+    const H = tb.clientHeight, low = st.classList.contains("on") ? st.offsetTop + st.offsetHeight - tb.offsetTop : 0, s1 = $("#s1");
+    tb.style.setProperty("--s1", Math.max(0, low + 8 + s1.offsetHeight / 2) + "px");
+    const W2 = (tb.clientWidth / 2 - 58) / 1.6, cw = G2.n === 5 ? Math.min(H * 0.2, tb.clientWidth * 0.175) : G2.n === 3 ? W2 : Math.min(W2, (H * 0.48 - 70) / 1.79);
+    tb.style.setProperty("--cwm", Math.max(52, Math.round(cw)) + "px");
+  }, renderCt2 = function() {
     const el = $("#contract");
     if (G2.mode === "tarot" && G2.bc != null && G2.taker != null) {
       el.innerHTML = `<span class="chip"><b>${TBIDS[G2.bc]}</b></span><span class="chip">par ${esc2(NAMES[G2.taker])} \xB7 donne ${(G2.wi || 0) + 1}/5</span>${G2.x && G2.x.call ? `<span class="chip">Roi ${SYM[G2.x.call]}${G2.x.partner >= 0 ? " : " + (G2.x.partner === 0 ? "toi" : esc2(NAMES[G2.x.partner])) : ""}</span>` : ""}${G2.lastTrick ? '<button class="btn" id="lastBtn">Dernier pli</button>' : ""}${tAtouts2()}`;
@@ -2166,8 +2184,10 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const first = !(G2.curTrick && G2.curTrick.length);
     (G2.curTrick = G2.curTrick || []).push({ p, c });
     netPush2();
-    const same = G2.curTrick.filter((t) => t.p === p).length - 1;
     const pres = G2.mode === "president";
+    /* 28/12 : au president, on ne decale que les cartes posees ensemble, vers le centre (avant, les cartes du joueur de droite sortaient de l'ecran) */
+    let same = G2.curTrick.filter((t) => t.p === p).length - 1;
+    if (pres) { same = 0; for (let i = G2.curTrick.length - 2; i >= 0 && G2.curTrick[i].p === p; i--) same++; }
     const el = document.createElement("div");
     el.innerHTML = cardHTML2(c, (G2.t && c.s === G2.t ? "trump " : "") + (first && !pres ? "lead" : ""));
     const card = el.firstChild;
@@ -2176,8 +2196,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
     const fx = pres ? 0.55 : 1.1, fy = pres ? 0.42 : 0.76;
     card.style.setProperty("--sx", x * 260 + "px");
     card.style.setProperty("--sy", y * 320 + "px");
-    card.style.zIndex = G2.curTrick.length;
-    card.style.transform = `translate(${x * fx * 100}%,${y * fy * 100}%) translateX(${same * 24}px) rotate(${rot2}deg)`;
+    card.style.zIndex = pres ? (G2.curTrick.length - same) * 10 + (x > 0 ? 9 - same : same) : G2.curTrick.length;
+    card.style.transform = `translate(${x * fx * 100}%,${y * fy * 100}%) translateX(${same * ((POSN[G2.n] || POSN[4])[p] || [0])[0] > 0 ? -same * 24 : same * 24}px) rotate(${rot2}deg)`;
     card.style.animation = "cardIn .32s cubic-bezier(.2,.8,.2,1)";
     $("#trick").appendChild(card);
     sfx2("card");
@@ -3172,7 +3192,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
       bonusMsg = P.games ? '<p style="color:#e0602f;font-weight:600;margin-top:0">Cadeau du jour : 3 parties en ligne offertes ! \u{1F381}</p>' : '<p style="color:#e0602f;font-weight:600;margin-top:0">Bienvenue ! 100 jetons offerts pour commencer \u{1FA99}</p>';
     }
     const hero = [{ s: "S", r: "J" }, { s: "H", r: "9" }, { s: "D", r: "A" }, { s: "C", r: "10" }].map((c, i) => cardHTML2(c, "", `left:calc(50% - 35px + ${(i - 1.5) * 42}px);transform:rotate(${(i - 1.5) * 9}deg) translateY(${Math.abs(i - 1.5) * 8}px)`)).join("");
-    modal2(`<div class="hlogo"><img src="icon-192.png" alt="EasyCards"></div><h2 class="htitle">EasyCards</h2><p class="hglass htag">Belote, contr\xE9e, manille, whist, barbu, tarot, pr\xE9sident, rami royal, huit am\xE9ricain et solitaire : une application easy, simple et fun \u{1F603}</p>
+    modal2(`<div class="hlogo"><img src="icon-192.png" alt="EasyCards"></div><h2 class="htitle">EasyCards</h2><p class="hglass htag">Tous vos jeux de cartes pr\xE9f\xE9r\xE9s en illimit\xE9 contre l'IA. En multijoueur, ligues et classements mondiaux. Une application easy, fun et collaborative, surtout si vous avez de bonnes id\xE9es \u{1F642}</p>
   ${(() => {
       const L = level2();
       return `<div class="hglass hlv"><div class="lvl"><span><b>${L.name}</b> \xB7 <span id="m_lvls" style="text-decoration:underline;cursor:pointer">bonus</span></span><span>${P.wins} victoire${P.wins > 1 ? "s" : ""} / ${P.games} partie${P.games > 1 ? "s" : ""}</span></div><div class="bar"><b style="width:${Math.round(L.x / L.need * 100)}%"></b></div></div>`;
@@ -3359,7 +3379,7 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   const NAMES = ["Toi", "Sarah", "Camille", "Lucas", "Emma"];
   /* 15/12 (Antoine) : on joue dans le sens des aiguilles d'une montre : toi (en bas), puis le joueur de gauche, celui d'en face, celui de droite */
   const SEATMAP = { 3: ["#s0b", "#s3", "#s1"], 4: ["#s0b", "#s3", "#s2", "#s1"], 5: ["#s0b", "#s3", "#s4", "#s2", "#s1"] };
-  const POSN = { 3: [[0, 1], [-1, 0], [1, 0]], 4: [[0, 1], [-1, 0], [0, -1], [1, 0]], 5: [[0, 1], [-1, 0.12], [-0.62, -0.9], [0.62, -0.9], [1, 0.12]] };
+  const POSN = { 3: [[0, 1], [-1, 0], [1, 0]], 4: [[0, 1], [-1, 0], [0, -1], [1, 0]], 5: [[0, 1.02], [-1.36, 0.3], [-0.47, -0.3], [0.47, -0.3], [1.36, 0.3]] };
   const NPL = { whist: [3, 4], barbu: [3, 4], tarot: [3, 4, 5] };
   const SE = () => Array.from({ length: G2.n }, (_, k) => k), OT = () => SE().slice(1);
   const MODES = {
@@ -3398,6 +3418,8 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
   let UNLIMITED = (() => { try { return localStorage.getItem("ec_dev") === "1"; } catch (e) { return false; } })();
   const COST = 10;
   window.SC_snap = () => snap2();
+  try { const ro = new ResizeObserver(() => place2()); ["#table", "#stand", "#contract"].forEach((q) => ro.observe($(q))); } catch (e) {}
+  addEventListener("resize", () => place2());
   /* 15/12 (Antoine) : bouton donneur visible dans tous les jeux de table ; il suit G2.dealer et se deplace a chaque donne */
   setInterval(() => {
     let ch = document.getElementById("dchip");
@@ -5515,9 +5537,9 @@ if (false) module.exports = { newDeckTarot, tLegal, tWin, tPts, tBout, botTarotB
 })();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(function(){});}</script>
-<script src="cat.js?v=2026.12.27d"></script>
-<script src="extra.js?v=2026.12.27d"></script>
-<script src="social.js?v=2026.12.27d"></script>
-<script src="payments.js?v=2026.12.27d"></script>
+<script src="cat.js?v=2026.12.28a"></script>
+<script src="extra.js?v=2026.12.28a"></script>
+<script src="social.js?v=2026.12.28a"></script>
+<script src="payments.js?v=2026.12.28a"></script>
 </body>
 </html>
