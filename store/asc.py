@@ -311,7 +311,7 @@ def testflight():
     bid = b['id']; print('BUILD', b['attributes']['version'], bid)
     if b['attributes'].get('usesNonExemptEncryption') is None: patch('builds', bid, {'usesNonExemptEncryption': False})
     bl = get(f'/v1/builds/{bid}/betaBuildLocalizations')
-    news = ('8 americain : pose une paire, un brelan ou un carre d un coup, phrases en jaune, regles lisibles. '
+    news = ('8 americain : pose une paire, un brelan ou un carre d un coup, phrases en jaune, regles lisibles. Un seul Chat a table dans le defi. '
             'Contree : contre 320, surcontre 640. Le Chat et les ordinateurs suivent tes appels, gardent leurs atouts quand les adversaires n en ont plus et jouent l As avant le dix. '
             'Defi du Chat : jeu au hasard en semaine, a ton choix le samedi et le dimanche. Deux vitesses seulement : Tranquille ou Rapide. '
             'Tableau des scores plus petit, colle sous le menu : il ne cache plus ni joueur ni carte. Manche et contrat en haut, cartes jouees toujours visibles. '
@@ -320,9 +320,9 @@ def testflight():
             'Recherche de joueurs, amis a inviter dans ton alliance, vraie pause contre l ordinateur, moins de sons.')
     if not (bl and bl['data']):
         print('WHATS NEW', bool(post('betaBuildLocalizations', {'locale': 'fr-FR', 'whatsNew': news}, {'build': {'data': {'type': 'builds', 'id': bid}}})))
-    else: # Apple cree parfois la fiche vide tout seul : on la remplit
+    else: # fiche vide creee par Apple, ou texte d'un lot precedent : on le remplace
         for x in bl['data']:
-            if not x['attributes'].get('whatsNew'): print('WHATS NEW', x['attributes'].get('locale'), bool(patch('betaBuildLocalizations', x['id'], {'whatsNew': news})))
+            if x['attributes'].get('whatsNew') != news: print('WHATS NEW', x['attributes'].get('locale'), bool(patch('betaBuildLocalizations', x['id'], {'whatsNew': news})))
     gs = get(f'/v1/apps/{aid}/betaGroups')['data']
     g = next((x for x in gs if x['attributes']['name'] == 'Testeurs EasyCards'), None)
     if not g:
